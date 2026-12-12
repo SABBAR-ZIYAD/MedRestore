@@ -32,5 +32,6 @@ The Maven wrapper downloads pinned Maven 3.9.14 on first use. The foundation bui
 - [Current backend scope](docs/implementation/BACKEND-HANDOFF.md), [execution guide](docs/implementation/BACKEND-EXECUTION-GUIDE.md), [task tracker](docs/implementation/TASK-TRACKER.md), and [implementation log](docs/implementation/IMPLEMENTATION-LOG.md).
 - [Version manifest](docs/decisions/VERSION-MANIFEST.md), [six-module build evidence](docs/verification/runtime/P02.01H-REACTOR.md), [implementation baseline](docs/decisions/IMPLEMENTATION-BASELINE.md), and [active contracts](docs/contracts/README.md).
 - [Open issues](docs/decisions/OPEN-ISSUES.md). G00 design validation and full runtime compatibility remain open. The six context tests are foundation evidence, not verification of business requirements or end-to-end behavior.
+- [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) explains the empty-value template and preflight check; no actual credentials are tracked.
 
 Follow [AGENTS.md](AGENTS.md) for supervised, one-step-at-a-time development. Do not put real credentials, keys, model weights or patient data in this repository.

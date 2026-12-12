@@ -124,3 +124,12 @@ Next proposed task (not started):
 - **Checks/results:** README local-link check found 11 links and zero missing targets, exit 0; `git diff --check` exit 0. The P02.01H full reactor test evidence remains the applicable build result; no redundant build was run for documentation-only changes. No requirement runtime status changed.
 - **Remaining limits:** G00 open, EC-07/10/13 conditional, live integration and business behavior unverified. No Docker topology, credentials, production config or teammate model evidence was created by P02.01.
 - **Next proposed substep:** after user reviews P02.01, P02.02 secret/key/certificate setup and `.env.example` planning, one approved increment at a time. Do not start P02.02 as part of this step.
+
+## 2026-12-12 — P02.02 local secrets template and preflight increment
+
+- **User approval:** explicit “next” after P02.01I review. P02.01 marked DONE for its scaffold-only acceptance; this increment begins P02.02.
+- **Files:** added `.env.example`, `scripts/Test-LocalConfig.ps1`, `docs/runbooks/LOCAL-SECRETS-SETUP.md`, `docs/verification/runtime/P02.02-LOCAL-CONFIG.md`; extended `.gitignore`; updated root README, tracker and this log. No Java source or real secret material changed.
+- **Implementation:** 23 empty configuration names, presence/path preflight that never prints values, and local RSA JWT/local CA/localhost TLS generation instructions. The recipient mapping documents intended secret separation; no actual injection into services exists yet.
+- **Checks/results:** empty example rejected with exit 1 and 23 missing names; temporary synthetic config accepted with exit 0 and removed; `.env` and sample key paths ignored by Git. First synthetic run inherited exit 1 despite a pass message; fixed script to explicitly exit 0 and reran. See [evidence](../verification/runtime/P02.02-LOCAL-CONFIG.md).
+- **Limits:** OpenSSL unavailable from shell; generation commands, certificate chain/SAN, entropy and app fail-fast tests not run. Current app scaffolds do not consume these variables. P02.02 remains IN PROGRESS pending user review and later service-specific injection/runtime validation. No requirement row marked verified.
+- **Next proposed increment:** review this template/preflight, then scope the next P02.02 service configuration validation increment separately. No P02.03 infrastructure changes started.
