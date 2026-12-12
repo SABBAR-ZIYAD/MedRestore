@@ -134,6 +134,13 @@ Next proposed task (not started):
 - **Limits:** OpenSSL unavailable from shell; generation commands, certificate chain/SAN, entropy and app fail-fast tests not run. Current app scaffolds do not consume these variables. P02.02 remains IN PROGRESS pending user review and later service-specific injection/runtime validation. No requirement row marked verified.
 - **Next proposed increment:** review this template/preflight, then scope the next P02.02 service configuration validation increment separately. No P02.03 infrastructure changes started.
 
+## 2026-12-12 — P02.02 service-specific Compose injection
+
+- **Authorization:** user explicitly said “Do this now” for the next step.
+- **Files:** updated `compose.yaml` to inject owning-service database, broker, S3, service-token, admin and CSRF variables; updated P02.02 evidence and tracker.
+- **Checks:** local synthetic lab `.env` passed `docker compose config --quiet`; `.env.example` failed at a missing required password without printing values; preflight correctly still fails for absent JWT/TLS files.
+- **Limit:** no placeholder cryptographic material was created. JWT/TLS generation, path checks with real local files, and cryptographic application use remain open. P02.02 is not marked DONE.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

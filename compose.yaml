@@ -75,6 +75,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?IDENTITY_DB_PASSWORD is required}
+      CSRF_SIGNING_SECRET: ${CSRF_SIGNING_SECRET:?CSRF_SIGNING_SECRET is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:?ADMIN_FULL_NAME is required}
     depends_on: [discovery-server, config-server]
     networks: [service, database]
     healthcheck:
@@ -89,6 +94,11 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+      ASSET_DB_PASSWORD: ${ASSET_DB_PASSWORD:?ASSET_DB_PASSWORD is required}
+      RABBITMQ_ASSET_PASSWORD: ${RABBITMQ_ASSET_PASSWORD:?RABBITMQ_ASSET_PASSWORD is required}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY is required}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY is required}
+      ASSET_SERVICE_TOKEN: ${ASSET_SERVICE_TOKEN:?ASSET_SERVICE_TOKEN is required}
     depends_on: [discovery-server, config-server]
     networks: [service, database, messaging, storage]
     healthcheck:
@@ -103,6 +113,10 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+      RESTORATION_DB_PASSWORD: ${RESTORATION_DB_PASSWORD:?RESTORATION_DB_PASSWORD is required}
+      RABBITMQ_RESTORATION_PASSWORD: ${RABBITMQ_RESTORATION_PASSWORD:?RABBITMQ_RESTORATION_PASSWORD is required}
+      RESTORATION_SERVICE_TOKEN: ${RESTORATION_SERVICE_TOKEN:?RESTORATION_SERVICE_TOKEN is required}
+      INFERENCE_SERVICE_TOKEN: ${INFERENCE_SERVICE_TOKEN:?INFERENCE_SERVICE_TOKEN is required}
     depends_on: [discovery-server, config-server]
     networks: [service, database, messaging]
     healthcheck:
@@ -117,6 +131,9 @@ services:
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+      GATEWAY_SERVICE_TOKEN: ${GATEWAY_SERVICE_TOKEN:?GATEWAY_SERVICE_TOKEN is required}
+      TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:?TRUSTED_ORIGIN is required}
+      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-}
     depends_on: [discovery-server, config-server]
     networks: [edge, service]
     healthcheck:
