@@ -150,6 +150,15 @@ Next proposed task (not started):
 - **Compatibility fix:** the first runtime attempt reported Flyway `Unsupported Database: PostgreSQL 17.12`; adding `flyway-database-postgresql` resolved it. No data reset or volume deletion was used.
 - **Next single increment:** Identity User model/repository and registration flow. Authentication logic is not yet implemented.
 
+## 2026-12-12 — Identity MVP registration increment
+
+- **Authorization:** user approved the next Identity increment; scope was registration only.
+- **Files:** added the Identity user record, JDBC repository, registration request/service and `/api/auth/register` controller; updated the context test to mock the repository while datasource auto-configuration remains disabled; updated tracker and [runtime evidence](../verification/runtime/P03.02-IDENTITY-REGISTRATION.md).
+- **Implementation:** trims and lowercases email before application validation, trims full name, enforces the MVP password length in Unicode code points, hashes with Argon2id, assigns `ROLE_USER`, and returns 201 with the public user representation. Duplicate emails return 409.
+- **Checks:** focused Maven package/test exit 0; Identity image rebuilt; container healthy; registration through the internal Docker network returned 201 with normalized fields and `ROLE_USER`; duplicate registration returned 409. No password/hash was printed.
+- **Limit:** default Spring error JSON is still used for malformed requests; login, JWT/session/refresh/logout, and the remaining problem-details contract are not implemented.
+- **Next single increment:** Identity login with JWT issuance, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

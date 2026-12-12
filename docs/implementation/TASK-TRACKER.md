@@ -45,7 +45,7 @@ All 77 stable original task IDs retained. Statuses reflect the handoff, not appl
 | Task | Current status | Work / scope | Acceptance / evidence |
 |---|---|---|---|
 | P03.01 | IN PROGRESS — MVP SCHEMA APPLIED | Flyway V1 creates five Identity tables and seeds `ROLE_USER`/`ROLE_ADMIN`; [local PostgreSQL evidence](../verification/runtime/P03.01-IDENTITY-SCHEMA.md). JPA mappings/repositories and normalized email enforcement in application code remain. | Real PostgreSQL Flyway+Hibernate validation, duplicate constraints |
-| P03.02 | TODO | Auth DTOs/mappers/problem handler; registration and login validation, Argon2id and generic errors | Normalized registration, duplicate 409, invalid credential/role cases, no hash output |
+| P03.02 | IN PROGRESS — REGISTRATION IMPLEMENTED | Registration DTO/service/repository with normalized email, trimmed name, Argon2id password hashing and `ROLE_USER` assignment; login/JWT/problem-details remain. [local registration evidence](../verification/runtime/P03.02-IDENTITY-REGISTRATION.md) | Normalized registration, duplicate 409, invalid credential/role cases, no hash output |
 | P03.03 | TODO | JwtSigner RS256, claims/issuer/audience/expiry; session creation, current refresh hash, atomic rotate, revoke | JWT valid/invalid tests, concurrent refresh only one winner, old token rejected |
 | P03.04 | TODO | Cookie/Origin/CSRF signing, refresh and logout handlers; secure same-origin auth and dev-only exception | Browser cookie flags/scope/clear, CSRF tests, logout revokes session |
 | P03.05 | TODO | Private session validator verifies active user/session/roles and scoped gateway credential | Invalid JWT/session/scope rejected; session timeout fail closed |
