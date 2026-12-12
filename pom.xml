@@ -13,6 +13,7 @@
         <module>services/asset-service</module>
         <module>services/restoration-service</module>
         <module>infrastructure/discovery-server</module>
+        <module>infrastructure/config-server</module>
     </modules>
 
     <properties>
