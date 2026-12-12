@@ -1,0 +1,116 @@
+{
+  "tests": [
+    {
+      "test": "persistent original valid",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "temporary requires expiry",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "temporary with expiry",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "persistent expiry prohibited",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "original cannot have result lineage",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "restored requires 64x64",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "completed valid",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "completed cannot have failure",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "completed must have result",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "completed cannot retry",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "failed transient can retry",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "failed permanent cannot retry",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "failed cannot have result",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "failed missing source cannot retry",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "pending valid",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "pending cannot have result duration",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "asset-deleted valid reason",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "asset-deleted wrong reason",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "asset-expired valid reason",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "asset-expired wrong reason",
+      "expected": false,
+      "passed": true
+    },
+    {
+      "test": "canonical HTTP code",
+      "expected": true,
+      "passed": true
+    },
+    {
+      "test": "unknown HTTP code",
+      "expected": false,
+      "passed": true
+    }
+  ],
+  "passed": 22,
+  "runtime": "NOT RUN"
+}

@@ -1,0 +1,340 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="417pt" height="122pt" viewBox="0.00 0.00 417.00 122.40">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(105.6 104.4)">
+<title>UC</title>
+<rect x="-16.0" y="-62.55" width="237.8" height="72.72" fill="none" stroke="#334155" stroke-width="1.5" /><polygon fill="white" stroke="transparent" points="-105.6,18 -105.6,-104.4 311.4,-104.4 311.4,18 -105.6,18" />
+<text text-anchor="middle" x="102.9" y="-66.4" font-family="DejaVu Sans" font-size="20.00">MedRestore — Global UML use cases</text>
+
+<g id="node1" class="node">
+<title>Visitor</title>
+<path fill="#e2e8f0" stroke="#64748b" d="M144.6,-56.4C144.6,-56.4 49.6,-56.4 49.6,-56.4 43.6,-56.4 37.6,-50.4 37.6,-44.4 37.6,-44.4 37.6,-21.4 37.6,-21.4 37.6,-15.4 43.6,-9.4 49.6,-9.4 49.6,-9.4 144.6,-9.4 144.6,-9.4 150.6,-9.4 156.6,-15.4 156.6,-21.4 156.6,-21.4 156.6,-44.4 156.6,-44.4 156.6,-50.4 150.6,-56.4 144.6,-56.4" />
+<text text-anchor="middle" x="97.1" y="-36.1" font-family="DejaVu Sans" font-size="11.00">«actor»</text>
+<text text-anchor="middle" x="97.1" y="-24.1" font-family="DejaVu Sans" font-size="11.00">Visitor</text>
+</g>
+
+<g id="node5" class="node">
+<title>u01</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-33.05" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-30.25" font-family="DejaVu Sans" font-size="11.00">UC-01  Register account</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>Visitor-&gt;u01</title>
+<path fill="none" stroke="#64748b" d="M100.83,-33.04C100.89,-33.05 100.93,-33.05 100.96,-33.05" />
+</g>
+
+<g id="node6" class="node">
+<title>u02</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-33.05" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-30.25" font-family="DejaVu Sans" font-size="11.00">UC-02  Log in</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>Visitor-&gt;u02</title>
+<path fill="none" stroke="#64748b" d="M104.71,-33.05C104.74,-33.05 104.76,-33.05 104.78,-33.05" />
+</g>
+
+<g id="node2" class="node">
+<title>User</title>
+<path fill="#e2e8f0" stroke="#64748b" d="M144.6,-51.1C144.6,-51.1 49.6,-51.1 49.6,-51.1 43.6,-51.1 37.6,-45.1 37.6,-39.1 37.6,-39.1 37.6,-16.1 37.6,-16.1 37.6,-10.1 43.6,-4.1 49.6,-4.1 49.6,-4.1 144.6,-4.1 144.6,-4.1 150.6,-4.1 156.6,-10.1 156.6,-16.1 156.6,-16.1 156.6,-39.1 156.6,-39.1 156.6,-45.1 150.6,-51.1 144.6,-51.1" />
+<text text-anchor="middle" x="97.1" y="-30.8" font-family="DejaVu Sans" font-size="11.00">«actor»</text>
+<text text-anchor="middle" x="97.1" y="-18.8" font-family="DejaVu Sans" font-size="11.00">User</text>
+</g>
+
+<g id="node7" class="node">
+<title>u03</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-32.33" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-29.53" font-family="DejaVu Sans" font-size="11.00">UC-03  Log out</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>User-&gt;u03</title>
+<path fill="none" stroke="#64748b" d="M100.96,-32.28C100.97,-32.29 100.98,-32.31 100.99,-32.32" />
+</g>
+
+<g id="node8" class="node">
+<title>u04</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-32.33" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-29.53" font-family="DejaVu Sans" font-size="11.00">UC-04  Manage own profile</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>User-&gt;u04</title>
+<path fill="none" stroke="#64748b" d="M104.71,-32.28C104.74,-32.29 104.76,-32.31 104.78,-32.32" />
+</g>
+
+<g id="node10" class="node">
+<title>u05</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-30.66" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-27.86" font-family="DejaVu Sans" font-size="11.00">UC-05  Upload image</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>User-&gt;u05</title>
+<path fill="none" stroke="#64748b" d="M100.83,-30.53C100.89,-30.57 100.93,-30.6 100.96,-30.63" />
+</g>
+
+<g id="node11" class="node">
+<title>u06</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-30.66" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-27.86" font-family="DejaVu Sans" font-size="11.00">UC-06  Consult workspace</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>User-&gt;u06</title>
+<path fill="none" stroke="#64748b" d="M104.71,-30.63C104.74,-30.64 104.76,-30.65 104.78,-30.65" />
+</g>
+
+<g id="node12" class="node">
+<title>u07</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-29.94" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-27.14" font-family="DejaVu Sans" font-size="11.00">UC-07  Preview original</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>User-&gt;u07</title>
+<path fill="none" stroke="#64748b" d="M100.83,-29.84C100.89,-29.87 100.93,-29.9 100.96,-29.91" />
+</g>
+
+<g id="node13" class="node">
+<title>u08</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-29.94" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-27.14" font-family="DejaVu Sans" font-size="11.00">UC-08  Delete original and results</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>User-&gt;u08</title>
+<path fill="none" stroke="#64748b" d="M104.71,-29.91C104.74,-29.92 104.76,-29.93 104.78,-29.93" />
+</g>
+
+<g id="node15" class="node">
+<title>u09</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-28.27" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-25.47" font-family="DejaVu Sans" font-size="11.00">UC-09  Submit restoration</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>User-&gt;u09</title>
+<path fill="none" stroke="#64748b" d="M100.83,-28.24C100.89,-28.25 100.93,-28.26 100.96,-28.26" />
+</g>
+
+<g id="node17" class="node">
+<title>u11</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-27.55" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-24.75" font-family="DejaVu Sans" font-size="11.00">UC-11  Consult job status</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>User-&gt;u11</title>
+<path fill="none" stroke="#64748b" d="M100.83,-27.55C100.89,-27.55 100.93,-27.55 100.96,-27.55" />
+</g>
+
+<g id="node18" class="node">
+<title>u12</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-27.55" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-24.75" font-family="DejaVu Sans" font-size="11.00">UC-12  Retry eligible failed job</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>User-&gt;u12</title>
+<path fill="none" stroke="#64748b" d="M104.71,-27.55C104.74,-27.55 104.76,-27.55 104.78,-27.55" />
+</g>
+
+<g id="node19" class="node">
+<title>u13</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-26.83" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-24.03" font-family="DejaVu Sans" font-size="11.00">UC-13  Restore persistent image again</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>User-&gt;u13</title>
+<path fill="none" stroke="#64748b" d="M100.83,-26.86C100.89,-26.85 100.93,-26.84 100.96,-26.84" />
+</g>
+
+<g id="node21" class="node">
+<title>u14</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-25.16" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-22.36" font-family="DejaVu Sans" font-size="11.00">UC-14  Preview restored image</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>User-&gt;u14</title>
+<path fill="none" stroke="#64748b" d="M100.83,-25.26C100.89,-25.23 100.93,-25.21 100.96,-25.19" />
+</g>
+
+<g id="node22" class="node">
+<title>u15</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-25.16" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-22.36" font-family="DejaVu Sans" font-size="11.00">UC-15  Compare images</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>User-&gt;u15</title>
+<path fill="none" stroke="#64748b" d="M104.71,-25.19C104.74,-25.18 104.76,-25.17 104.78,-25.17" />
+</g>
+
+<g id="node23" class="node">
+<title>u16</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-24.44" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-21.64" font-family="DejaVu Sans" font-size="11.00">UC-16  Download result</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>User-&gt;u16</title>
+<path fill="none" stroke="#64748b" d="M100.83,-24.58C100.89,-24.53 100.93,-24.5 100.96,-24.48" />
+</g>
+
+<g id="node24" class="node">
+<title>u17</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-24.44" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-21.64" font-family="DejaVu Sans" font-size="11.00">UC-17  Consult persistent history</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>User-&gt;u17</title>
+<path fill="none" stroke="#64748b" d="M104.71,-24.48C104.74,-24.46 104.76,-24.46 104.78,-24.45" />
+</g>
+
+<g id="node25" class="node">
+<title>u18</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-23.72" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-20.92" font-family="DejaVu Sans" font-size="11.00">UC-18  Consult job metadata</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>User-&gt;u18</title>
+<path fill="none" stroke="#64748b" d="M100.83,-23.89C100.89,-23.83 100.93,-23.79 100.96,-23.76" />
+</g>
+
+<g id="node26" class="node">
+<title>u19</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-23.72" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-20.92" font-family="DejaVu Sans" font-size="11.00">UC-19  Delete result</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>User-&gt;u19</title>
+<path fill="none" stroke="#64748b" d="M104.71,-23.76C104.74,-23.75 104.76,-23.74 104.78,-23.73" />
+</g>
+
+<g id="node3" class="node">
+<title>Admin</title>
+<path fill="#e2e8f0" stroke="#64748b" d="M156.3,-47C156.3,-47 61.3,-47 61.3,-47 55.3,-47 49.3,-41 49.3,-35 49.3,-35 49.3,-12 49.3,-12 49.3,-6 55.3,0 61.3,0 61.3,0 156.3,0 156.3,0 162.3,0 168.3,-6 168.3,-12 168.3,-12 168.3,-35 168.3,-35 168.3,-41 162.3,-47 156.3,-47" />
+<text text-anchor="middle" x="108.8" y="-26.7" font-family="DejaVu Sans" font-size="11.00">«actor»</text>
+<text text-anchor="middle" x="108.8" y="-14.7" font-family="DejaVu Sans" font-size="11.00">Administrator</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>Admin-&gt;u03</title>
+<path fill="none" stroke="#64748b" d="M101.09,-32.23C101.06,-32.26 101.04,-32.29 101.02,-32.3" />
+</g>
+
+<g id="edge6" class="edge">
+<title>Admin-&gt;u04</title>
+<path fill="none" stroke="#64748b" d="M104.84,-32.23C104.83,-32.26 104.82,-32.29 104.81,-32.3" />
+</g>
+
+<g id="node28" class="node">
+<title>u20</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-22.05" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-19.25" font-family="DejaVu Sans" font-size="11.00">UC-20  List accounts</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>Admin-&gt;u20</title>
+<path fill="none" stroke="#64748b" d="M101.09,-22.07C101.06,-22.06 101.04,-22.06 101.02,-22.05" />
+</g>
+
+<g id="node29" class="node">
+<title>u21</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-22.05" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-19.25" font-family="DejaVu Sans" font-size="11.00">UC-21  Manage roles</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>Admin-&gt;u21</title>
+<path fill="none" stroke="#64748b" d="M104.97,-22.11C104.92,-22.09 104.87,-22.08 104.84,-22.07" />
+</g>
+
+<g id="node30" class="node">
+<title>u22</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="101" cy="-21.33" rx="101" ry="17.5" />
+<text text-anchor="middle" x="101" y="-18.53" font-family="DejaVu Sans" font-size="11.00">UC-22  Reactivate account</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>Admin-&gt;u22</title>
+<path fill="none" stroke="#64748b" d="M101.09,-21.35C101.06,-21.35 101.04,-21.34 101.02,-21.34" />
+</g>
+
+<g id="node31" class="node">
+<title>u23</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-21.33" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-18.53" font-family="DejaVu Sans" font-size="11.00">UC-23  Suspend account</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>Admin-&gt;u23</title>
+<path fill="none" stroke="#64748b" d="M104.97,-21.42C104.92,-21.39 104.87,-21.37 104.84,-21.35" />
+</g>
+
+<g id="node4" class="node">
+<title>heading0</title>
+<text text-anchor="middle" x="102.9" y="-30.2" font-family="DejaVu Sans" font-size="13.00" fill="#334155">Identity and access</text>
+</g>
+
+<g id="node9" class="node">
+<title>heading1</title>
+<text text-anchor="middle" x="102.9" y="-27.81" font-family="DejaVu Sans" font-size="13.00" fill="#334155">Image management</text>
+</g>
+
+<g id="node14" class="node">
+<title>heading2</title>
+<text text-anchor="middle" x="102.9" y="-25.42" font-family="DejaVu Sans" font-size="13.00" fill="#334155">Restoration</text>
+</g>
+
+<g id="node16" class="node">
+<title>u10</title>
+<ellipse fill="#f8fafc" stroke="#64748b" cx="104.8" cy="-28.27" rx="101" ry="17.5" />
+<text text-anchor="middle" x="104.8" y="-25.47" font-family="DejaVu Sans" font-size="11.00">UC-10  Select model manually</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>u10-&gt;u09</title>
+<path fill="none" stroke="#2563eb" stroke-dasharray="5,2" d="M101.16,-28.27C101.14,-28.27 101.11,-28.27 101.09,-28.27" />
+<polygon fill="#2563eb" stroke="#2563eb" points="101.04,-28.27 107.55,-25.36 104.29,-28.28 107.54,-28.28 107.54,-28.28 107.54,-28.28 104.29,-28.28 107.54,-31.21 101.04,-28.27 101.04,-28.27" />
+<text text-anchor="middle" x="79.63" y="-31.07" font-family="DejaVu Sans" font-size="9.00">«extend»</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>u13-&gt;u09</title>
+<path fill="none" stroke="#2563eb" stroke-dasharray="5,2" d="M101,-28.04C101,-28.08 101,-28.11 101,-28.14" />
+<polygon fill="#2563eb" stroke="#2563eb" points="101,-28.21 98.08,-21.7 101,-24.96 101.01,-21.71 101.01,-21.71 101.01,-21.71 101,-24.96 103.93,-21.71 101,-28.21 101,-28.21" />
+<text text-anchor="middle" x="79" y="-20.89" font-family="DejaVu Sans" font-size="9.00">«include»</text>
+</g>
+
+<g id="node20" class="node">
+<title>heading3</title>
+<text text-anchor="middle" x="102.9" y="-22.31" font-family="DejaVu Sans" font-size="13.00" fill="#334155">Results</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>u15-&gt;u07</title>
+<path fill="none" stroke="#2563eb" stroke-dasharray="5,2" d="M101.04,-29.89C101.04,-29.9 101.03,-29.9 101.02,-29.91" />
+<polygon fill="#2563eb" stroke="#2563eb" points="101.01,-29.93 102.77,-23.01 103.04,-27.38 105.07,-24.83 105.07,-24.83 105.07,-24.83 103.04,-27.38 107.36,-26.66 101.01,-29.93 101.01,-29.93" />
+<text text-anchor="middle" x="123.03" y="-32.7" font-family="DejaVu Sans" font-size="9.00">«include»</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>u15-&gt;u14</title>
+<path fill="none" stroke="#2563eb" stroke-dasharray="5,2" d="M101.16,-25.16C101.14,-25.16 101.11,-25.16 101.09,-25.16" />
+<polygon fill="#2563eb" stroke="#2563eb" points="101.04,-25.16 107.55,-22.25 104.29,-25.17 107.54,-25.17 107.54,-25.17 107.54,-25.17 104.29,-25.17 107.54,-28.1 101.04,-25.16 101.04,-25.16" />
+<text text-anchor="middle" x="123.13" y="-17.96" font-family="DejaVu Sans" font-size="9.00">«include»</text>
+</g>
+
+<g id="node27" class="node">
+<title>heading4</title>
+<text text-anchor="middle" x="102.9" y="-19.2" font-family="DejaVu Sans" font-size="13.00" fill="#334155">Administration</text>
+</g>
+</g>
+</svg>

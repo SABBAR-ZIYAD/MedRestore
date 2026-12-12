@@ -1,0 +1,15 @@
+digraph DB03 {
+graph [rankdir=LR,bgcolor=white,pad=.3,label="DB-03 — Restoration relational schema",labelloc=t,fontsize=22,fontname="DejaVu Sans"];
+node [shape=record,style=filled,fillcolor="#eff6ff",color="#475569",fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=10,color="#475569"];
+model_versions [label="{model_versions|PK id UUID\lmodel_name VARCHAR(32)\lversion VARCHAR(64)\lavailable BOOLEAN\ldefault_model BOOLEAN\lUQ (model_name, version)\l}"];
+submission_intents [label="{submission_intents|PK job_id UUID\lsource_asset_id UUID\lstatus VARCHAR(16)\lcreated_at TIMESTAMPTZ\ldeadline_at TIMESTAMPTZ\l}"];
+restoration_jobs [label="{restoration_jobs|PK id UUID\lFK model_version_id UUID\luser_id UUID\lsource_asset_id UUID\lresult_asset_id UUID ?\lsource_storage_mode VARCHAR(16)\lmode VARCHAR(16)\lstatus VARCHAR(16)\lattempt_count SMALLINT\lsource_available BOOLEAN\lresult_available BOOLEAN\linference_duration_ms BIGINT ?\lcreated_at TIMESTAMPTZ\lcompleted_at TIMESTAMPTZ ?\lfailure_reason VARCHAR(64) ?\lFK retry_of_job_id UUID ?\l}"];
+processing_attempts [label="{processing_attempts|PK id UUID\lFK job_id UUID\lattempt_number SMALLINT\lstatus VARCHAR(16)\leligible_at TIMESTAMPTZ\lexecution_id UUID ?\lstarted_at TIMESTAMPTZ ?\llease_expires_at TIMESTAMPTZ ?\lfinished_at TIMESTAMPTZ ?\lerror_code VARCHAR(64) ?\lretryable BOOLEAN ?\lUQ (job_id, attempt_number)\l}"];
+outbox_messages [label="{outbox_messages|PK event_id UUID\laggregate_id UUID\lrouting_key VARCHAR(64)\lpayload JSONB\lcreated_at TIMESTAMPTZ\lavailable_at TIMESTAMPTZ\lpublished_at TIMESTAMPTZ ?\l}"];
+model_versions -> restoration_jobs [label="1 : 0..*"];
+submission_intents -> restoration_jobs [style=dashed,label="1 : 0..1 (logical)"];
+restoration_jobs -> processing_attempts [label="1 : 1..3"];
+restoration_jobs -> restoration_jobs [label="retry lineage 0..1 : 0..*"];
+restoration_jobs -> outbox_messages [style=dashed,label="logical 1 : 0..*"];
+}

@@ -1,0 +1,34 @@
+digraph Asset {
+ graph [rankdir=LR,bgcolor="white",pad=0.3,nodesep=0.25,ranksep=0.8,fontname="DejaVu Sans",label="UC-SERVICE-02 | Asset Service",labelloc=t,fontsize=20];
+ node [fontname="DejaVu Sans",fontsize=11,shape=ellipse,style=filled,fillcolor="#f1f5f9",color="#64748b",margin="0.18,0.10"];
+ edge [color="#64748b",arrowhead=none];
+ user [shape=box,style="rounded,filled",label="«actor»\nROLE_USER"];
+ restoration [shape=box,style="rounded,filled",label="«system actor»\nRestoration Service"];
+ inference [shape=box,style="rounded,filled",label="«system actor»\nInference Service"];
+ subgraph cluster_asset {label="Asset Service";color="#2563eb";style=rounded;margin=22;
+ a1 [label="AS-01 · Upload image"];
+ a2 [label="AS-02 · Consult workspace"];
+ a3 [label="AS-03 · Preview original"];
+ a4 [label="AS-04 · Delete original and results"];
+ a5 [label="AS-05 · Preview restored image"];
+ a6 [label="AS-06 · Download result"];
+ a7 [label="AS-07 · Delete result"];
+ a8 [label="AS-08 · Validate source"];
+ a9 [label="AS-09 · Acquire source reservation"];
+ a10 [label="AS-10 · Release reservation / terminal retention"];
+ a11 [label="AS-11 · Retrieve source content"];
+ a12 [label="AS-12 · Register per-attempt result"];
+ a13 [label="Scheduled expiry / retry deletion"];
+ a14 [label="Authorize official result access"];
+ {rank=same; a13; a14; a1; a2; a3; a4; a5; a6; a7; a8; a9; a10; a11; a12;}
+a1 -> a2 -> a3 -> a4 -> a5 -> a6 -> a7 -> a8 -> a9 -> a10 -> a11 -> a12 -> a13 -> a14 [style=invis,weight=20];
+ }
+ {rank=same; user; restoration; inference;}
+user -> {a1 a2 a3 a4 a5 a6 a7};
+ scheduler [shape=box,label="«time trigger»\nEvery 5 minutes"]; scheduler -> a13;
+ a5 -> a14 [style=dashed,arrowhead=open,label="«include»",constraint=false];
+ a6 -> a14 [style=dashed,arrowhead=open,label="«include»",constraint=false];
+ a14 -> restoration;
+restoration -> {a8 a9 a10};
+inference -> {a11 a12};
+}

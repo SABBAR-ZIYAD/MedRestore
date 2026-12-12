@@ -1,0 +1,155 @@
+{
+  "native_plantuml": "NOT RUN \u2014 renderer unavailable; direct Maven download DNS failure",
+  "local_preview_checker": "PASS",
+  "diagrams": [
+    {
+      "id": "SD-01-registration-and-login",
+      "participants": 4,
+      "messages": 18,
+      "activations": 4,
+      "fragments": 4,
+      "async_messages": 0,
+      "dashed_returns": 8,
+      "width": 1100,
+      "height": 1544
+    },
+    {
+      "id": "SD-02-refresh-logout-and-session-validation",
+      "participants": 5,
+      "messages": 43,
+      "activations": 7,
+      "fragments": 9,
+      "async_messages": 0,
+      "dashed_returns": 22,
+      "width": 1340,
+      "height": 3284
+    },
+    {
+      "id": "SD-03-image-upload-and-validation",
+      "participants": 6,
+      "messages": 17,
+      "activations": 2,
+      "fragments": 5,
+      "async_messages": 0,
+      "dashed_returns": 9,
+      "width": 1580,
+      "height": 1606
+    },
+    {
+      "id": "SD-04-restoration-job-submission",
+      "participants": 8,
+      "messages": 39,
+      "activations": 3,
+      "fragments": 11,
+      "async_messages": 1,
+      "dashed_returns": 21,
+      "width": 2060,
+      "height": 3090
+    },
+    {
+      "id": "SD-05-successful-asynchronous-inference",
+      "participants": 7,
+      "messages": 40,
+      "activations": 6,
+      "fragments": 5,
+      "async_messages": 11,
+      "dashed_returns": 14,
+      "width": 1820,
+      "height": 2888
+    },
+    {
+      "id": "SD-06-automatic-retry-and-terminal-failure",
+      "participants": 7,
+      "messages": 27,
+      "activations": 2,
+      "fragments": 7,
+      "async_messages": 9,
+      "dashed_returns": 8,
+      "width": 1820,
+      "height": 2208
+    },
+    {
+      "id": "SD-07-manual-retry",
+      "participants": 7,
+      "messages": 27,
+      "activations": 2,
+      "fragments": 7,
+      "async_messages": 0,
+      "dashed_returns": 16,
+      "width": 1820,
+      "height": 2200
+    },
+    {
+      "id": "SD-08-duplicate-and-stale-outcomes",
+      "participants": 6,
+      "messages": 22,
+      "activations": 3,
+      "fragments": 6,
+      "async_messages": 7,
+      "dashed_returns": 9,
+      "width": 1580,
+      "height": 2003
+    },
+    {
+      "id": "SD-09-preview-and-download",
+      "participants": 8,
+      "messages": 36,
+      "activations": 3,
+      "fragments": 11,
+      "async_messages": 0,
+      "dashed_returns": 21,
+      "width": 2060,
+      "height": 2776
+    },
+    {
+      "id": "SD-10-deletion-and-expiration",
+      "participants": 10,
+      "messages": 28,
+      "activations": 3,
+      "fragments": 11,
+      "async_messages": 3,
+      "dashed_returns": 12,
+      "width": 2540,
+      "height": 2447
+    },
+    {
+      "id": "SD-11-account-administration",
+      "participants": 4,
+      "messages": 25,
+      "activations": 3,
+      "fragments": 7,
+      "async_messages": 0,
+      "dashed_returns": 14,
+      "width": 1100,
+      "height": 2106
+    },
+    {
+      "id": "SD-12-dependency-outage-and-recovery",
+      "participants": 9,
+      "messages": 32,
+      "activations": 2,
+      "fragments": 8,
+      "async_messages": 5,
+      "dashed_returns": 11,
+      "width": 2300,
+      "height": 2830
+    }
+  ],
+  "routing_keys": [
+    "restoration.requested",
+    "inference.started",
+    "inference.succeeded",
+    "inference.failed",
+    "restoration.completed",
+    "restoration.failed",
+    "asset.deleted",
+    "asset.expired"
+  ],
+  "distinct_public_path_strings_checked": 15,
+  "private_path_strings_checked": 8,
+  "previous_files": 489,
+  "unchanged": 464,
+  "archived_changed_or_removed": 25,
+  "original_source_hashes": 277,
+  "active_relative_links": 340
+}

@@ -1,0 +1,15 @@
+# T2.15 — Consistency review
+- Four services and three DBs preserved; no cross-DB FK; Inference stateless.
+- Eight message names/routing keys retained; 20 public and 8 internal custom REST endpoints (including health).
+- Job terminal status independent of asset availability; original deletion blocked by active reservations; no admin image access.
+- Scope reduction documented; advanced reference explicitly non-authoritative.
+- Textual use cases and catalogues reconciled by P00.03; BPMN revised by P00.04; use-case/class/data-model/internal architecture/interaction diagrams remain working references and may contain older annotations. Not fully reconciled at element level. New ordered interaction diagrams are flow representations, not formal UML lifelines. Seven BPMN collaboration models cover the approved business processes; local XML/DI and flow checks passed. OMG XSD and bpmn.io import not run.
+- No runtime, OpenAPI, DDL or concurrency tests. Actual model versions and dependency versions pending. Full requirement-by-requirement diagram audit and artifact verification pending P00.05–P00.09; approved design decisions do not establish runtime acceptance. Do not treat this as implementation-ready without review.
+
+## P00.03 textual reconciliation
+
+Updated SPEC-04 orientation/metadata, SPEC-06 confirmed-rollback compensation, SPEC-08 fixed deadline and retained attempt-number fencing, SPEC-11 lifecycle, Identity security, 12-table dictionary, eight-message and 28-endpoint textual catalogues. EC-01–14 explicitly open; no claim that diagram sources or machine-readable contracts are corrected. See [report](../../../verification/P00.03-REPORT.md).
+
+## P00.04 BPMN reconciliation
+
+All seven models replaced with editable collaborations and matching local SVG/PNG exports; participant boundaries, lane ownership, sequence vs message flows, timeout and retention rules aligned to the approved baseline. See [catalogue](../BPMN-CATALOGUE.md) and [verification report](../../../verification/P00.04-REPORT.md). Editor import is an outstanding acceptance condition. No new business scope or runtime evidence.

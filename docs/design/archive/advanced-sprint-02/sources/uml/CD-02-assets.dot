@@ -1,0 +1,16 @@
+digraph Asset {
+ graph [rankdir=TB,bgcolor=white,pad=.3,nodesep=.55,ranksep=.85,labelloc=t,label="CD-02 — Asset Service | Domain class model",fontsize=20,fontname="DejaVu Sans"];
+ node [shape=record,style=filled,fillcolor="#eff6ff",color="#475569",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"];
+ edge [dir=none,color="#475569",fontname="DejaVu Sans",fontsize=10,labeldistance=2];
+ A [label="{«entity»\nImageAsset|- id: UUID\l- ownerId: UUID\l- type: AssetType\l- storageMode: StorageMode\l- objectKey: String\l- contentType: String\l- size: long\l- width: int\l- height: int\l- status: AssetStatus\l- createdAt: Instant\l- expiresAt: Instant [0..1]\l- jobId: UUID [0..1]\l- attemptNumber: int [0..1]\l- deletionReason: String [0..1]\l|+ isAvailable(): boolean\l+ isExpired(at): boolean\l+ beginDeletion(reason)\l+ markDeleted()\l+ updateExpiration(at)\l}"];
+ R [label="{«entity»\nAssetReservation|- id: UUID\l- jobId: UUID\l- createdAt: Instant\l- releasedAt: Instant [0..1]\l- terminalAt: Instant [0..1]\l|+ isActive(): boolean\l+ release(at, terminalAt)\l}"];
+ O [label="{«entity»\nOutboxMessage|- eventId: UUID\l- aggregateId: UUID\l- routingKey: String\l- payload: JSON\l- createdAt: Instant\l- publishedAt: Instant [0..1]\l|+ markPublished(at)\l}"];
+ T [fillcolor="#f8fafc",label="{«enumeration»\nAssetType|ORIGINAL\lRESTORED\l}"];
+ M [fillcolor="#f8fafc",label="{«enumeration»\nStorageMode|TEMPORARY\lPERSISTENT\l}"];
+ S [fillcolor="#f8fafc",label="{«enumeration»\nAssetStatus|AVAILABLE\lDELETING\lDELETED\l}"];
+ A -> A [label=" source / results ",taillabel="0..1",headlabel="0..*"];
+ A -> R [label=" protects original ",taillabel="1",headlabel="0..*"];
+ A -> O [style=dashed,dir=forward,arrowhead=vee,label=" lifecycle event reference "];
+ A -> T [style=dashed,dir=forward,arrowhead=vee]; A -> M [style=dashed,dir=forward,arrowhead=vee]; A -> S [style=dashed,dir=forward,arrowhead=vee];
+ {rank=same; R; O;} {rank=same; T; M; S;}
+}

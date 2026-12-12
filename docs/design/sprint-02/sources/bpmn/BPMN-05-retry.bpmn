@@ -1,0 +1,969 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="B05_Definitions" targetNamespace="urn:medrestore:bpmn:BPMN-05-retry">
+  <bpmn:message id="B05_Message_0" name="Public request"/>
+  <bpmn:message id="B05_Message_1" name="HTTP response"/>
+  <bpmn:message id="B05_Message_2" name="RabbitMQ: inference.failed"/>
+  <bpmn:message id="B05_Message_3" name="RabbitMQ: restoration.requested"/>
+  <bpmn:message id="B05_Message_4" name="RabbitMQ: restoration.failed"/>
+  <bpmn:message id="B05_Message_5" name="Authorized API request"/>
+  <bpmn:message id="B05_Message_6" name="HTTP response"/>
+  <bpmn:message id="B05_Message_7" name="HTTP error"/>
+  <bpmn:message id="B05_Message_8" name="HTTP error"/>
+  <bpmn:message id="B05_Message_9" name="GET source + POST reservation"/>
+  <bpmn:message id="B05_Message_10" name="Metadata / reservation / error"/>
+  <bpmn:message id="B05_Message_11" name="DELETE reservation (confirmed rollback)"/>
+  <bpmn:message id="B05_Message_12" name="204 / error"/>
+  <bpmn:process id="B05_Process_R" name="Restoration Service — BP-05 | Failure, deadline and retry" isExecutable="false">
+    <bpmn:documentation>Non-executable conceptual service process. Request/response service tasks abstract synchronous HTTP, broker-mediated messages show logical delivery. Each timer or message start is an independent trigger; database transactions and dependency errors follow approved baseline.</bpmn:documentation>
+    <bpmn:laneSet id="B05_LaneSet_R">
+      <bpmn:lane id="B05_Lane_R" name="Restoration Service">
+        <bpmn:flowNodeRef>B05_Node_fs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_ts</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_scan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_found</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_none</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_ignore</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_budget</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_next</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_queued</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_failed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_done</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_tick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_due</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_notdue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_pub</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_pend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_published</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_manual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_verify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_source</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_new</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_commitok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_accepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_release</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_err</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_pre</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_malformed</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B05_Node_fs" name="inference.failed">
+      <bpmn:outgoing>B05_Flow_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B05_Event_fs" messageRef="B05_Message_2"/>
+    </bpmn:startEvent>
+    <bpmn:startEvent id="B05_Node_ts" name="Recovery every 10s">
+      <bpmn:outgoing>B05_Flow_0</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B05_Timer_ts">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT10S</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B05_Node_scan" name="Find PROCESSING attempts beyond 60s">
+      <bpmn:incoming>B05_Flow_0</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B05_Node_found" name="Expired attempt?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_2</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_none" name="No work">
+      <bpmn:incoming>B05_Flow_2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B05_Node_merge" gatewayDirection="Converging">
+      <bpmn:incoming>B05_Flow_3</bpmn:incoming>
+      <bpmn:incoming>B05_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B05_Node_check" name="Lock job; recheck current attempt, deadline and classification">
+      <bpmn:documentation>Validate against current attempt under job lock and classify transient/permanent from canonical error codes. Timeout scan rechecks deadline under lock. No remote calls inside locked transaction.</bpmn:documentation>
+      <bpmn:incoming>B05_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B05_Node_valid" name="Eligible failure?" gatewayDirection="Diverging">
+      <bpmn:documentation>No = well-formed stale/duplicate or no longer eligible; malformed = invalid classification/message, reject without requeue.</bpmn:documentation>
+      <bpmn:incoming>B05_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_37</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_ignore" name="Stale / duplicate no-op">
+      <bpmn:incoming>B05_Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B05_Node_budget" name="Transient and attempts left?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B05_Node_next" name="Close attempt; commit next PENDING + delayed outbox">
+      <bpmn:incoming>B05_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_queued" name="ACK / retry scheduled">
+      <bpmn:incoming>B05_Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B05_Node_failed" name="Commit FAILED + terminal outbox">
+      <bpmn:incoming>B05_Flow_11</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_done" name="ACK / terminal failure">
+      <bpmn:incoming>B05_Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="B05_Node_tick" name="Outbox poll">
+      <bpmn:outgoing>B05_Flow_13</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="B05_Timer_tick">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">R/PT1S</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="B05_Node_due" name="Eligible record due?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_13</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_14</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_notdue" name="No work">
+      <bpmn:incoming>B05_Flow_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B05_Node_pub" name="Publish command / terminal event; confirm">
+      <bpmn:documentation>Publish only the routing key of the selected eligible outbox record; retry command OR terminal failure, not both. Keep outbox if broker unavailable or message unroutable.</bpmn:documentation>
+      <bpmn:incoming>B05_Flow_15</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B05_Node_confirm" name="Routable confirm?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_16</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B05_Node_mark" name="Mark published">
+      <bpmn:incoming>B05_Flow_17</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_pend" name="Retain; retry later">
+      <bpmn:incoming>B05_Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="B05_Node_published" name="Published">
+      <bpmn:incoming>B05_Flow_18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="B05_Node_manual" name="Manual retry request">
+      <bpmn:outgoing>B05_Flow_20</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B05_Event_manual" messageRef="B05_Message_5"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B05_Node_verify" name="Check owner; FAILED; retryable; pinned model available">
+      <bpmn:incoming>B05_Flow_20</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_34</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="B05_Node_source" name="Check source and reserve with new job ID">
+      <bpmn:incoming>B05_Flow_35</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B05_Node_eligible" name="Eligible + reserved?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_21</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_reject" name="Reject request">
+      <bpmn:incoming>B05_Flow_22</bpmn:incoming>
+      <bpmn:incoming>B05_Flow_36</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B05_Event_reject" messageRef="B05_Message_7"/>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B05_Node_new" name="Commit new job + attempt 1 + outbox; parent unchanged">
+      <bpmn:incoming>B05_Flow_23</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B05_Node_commitok" name="Commit confirmed?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_24</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_25</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_accepted" name="202 + Location">
+      <bpmn:incoming>B05_Flow_25</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B05_Event_accepted" messageRef="B05_Message_6"/>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="B05_Node_release" name="Release only confirmed rollback; otherwise reconcile">
+      <bpmn:incoming>B05_Flow_26</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_err" name="Error / ambiguous commit">
+      <bpmn:incoming>B05_Flow_27</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B05_Event_err" messageRef="B05_Message_8"/>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B05_Node_pre" name="Failed job eligible?" gatewayDirection="Diverging">
+      <bpmn:incoming>B05_Flow_34</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_35</bpmn:outgoing>
+      <bpmn:outgoing>B05_Flow_36</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B05_Node_malformed" name="Malformed → DLQ">
+      <bpmn:incoming>B05_Flow_37</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="B05_Flow_0" sourceRef="B05_Node_ts" targetRef="B05_Node_scan"/>
+    <bpmn:sequenceFlow id="B05_Flow_1" sourceRef="B05_Node_scan" targetRef="B05_Node_found"/>
+    <bpmn:sequenceFlow id="B05_Flow_2" sourceRef="B05_Node_found" targetRef="B05_Node_none" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_3" sourceRef="B05_Node_found" targetRef="B05_Node_merge" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_4" sourceRef="B05_Node_fs" targetRef="B05_Node_merge"/>
+    <bpmn:sequenceFlow id="B05_Flow_5" sourceRef="B05_Node_merge" targetRef="B05_Node_check"/>
+    <bpmn:sequenceFlow id="B05_Flow_6" sourceRef="B05_Node_check" targetRef="B05_Node_valid"/>
+    <bpmn:sequenceFlow id="B05_Flow_7" sourceRef="B05_Node_valid" targetRef="B05_Node_ignore" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_8" sourceRef="B05_Node_valid" targetRef="B05_Node_budget" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_9" sourceRef="B05_Node_budget" targetRef="B05_Node_next" name="Yes: +5s / +15s">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes: +5s / +15s</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_10" sourceRef="B05_Node_next" targetRef="B05_Node_queued"/>
+    <bpmn:sequenceFlow id="B05_Flow_11" sourceRef="B05_Node_budget" targetRef="B05_Node_failed" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_12" sourceRef="B05_Node_failed" targetRef="B05_Node_done"/>
+    <bpmn:sequenceFlow id="B05_Flow_13" sourceRef="B05_Node_tick" targetRef="B05_Node_due"/>
+    <bpmn:sequenceFlow id="B05_Flow_14" sourceRef="B05_Node_due" targetRef="B05_Node_notdue" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_15" sourceRef="B05_Node_due" targetRef="B05_Node_pub" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_16" sourceRef="B05_Node_pub" targetRef="B05_Node_confirm"/>
+    <bpmn:sequenceFlow id="B05_Flow_17" sourceRef="B05_Node_confirm" targetRef="B05_Node_mark" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_18" sourceRef="B05_Node_mark" targetRef="B05_Node_published"/>
+    <bpmn:sequenceFlow id="B05_Flow_19" sourceRef="B05_Node_confirm" targetRef="B05_Node_pend" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_20" sourceRef="B05_Node_manual" targetRef="B05_Node_verify"/>
+    <bpmn:sequenceFlow id="B05_Flow_21" sourceRef="B05_Node_source" targetRef="B05_Node_eligible"/>
+    <bpmn:sequenceFlow id="B05_Flow_22" sourceRef="B05_Node_eligible" targetRef="B05_Node_reject" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_23" sourceRef="B05_Node_eligible" targetRef="B05_Node_new" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_24" sourceRef="B05_Node_new" targetRef="B05_Node_commitok"/>
+    <bpmn:sequenceFlow id="B05_Flow_25" sourceRef="B05_Node_commitok" targetRef="B05_Node_accepted" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_26" sourceRef="B05_Node_commitok" targetRef="B05_Node_release" name="No / ambiguous">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No / ambiguous</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_27" sourceRef="B05_Node_release" targetRef="B05_Node_err"/>
+    <bpmn:sequenceFlow id="B05_Flow_34" sourceRef="B05_Node_verify" targetRef="B05_Node_pre"/>
+    <bpmn:sequenceFlow id="B05_Flow_35" sourceRef="B05_Node_pre" targetRef="B05_Node_source" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_36" sourceRef="B05_Node_pre" targetRef="B05_Node_reject" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B05_Flow_37" sourceRef="B05_Node_valid" targetRef="B05_Node_malformed" name="Malformed">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Malformed</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+  </bpmn:process>
+  <bpmn:process id="B05_Process_A" name="Asset Service — BP-05 | Failure, deadline and retry" isExecutable="false">
+    <bpmn:documentation>Non-executable conceptual service process. Request/response service tasks abstract synchronous HTTP, broker-mediated messages show logical delivery. Each timer or message start is an independent trigger; database transactions and dependency errors follow approved baseline.</bpmn:documentation>
+    <bpmn:laneSet id="B05_LaneSet_A">
+      <bpmn:lane id="B05_Lane_A" name="Asset Service">
+        <bpmn:flowNodeRef>B05_Node_as</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_reserve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_ae</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_rs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_rt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_re</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_terminal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_life</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B05_Node_le</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B05_Node_as" name="Source / reservation request">
+      <bpmn:outgoing>B05_Flow_28</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B05_Event_as" messageRef="B05_Message_9"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B05_Node_reserve" name="Check ownership, availability; lock source; reserve">
+      <bpmn:incoming>B05_Flow_28</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_29</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_ae" name="Metadata / reservation / error">
+      <bpmn:incoming>B05_Flow_29</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B05_Event_ae" messageRef="B05_Message_10"/>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="B05_Node_rs" name="Confirmed rollback release">
+      <bpmn:outgoing>B05_Flow_30</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B05_Event_rs" messageRef="B05_Message_11"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B05_Node_rt" name="Release reservation">
+      <bpmn:incoming>B05_Flow_30</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_re" name="Release response">
+      <bpmn:incoming>B05_Flow_31</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B05_Event_re" messageRef="B05_Message_12"/>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="B05_Node_terminal" name="restoration.failed">
+      <bpmn:outgoing>B05_Flow_32</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B05_Event_terminal" messageRef="B05_Message_4"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B05_Node_life" name="Release once; extend expiry per BP-06">
+      <bpmn:incoming>B05_Flow_32</bpmn:incoming>
+      <bpmn:outgoing>B05_Flow_33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="B05_Node_le" name="ACK">
+      <bpmn:incoming>B05_Flow_33</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="B05_Flow_28" sourceRef="B05_Node_as" targetRef="B05_Node_reserve"/>
+    <bpmn:sequenceFlow id="B05_Flow_29" sourceRef="B05_Node_reserve" targetRef="B05_Node_ae"/>
+    <bpmn:sequenceFlow id="B05_Flow_30" sourceRef="B05_Node_rs" targetRef="B05_Node_rt"/>
+    <bpmn:sequenceFlow id="B05_Flow_31" sourceRef="B05_Node_rt" targetRef="B05_Node_re"/>
+    <bpmn:sequenceFlow id="B05_Flow_32" sourceRef="B05_Node_terminal" targetRef="B05_Node_life"/>
+    <bpmn:sequenceFlow id="B05_Flow_33" sourceRef="B05_Node_life" targetRef="B05_Node_le"/>
+  </bpmn:process>
+  <bpmn:collaboration id="B05_Collaboration" name="BP-05 | Failure, deadline and retry">
+    <bpmn:documentation>Gateway is black-box context here: validates JWT and calls Identity for active session on protected routes, rejects unauthorized/unavailable requests before forwarding (BP-01). Service independently enforces JWT, role and ownership as applicable.</bpmn:documentation>
+    <bpmn:documentation>Maximum three total business attempts; next attempt eligible after 5s then 15s, stored via available_at. Deadline starts on eligible InferenceStarted; queue wait excluded; no processing lease or claim. Recovery scan closes only still-current expired attempt. Broker delivery retries do not increment business attempts. Unknown/malformed messages go to explicit error/DLQ handling per contract; well-formed stale events are ACK no-ops. Stuck PENDING, orphan reservation and orphan object require operator reconciliation; no blind replay. Exact deadline boundary EC-02 and broker count EC-07 pending.</bpmn:documentation>
+    <bpmn:documentation>EC-02/07/12: timeout at equality; 5s/15s backoff; counted broker reject candidate must be verified, not a business attempt. Manual retry creates new job.</bpmn:documentation>
+    <bpmn:participant id="B05_Participant_U" name="User"/>
+    <bpmn:participant id="B05_Participant_G" name="API Gateway — V04 security boundary"/>
+    <bpmn:participant id="B05_Participant_R" name="Restoration Service" processRef="B05_Process_R"/>
+    <bpmn:participant id="B05_Participant_W" name="Inference Service — RabbitMQ delivery context"/>
+    <bpmn:participant id="B05_Participant_A" name="Asset Service" processRef="B05_Process_A"/>
+    <bpmn:messageFlow id="B05_MessageFlow_0" name="Public request" sourceRef="B05_Participant_U" targetRef="B05_Participant_G" messageRef="B05_Message_0"/>
+    <bpmn:messageFlow id="B05_MessageFlow_1" name="HTTP response" sourceRef="B05_Participant_G" targetRef="B05_Participant_U" messageRef="B05_Message_1"/>
+    <bpmn:messageFlow id="B05_MessageFlow_2" name="RabbitMQ: inference.failed" sourceRef="B05_Participant_W" targetRef="B05_Node_fs" messageRef="B05_Message_2"/>
+    <bpmn:messageFlow id="B05_MessageFlow_3" name="RabbitMQ: restoration.requested" sourceRef="B05_Node_pub" targetRef="B05_Participant_W" messageRef="B05_Message_3"/>
+    <bpmn:messageFlow id="B05_MessageFlow_4" name="RabbitMQ: restoration.failed" sourceRef="B05_Node_pub" targetRef="B05_Node_terminal" messageRef="B05_Message_4"/>
+    <bpmn:messageFlow id="B05_MessageFlow_5" name="Authorized API request" sourceRef="B05_Participant_G" targetRef="B05_Node_manual" messageRef="B05_Message_5"/>
+    <bpmn:messageFlow id="B05_MessageFlow_6" name="HTTP response" sourceRef="B05_Node_accepted" targetRef="B05_Participant_G" messageRef="B05_Message_6"/>
+    <bpmn:messageFlow id="B05_MessageFlow_7" name="HTTP error" sourceRef="B05_Node_reject" targetRef="B05_Participant_G" messageRef="B05_Message_7"/>
+    <bpmn:messageFlow id="B05_MessageFlow_8" name="HTTP error" sourceRef="B05_Node_err" targetRef="B05_Participant_G" messageRef="B05_Message_8"/>
+    <bpmn:messageFlow id="B05_MessageFlow_9" name="GET source + POST reservation" sourceRef="B05_Node_source" targetRef="B05_Node_as" messageRef="B05_Message_9"/>
+    <bpmn:messageFlow id="B05_MessageFlow_10" name="Metadata / reservation / error" sourceRef="B05_Node_ae" targetRef="B05_Node_source" messageRef="B05_Message_10"/>
+    <bpmn:messageFlow id="B05_MessageFlow_11" name="DELETE reservation (confirmed rollback)" sourceRef="B05_Node_release" targetRef="B05_Node_rs" messageRef="B05_Message_11"/>
+    <bpmn:messageFlow id="B05_MessageFlow_12" name="204 / error" sourceRef="B05_Node_re" targetRef="B05_Node_release" messageRef="B05_Message_12"/>
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="B05_Diagram" name="BP-05 | Failure, deadline and retry">
+    <bpmndi:BPMNPlane id="B05_Plane" bpmnElement="B05_Collaboration">
+      <bpmndi:BPMNShape id="B05_Participant_U_di" bpmnElement="B05_Participant_U" isHorizontal="true">
+        <dc:Bounds x="30" y="90" width="3020" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Participant_G_di" bpmnElement="B05_Participant_G" isHorizontal="true">
+        <dc:Bounds x="30" y="220" width="3020" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Participant_R_di" bpmnElement="B05_Participant_R" isHorizontal="true">
+        <dc:Bounds x="30" y="350" width="3020" height="850"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Lane_R_di" bpmnElement="B05_Lane_R" isHorizontal="true">
+        <dc:Bounds x="60" y="350" width="2990" height="850"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Participant_W_di" bpmnElement="B05_Participant_W" isHorizontal="true">
+        <dc:Bounds x="30" y="1270" width="3020" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Participant_A_di" bpmnElement="B05_Participant_A" isHorizontal="true">
+        <dc:Bounds x="30" y="1400" width="3020" height="370"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Lane_A_di" bpmnElement="B05_Lane_A" isHorizontal="true">
+        <dc:Bounds x="60" y="1400" width="2990" height="370"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_fs_di" bpmnElement="B05_Node_fs">
+        <dc:Bounds x="190.0" y="410.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="147.0" y="455.0" width="126" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_ts_di" bpmnElement="B05_Node_ts">
+        <dc:Bounds x="190.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="140.0" y="615.0" width="140" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_scan_di" bpmnElement="B05_Node_scan">
+        <dc:Bounds x="360.0" y="550.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_found_di" bpmnElement="B05_Node_found">
+        <dc:Bounds x="665.0" y="565.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="627.0" y="620.0" width="126" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_none_di" bpmnElement="B05_Node_none">
+        <dc:Bounds x="910.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880.0" y="615.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_merge_di" bpmnElement="B05_Node_merge">
+        <dc:Bounds x="905.0" y="405.0" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_check_di" bpmnElement="B05_Node_check">
+        <dc:Bounds x="1080.0" y="390.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_valid_di" bpmnElement="B05_Node_valid">
+        <dc:Bounds x="1385.0" y="405.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1343.5" y="460.0" width="133" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_ignore_di" bpmnElement="B05_Node_ignore">
+        <dc:Bounds x="1630.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1562.5" y="615.0" width="175" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_budget_di" bpmnElement="B05_Node_budget">
+        <dc:Bounds x="1625.0" y="405.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1566.0" y="460.0" width="168" height="35"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_next_di" bpmnElement="B05_Node_next">
+        <dc:Bounds x="1800.0" y="390.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_queued_di" bpmnElement="B05_Node_queued">
+        <dc:Bounds x="2110.0" y="410.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2049.5" y="455.0" width="161" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_failed_di" bpmnElement="B05_Node_failed">
+        <dc:Bounds x="1800.0" y="550.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_done_di" bpmnElement="B05_Node_done">
+        <dc:Bounds x="2110.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2046.0" y="615.0" width="168" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_tick_di" bpmnElement="B05_Node_tick">
+        <dc:Bounds x="190.0" y="730.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="160.0" y="775.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_due_di" bpmnElement="B05_Node_due">
+        <dc:Bounds x="425.0" y="725.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373.0" y="780.0" width="154" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_notdue_di" bpmnElement="B05_Node_notdue">
+        <dc:Bounds x="670.0" y="890.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640.0" y="935.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_pub_di" bpmnElement="B05_Node_pub">
+        <dc:Bounds x="600.0" y="710.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_confirm_di" bpmnElement="B05_Node_confirm">
+        <dc:Bounds x="905.0" y="725.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="863.5" y="780.0" width="133" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_mark_di" bpmnElement="B05_Node_mark">
+        <dc:Bounds x="1080.0" y="710.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_pend_di" bpmnElement="B05_Node_pend">
+        <dc:Bounds x="1150.0" y="890.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1096.5" y="935.0" width="147" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_published_di" bpmnElement="B05_Node_published">
+        <dc:Bounds x="1390.0" y="730.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1360.0" y="775.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_manual_di" bpmnElement="B05_Node_manual">
+        <dc:Bounds x="190.0" y="1050.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="133.0" y="1095.0" width="154" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_verify_di" bpmnElement="B05_Node_verify">
+        <dc:Bounds x="360.0" y="1030.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_source_di" bpmnElement="B05_Node_source">
+        <dc:Bounds x="600.0" y="1030.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_eligible_di" bpmnElement="B05_Node_eligible">
+        <dc:Bounds x="905.0" y="1045.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="853.0" y="1100.0" width="154" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_reject_di" bpmnElement="B05_Node_reject">
+        <dc:Bounds x="2110.0" y="1050.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2074.0" y="1095.0" width="112" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_new_di" bpmnElement="B05_Node_new">
+        <dc:Bounds x="1080.0" y="1030.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_commitok_di" bpmnElement="B05_Node_commitok">
+        <dc:Bounds x="1385.0" y="1045.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1343.5" y="1100.0" width="133" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_accepted_di" bpmnElement="B05_Node_accepted">
+        <dc:Bounds x="1630.0" y="1050.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1594.0" y="1095.0" width="112" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_release_di" bpmnElement="B05_Node_release">
+        <dc:Bounds x="1560.0" y="870.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_err_di" bpmnElement="B05_Node_err">
+        <dc:Bounds x="1870.0" y="890.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1799.0" y="935.0" width="182" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_pre_di" bpmnElement="B05_Node_pre">
+        <dc:Bounds x="425.0" y="885.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373.0" y="940.0" width="154" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_malformed_di" bpmnElement="B05_Node_malformed">
+        <dc:Bounds x="1390.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1350.5" y="615.0" width="119" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_as_di" bpmnElement="B05_Node_as">
+        <dc:Bounds x="190.0" y="1460.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="133.0" y="1505.0" width="154" height="35"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_reserve_di" bpmnElement="B05_Node_reserve">
+        <dc:Bounds x="360.0" y="1440.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_ae_di" bpmnElement="B05_Node_ae">
+        <dc:Bounds x="670.0" y="1460.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="599.0" y="1505.0" width="182" height="35"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_rs_di" bpmnElement="B05_Node_rs">
+        <dc:Bounds x="1150.0" y="1460.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1100.0" y="1505.0" width="140" height="35"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_rt_di" bpmnElement="B05_Node_rt">
+        <dc:Bounds x="1320.0" y="1440.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_re_di" bpmnElement="B05_Node_re">
+        <dc:Bounds x="1630.0" y="1460.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1587.0" y="1505.0" width="126" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_terminal_di" bpmnElement="B05_Node_terminal">
+        <dc:Bounds x="1870.0" y="1620.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1820.0" y="1665.0" width="140" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_life_di" bpmnElement="B05_Node_life">
+        <dc:Bounds x="2040.0" y="1600.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B05_Node_le_di" bpmnElement="B05_Node_le">
+        <dc:Bounds x="2350.0" y="1620.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2320.0" y="1665.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="B05_Flow_0_di" bpmnElement="B05_Flow_0">
+        <di:waypoint x="230.0" y="590.0"/>
+        <di:waypoint x="360.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_1_di" bpmnElement="B05_Flow_1">
+        <di:waypoint x="540.0" y="590.0"/>
+        <di:waypoint x="665.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_2_di" bpmnElement="B05_Flow_2">
+        <di:waypoint x="715.0" y="590.0"/>
+        <di:waypoint x="910.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="780.0" y="566.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_3_di" bpmnElement="B05_Flow_3">
+        <di:waypoint x="715.0" y="590.0"/>
+        <di:waypoint x="740" y="590.0"/>
+        <di:waypoint x="740" y="430"/>
+        <di:waypoint x="905.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="790.0" y="406.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_4_di" bpmnElement="B05_Flow_4">
+        <di:waypoint x="230.0" y="430.0"/>
+        <di:waypoint x="250.0" y="430.0"/>
+        <di:waypoint x="250" y="420"/>
+        <di:waypoint x="880" y="420"/>
+        <di:waypoint x="880" y="430"/>
+        <di:waypoint x="905.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_5_di" bpmnElement="B05_Flow_5">
+        <di:waypoint x="955.0" y="430.0"/>
+        <di:waypoint x="1080.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_6_di" bpmnElement="B05_Flow_6">
+        <di:waypoint x="1260.0" y="430.0"/>
+        <di:waypoint x="1385.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_7_di" bpmnElement="B05_Flow_7">
+        <di:waypoint x="1435.0" y="430.0"/>
+        <di:waypoint x="1550" y="430"/>
+        <di:waypoint x="1550" y="590"/>
+        <di:waypoint x="1630.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1558.0" y="500.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_8_di" bpmnElement="B05_Flow_8">
+        <di:waypoint x="1435.0" y="430.0"/>
+        <di:waypoint x="1460" y="430.0"/>
+        <di:waypoint x="1460" y="420"/>
+        <di:waypoint x="1600" y="420"/>
+        <di:waypoint x="1600" y="430"/>
+        <di:waypoint x="1625.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1497.5" y="396.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_9_di" bpmnElement="B05_Flow_9">
+        <di:waypoint x="1675.0" y="430.0"/>
+        <di:waypoint x="1800.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1680.0" y="406.0" width="115" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_10_di" bpmnElement="B05_Flow_10">
+        <di:waypoint x="1980.0" y="430.0"/>
+        <di:waypoint x="2110.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_11_di" bpmnElement="B05_Flow_11">
+        <di:waypoint x="1675.0" y="430.0"/>
+        <di:waypoint x="1700" y="430.0"/>
+        <di:waypoint x="1700" y="450"/>
+        <di:waypoint x="1780" y="450"/>
+        <di:waypoint x="1780" y="590"/>
+        <di:waypoint x="1800.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1788.0" y="510.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_12_di" bpmnElement="B05_Flow_12">
+        <di:waypoint x="1980.0" y="590.0"/>
+        <di:waypoint x="2110.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_13_di" bpmnElement="B05_Flow_13">
+        <di:waypoint x="230.0" y="750.0"/>
+        <di:waypoint x="425.0" y="750.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_14_di" bpmnElement="B05_Flow_14">
+        <di:waypoint x="475.0" y="750.0"/>
+        <di:waypoint x="590" y="750"/>
+        <di:waypoint x="590" y="910"/>
+        <di:waypoint x="670.0" y="910.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="598.0" y="820.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_15_di" bpmnElement="B05_Flow_15">
+        <di:waypoint x="475.0" y="750.0"/>
+        <di:waypoint x="500" y="750.0"/>
+        <di:waypoint x="500" y="760"/>
+        <di:waypoint x="580" y="760"/>
+        <di:waypoint x="580" y="750"/>
+        <di:waypoint x="600.0" y="750.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="507.5" y="736.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_16_di" bpmnElement="B05_Flow_16">
+        <di:waypoint x="780.0" y="750.0"/>
+        <di:waypoint x="905.0" y="750.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_17_di" bpmnElement="B05_Flow_17">
+        <di:waypoint x="955.0" y="750.0"/>
+        <di:waypoint x="1080.0" y="750.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="985.0" y="726.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_18_di" bpmnElement="B05_Flow_18">
+        <di:waypoint x="1260.0" y="750.0"/>
+        <di:waypoint x="1390.0" y="750.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_19_di" bpmnElement="B05_Flow_19">
+        <di:waypoint x="955.0" y="750.0"/>
+        <di:waypoint x="980" y="750.0"/>
+        <di:waypoint x="980" y="770"/>
+        <di:waypoint x="1070" y="770"/>
+        <di:waypoint x="1070" y="910"/>
+        <di:waypoint x="1150.0" y="910.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1078.0" y="830.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_20_di" bpmnElement="B05_Flow_20">
+        <di:waypoint x="230.0" y="1070.0"/>
+        <di:waypoint x="360.0" y="1070.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_21_di" bpmnElement="B05_Flow_21">
+        <di:waypoint x="780.0" y="1070.0"/>
+        <di:waypoint x="905.0" y="1070.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_22_di" bpmnElement="B05_Flow_22">
+        <di:waypoint x="955.0" y="1070.0"/>
+        <di:waypoint x="980" y="1070.0"/>
+        <di:waypoint x="980" y="1020"/>
+        <di:waypoint x="2090" y="1020"/>
+        <di:waypoint x="2090" y="1070"/>
+        <di:waypoint x="2110.0" y="1070.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1502.5" y="996.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_23_di" bpmnElement="B05_Flow_23">
+        <di:waypoint x="955.0" y="1070.0"/>
+        <di:waypoint x="1080.0" y="1070.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="985.0" y="1046.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_24_di" bpmnElement="B05_Flow_24">
+        <di:waypoint x="1260.0" y="1070.0"/>
+        <di:waypoint x="1385.0" y="1070.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_25_di" bpmnElement="B05_Flow_25">
+        <di:waypoint x="1435.0" y="1070.0"/>
+        <di:waypoint x="1630.0" y="1070.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1500.0" y="1046.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_26_di" bpmnElement="B05_Flow_26">
+        <di:waypoint x="1435.0" y="1070.0"/>
+        <di:waypoint x="1460" y="1070.0"/>
+        <di:waypoint x="1460" y="910"/>
+        <di:waypoint x="1560.0" y="910.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1344.0" y="980.5" width="108" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_27_di" bpmnElement="B05_Flow_27">
+        <di:waypoint x="1740.0" y="910.0"/>
+        <di:waypoint x="1870.0" y="910.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_28_di" bpmnElement="B05_Flow_28">
+        <di:waypoint x="230.0" y="1480.0"/>
+        <di:waypoint x="360.0" y="1480.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_29_di" bpmnElement="B05_Flow_29">
+        <di:waypoint x="540.0" y="1480.0"/>
+        <di:waypoint x="670.0" y="1480.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_30_di" bpmnElement="B05_Flow_30">
+        <di:waypoint x="1190.0" y="1480.0"/>
+        <di:waypoint x="1320.0" y="1480.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_31_di" bpmnElement="B05_Flow_31">
+        <di:waypoint x="1500.0" y="1480.0"/>
+        <di:waypoint x="1630.0" y="1480.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_32_di" bpmnElement="B05_Flow_32">
+        <di:waypoint x="1910.0" y="1640.0"/>
+        <di:waypoint x="2040.0" y="1640.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_33_di" bpmnElement="B05_Flow_33">
+        <di:waypoint x="2220.0" y="1640.0"/>
+        <di:waypoint x="2350.0" y="1640.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_34_di" bpmnElement="B05_Flow_34">
+        <di:waypoint x="450.0" y="1030.0"/>
+        <di:waypoint x="450.0" y="1010.0"/>
+        <di:waypoint x="360" y="1010"/>
+        <di:waypoint x="360" y="910"/>
+        <di:waypoint x="425.0" y="910.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_35_di" bpmnElement="B05_Flow_35">
+        <di:waypoint x="475.0" y="910.0"/>
+        <di:waypoint x="580" y="910"/>
+        <di:waypoint x="580" y="1070"/>
+        <di:waypoint x="600.0" y="1070.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="588.0" y="980.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_36_di" bpmnElement="B05_Flow_36">
+        <di:waypoint x="475.0" y="910.0"/>
+        <di:waypoint x="500" y="910.0"/>
+        <di:waypoint x="500" y="930"/>
+        <di:waypoint x="630" y="930"/>
+        <di:waypoint x="630" y="1010"/>
+        <di:waypoint x="2080" y="1010"/>
+        <di:waypoint x="2080" y="1070"/>
+        <di:waypoint x="2110.0" y="1070.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1322.5" y="1015.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_Flow_37_di" bpmnElement="B05_Flow_37">
+        <di:waypoint x="1435.0" y="430.0"/>
+        <di:waypoint x="1460" y="430.0"/>
+        <di:waypoint x="1460" y="450"/>
+        <di:waypoint x="1490" y="450"/>
+        <di:waypoint x="1490" y="550"/>
+        <di:waypoint x="1410" y="550"/>
+        <di:waypoint x="1410.0" y="570.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1409.0" y="490.5" width="73" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_0_di" bpmnElement="B05_MessageFlow_0">
+        <di:waypoint x="1450.0" y="150"/>
+        <di:waypoint x="1450.0" y="220"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1458.0" y="175.5" width="108" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_1_di" bpmnElement="B05_MessageFlow_1">
+        <di:waypoint x="1630.0" y="220"/>
+        <di:waypoint x="1630.0" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1638.0" y="175.5" width="101" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_2_di" bpmnElement="B05_MessageFlow_2">
+        <di:waypoint x="170.0" y="1270"/>
+        <di:waypoint x="170.0" y="1250"/>
+        <di:waypoint x="120" y="1250"/>
+        <di:waypoint x="120" y="430"/>
+        <di:waypoint x="190.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="128.0" y="830.5" width="192" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_3_di" bpmnElement="B05_MessageFlow_3">
+        <di:waypoint x="690.0" y="790.0"/>
+        <di:waypoint x="690.0" y="810.0"/>
+        <di:waypoint x="790" y="810"/>
+        <di:waypoint x="790" y="1250"/>
+        <di:waypoint x="730" y="1250"/>
+        <di:waypoint x="730.0" y="1270"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="798.0" y="947.0" width="157" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_4_di" bpmnElement="B05_MessageFlow_4">
+        <di:waypoint x="690.0" y="790.0"/>
+        <di:waypoint x="690" y="880"/>
+        <di:waypoint x="840" y="880"/>
+        <di:waypoint x="840" y="1600"/>
+        <di:waypoint x="1890" y="1600"/>
+        <di:waypoint x="1890.0" y="1620.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1262.0" y="1576.0" width="206" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_5_di" bpmnElement="B05_MessageFlow_5">
+        <di:waypoint x="250.0" y="280"/>
+        <di:waypoint x="250.0" y="300"/>
+        <di:waypoint x="290" y="300"/>
+        <di:waypoint x="290" y="1030"/>
+        <di:waypoint x="210" y="1030"/>
+        <di:waypoint x="210.0" y="1050.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="298.0" y="655.5" width="164" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_6_di" bpmnElement="B05_MessageFlow_6">
+        <di:waypoint x="1650.0" y="1050.0"/>
+        <di:waypoint x="1650.0" y="1030.0"/>
+        <di:waypoint x="1540" y="1030"/>
+        <di:waypoint x="1540" y="300"/>
+        <di:waypoint x="1610" y="300"/>
+        <di:waypoint x="1610.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1548.0" y="655.5" width="101" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_7_di" bpmnElement="B05_MessageFlow_7">
+        <di:waypoint x="2130.0" y="1050.0"/>
+        <di:waypoint x="2130.0" y="1030.0"/>
+        <di:waypoint x="2230" y="1030"/>
+        <di:waypoint x="2230" y="300"/>
+        <di:waypoint x="2170" y="300"/>
+        <di:waypoint x="2170.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2238.0" y="655.5" width="80" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_8_di" bpmnElement="B05_MessageFlow_8">
+        <di:waypoint x="1890.0" y="890.0"/>
+        <di:waypoint x="1890.0" y="870.0"/>
+        <di:waypoint x="1790" y="870"/>
+        <di:waypoint x="1790" y="300"/>
+        <di:waypoint x="1850" y="300"/>
+        <di:waypoint x="1850.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1702.0" y="575.5" width="80" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_9_di" bpmnElement="B05_MessageFlow_9">
+        <di:waypoint x="690.0" y="1110.0"/>
+        <di:waypoint x="690.0" y="1130.0"/>
+        <di:waypoint x="210" y="1130"/>
+        <di:waypoint x="210.0" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="343.5" y="1135.0" width="213" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_10_di" bpmnElement="B05_MessageFlow_10">
+        <di:waypoint x="690.0" y="1460.0"/>
+        <di:waypoint x="690.0" y="1110.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="698.0" y="1275.5" width="220" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_11_di" bpmnElement="B05_MessageFlow_11">
+        <di:waypoint x="1650.0" y="950.0"/>
+        <di:waypoint x="1650.0" y="970.0"/>
+        <di:waypoint x="1270" y="970"/>
+        <di:waypoint x="1270" y="1440"/>
+        <di:waypoint x="1170" y="1440"/>
+        <di:waypoint x="1170.0" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1278.0" y="1188.0" width="213" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B05_MessageFlow_12_di" bpmnElement="B05_MessageFlow_12">
+        <di:waypoint x="1650.0" y="1460.0"/>
+        <di:waypoint x="1650.0" y="1440.0"/>
+        <di:waypoint x="1720" y="1440"/>
+        <di:waypoint x="1720" y="970"/>
+        <di:waypoint x="1650" y="970"/>
+        <di:waypoint x="1650.0" y="950.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1728.0" y="1195.5" width="87" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

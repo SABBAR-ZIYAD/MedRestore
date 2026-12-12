@@ -1,0 +1,167 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_05" targetNamespace="urn:medrestore:bpmn">
+  <bpmn:process id="Process_05" name="Failure handling and retry" isExecutable="false">
+    <bpmn:startEvent id="start" name="Failure or expired processing lease" />
+    <bpmn:serviceTask id="check" name="Validate job and attempt" />
+    <bpmn:exclusiveGateway id="current" name="Current active attempt?" />
+    <bpmn:endEvent id="ignore" name="Ignore stale outcome" />
+    <bpmn:serviceTask id="classify" name="Classify failure" />
+    <bpmn:exclusiveGateway id="retry" name="Retryable and attempts left?" />
+    <bpmn:serviceTask id="schedule" name="Persist next attempt + delayed outbox" />
+    <bpmn:intermediateCatchEvent id="wait" name="Retry due">
+      <bpmn:timerEventDefinition id="Timer_05" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="dispatch" name="Publish command with confirms" />
+    <bpmn:endEvent id="queued" name="Retry queued" />
+    <bpmn:serviceTask id="fail" name="Mark FAILED + terminal event in outbox" />
+    <bpmn:endEvent id="done" name="Job failed" />
+    <bpmn:startEvent id="manual" name="Manual retry request" />
+    <bpmn:serviceTask id="verify" name="Verify owner, failed job and source" />
+    <bpmn:exclusiveGateway id="eligible" name="Eligible?" />
+    <bpmn:serviceTask id="new" name="Create new job + outbox (same model version)" />
+    <bpmn:endEvent id="accepted" name="New job accepted" />
+    <bpmn:endEvent id="reject" name="Reject request" />
+    <bpmn:sequenceFlow id="Flow_0" sourceRef="start" targetRef="check" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="check" targetRef="current" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="current" targetRef="ignore" name="No" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="current" targetRef="classify" name="Yes" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="classify" targetRef="retry" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="retry" targetRef="schedule" name="Yes" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="schedule" targetRef="wait" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="wait" targetRef="dispatch" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="dispatch" targetRef="queued" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="retry" targetRef="fail" name="No" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="fail" targetRef="done" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="manual" targetRef="verify" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="verify" targetRef="eligible" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="eligible" targetRef="new" name="Yes" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="new" targetRef="accepted" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="eligible" targetRef="reject" name="No" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_05">
+    <bpmndi:BPMNPlane id="Plane_05" bpmnElement="Process_05">
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="start">
+        <dc:Bounds x="40" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_check" bpmnElement="check">
+        <dc:Bounds x="110" y="158" width="145" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_current" bpmnElement="current">
+        <dc:Bounds x="290" y="173" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ignore" bpmnElement="ignore">
+        <dc:Bounds x="297" y="50" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_classify" bpmnElement="classify">
+        <dc:Bounds x="380" y="158" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_retry" bpmnElement="retry">
+        <dc:Bounds x="550" y="173" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_schedule" bpmnElement="schedule">
+        <dc:Bounds x="650" y="65" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_wait" bpmnElement="wait">
+        <dc:Bounds x="865" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_dispatch" bpmnElement="dispatch">
+        <dc:Bounds x="945" y="65" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_queued" bpmnElement="queued">
+        <dc:Bounds x="1150" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_fail" bpmnElement="fail">
+        <dc:Bounds x="650" y="265" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_done" bpmnElement="done">
+        <dc:Bounds x="865" y="287" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_manual" bpmnElement="manual">
+        <dc:Bounds x="40" y="420" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_verify" bpmnElement="verify">
+        <dc:Bounds x="110" y="398" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_eligible" bpmnElement="eligible">
+        <dc:Bounds x="330" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_new" bpmnElement="new">
+        <dc:Bounds x="430" y="398" width="200" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_accepted" bpmnElement="accepted">
+        <dc:Bounds x="675" y="420" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_reject" bpmnElement="reject">
+        <dc:Bounds x="337" y="535" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_0" bpmnElement="Flow_0">
+        <di:waypoint x="76" y="198.0" />
+        <di:waypoint x="110" y="198.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1">
+        <di:waypoint x="255" y="198.0" />
+        <di:waypoint x="290" y="198.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2">
+        <di:waypoint x="315.0" y="173" />
+        <di:waypoint x="315.0" y="86" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="Flow_3">
+        <di:waypoint x="340" y="198.0" />
+        <di:waypoint x="380" y="198.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="Flow_4">
+        <di:waypoint x="510" y="198.0" />
+        <di:waypoint x="550" y="198.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5" bpmnElement="Flow_5">
+        <di:waypoint x="600" y="198.0" />
+        <di:waypoint x="625.0" y="198.0" />
+        <di:waypoint x="625.0" y="105.0" />
+        <di:waypoint x="650" y="105.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_6" bpmnElement="Flow_6">
+        <di:waypoint x="820" y="105.0" />
+        <di:waypoint x="865" y="105.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_7" bpmnElement="Flow_7">
+        <di:waypoint x="901" y="105.0" />
+        <di:waypoint x="945" y="105.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_8" bpmnElement="Flow_8">
+        <di:waypoint x="1105" y="105.0" />
+        <di:waypoint x="1150" y="105.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_9" bpmnElement="Flow_9">
+        <di:waypoint x="600" y="198.0" />
+        <di:waypoint x="625.0" y="198.0" />
+        <di:waypoint x="625.0" y="305.0" />
+        <di:waypoint x="650" y="305.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10" bpmnElement="Flow_10">
+        <di:waypoint x="820" y="305.0" />
+        <di:waypoint x="865" y="305.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_11" bpmnElement="Flow_11">
+        <di:waypoint x="76" y="438.0" />
+        <di:waypoint x="110" y="438.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_12" bpmnElement="Flow_12">
+        <di:waypoint x="290" y="438.0" />
+        <di:waypoint x="330" y="438.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_13" bpmnElement="Flow_13">
+        <di:waypoint x="380" y="438.0" />
+        <di:waypoint x="430" y="438.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_14" bpmnElement="Flow_14">
+        <di:waypoint x="630" y="438.0" />
+        <di:waypoint x="675" y="438.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_15" bpmnElement="Flow_15">
+        <di:waypoint x="355.0" y="463" />
+        <di:waypoint x="355.0" y="535" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

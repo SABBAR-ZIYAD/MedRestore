@@ -1,0 +1,40 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad=.30, nodesep=.35, ranksep=.65, fontname="DejaVu Sans", label="IA-inference | Inference Service — component architecture", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+subgraph cluster_entry {label="Private entry points";color="#94a3b8";style=rounded;
+consumer [label="Pika consumer / prefetch 1"];
+health [label="FastAPI /health"];
+config [label="Environment config"];
+state [label="Worker readiness / metrics"];
+}
+subgraph cluster_app {label="Stateless processing";color="#94a3b8";style=rounded;
+processor [label="Processor / Pydantic command validation"];
+pre [label="Preprocessing / Pillow + NumPy"];
+registry [label="Model registry / manifest + SHA-256"];
+models [label="DnCNN / LightUNet (PyTorch CPU)"];
+post [label="Postprocessing / finite 64×64 PNG"];
+}
+subgraph cluster_external {label="Adapters / external systems";color="#94a3b8";style=rounded;
+client [label="Asset client / HTTPX"];
+publisher [label="Outcome publisher / Pika confirms"];
+asset [label="Asset Service (private REST)"];
+broker [label="RabbitMQ"];
+}
+broker -> consumer [label="restoration.requested"];
+consumer -> processor [label="validated command"];
+processor -> client [label="fetch / register"];
+client -> asset [label="Docker DNS"];
+processor -> pre;
+processor -> registry [label="pinned version"];
+registry -> models [label="load trusted weights"];
+processor -> models [label="eval / inference_mode"];
+processor -> post;
+processor -> publisher [label="Started before compute;\noutcome before ACK"];
+publisher -> broker [label="inference.*"];
+consumer -> state;
+registry -> state;
+health -> state [label="readiness"];
+config -> registry;
+notes [shape=note,fillcolor="#fff7ed",label="No database, JPA, direct S3, public API or Eureka requirement.\nDedicated I/O thread; CPU child deadline kill/reap; ACK owning channel (EC-11).\nPrivate health remains responsive during computation; model/dependency pins V10."];
+}

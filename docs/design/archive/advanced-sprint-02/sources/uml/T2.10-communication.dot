@@ -1,0 +1,7 @@
+digraph G {
+ graph [rankdir=LR,bgcolor="white",pad=.3,nodesep=.65,ranksep=1.1,label="MedRestore | T2.10 — Communication topology",labelloc=t,fontsize=22,fontname="DejaVu Sans"];
+ node [shape=box,style="rounded,filled",fillcolor="#eff6ff",color="#64748b",fontname="DejaVu Sans",fontsize=12]; edge [fontname="DejaVu Sans",fontsize=10,color="#334155"];
+ F [label="React frontend"]; G [label="API Gateway"]; I [label="Identity"]; A [label="Asset"]; R [label="Restoration"]; W [label="Inference"]; B [label="RabbitMQ\nmedrestore.exchange",fillcolor="#fff7ed"]; S [label="Private object storage",shape=cylinder]; ID [label="identity_db",shape=cylinder]; AD [label="asset_db",shape=cylinder]; RD [label="restoration_db",shape=cylinder];
+ F->G [label="REST /api"]; G->I [label="auth, admin, session"]; G->A [label="assets"]; G->R [label="jobs, models"]; R->A [label="validate, reserve, release"]; A->R [label="authorize, reconcile"]; W->R [label="claim"]; W->A [label="source, register result"]; A->S [label="S3"]; I->ID; A->AD; R->RD;
+ R->B [label="commands, terminal events",color="#b45309",style=dashed]; B->W [label="inference.jobs",color="#b45309",style=dashed]; W->B [label="inference outcomes",color="#b45309",style=dashed]; B->R [label="restoration.events",color="#b45309",style=dashed]; B->A [label="asset.events",color="#b45309",style=dashed]; A->B [label="asset lifecycle",color="#b45309",style=dashed];
+}

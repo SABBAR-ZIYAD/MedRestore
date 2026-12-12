@@ -1,0 +1,76 @@
+@startuml
+title SD-05 — Successful asynchronous inference
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+queue "RabbitMQ" as Q
+participant "Inference Service" as W
+participant "Asset Service" as A
+database "asset_db" as AD
+participant "SeaweedFS" as S
+participant "Restoration Service" as R
+database "restoration_db" as RD
+Q ->> W : deliver restoration.requested (jobId, attemptNumber)
+activate W
+W -> W : validate envelope and pinned model; prefetch 1
+W ->> Q : inference.started (persistent, mandatory)
+Q --> W : positive routable confirm before compute
+Q ->> R : deliver inference.started
+activate R
+group TX restoration: job row lock
+ R -> RD : Set PROCESSING and started_at once if eligible
+ RD --> R : commit / duplicate no-op
+end
+R ->> Q : ACK after commit
+deactivate R
+W -> A : GET /internal/assets/{id}/content?jobId=... (scoped)
+activate A
+A -> AD : verify source + active reservation
+AD --> A : source object key
+A -> S : GET private source
+S --> A : bytes
+A --> W : 200 binary
+deactivate A
+W -> W : orientation once; grayscale 64x64; normalize; CPU inference
+W -> W : verify finite output; encode grayscale PNG
+W -> A : POST /internal/assets/results (multipart + job/attempt)
+activate A
+A -> AD : Check reservation and unique per-attempt result
+AD --> A : existing result / new
+alt existing result
+ A --> W : 200 existing ResultResponse; no overwrite
+else new result
+ A -> S : PUT immutable private object (outside row lock)
+ S --> A : confirmed write
+ group TX asset: result metadata
+  A -> AD : Recheck source/reservation; insert unique result
+  AD --> A : commit (race details EC-06)
+ end
+ A --> W : 201 ResultResponse
+end
+deactivate A
+W ->> Q : inference.succeeded (resultAssetId, duration, attempt)
+Q --> W : positive routable confirm
+W ->> Q : ACK original command on owning channel
+deactivate W
+Q ->> R : deliver inference.succeeded
+activate R
+group TX restoration: fence and commit
+ R -> RD : Lock job; verify eligible attempt/deadline; COMPLETED + terminal outbox
+ RD --> R : commit (availability race EC-04)
+end
+R ->> Q : ACK after committed transition
+deactivate R
+R -> RD : Read eligible restoration.completed outbox
+R ->> Q : restoration.completed (stable eventId)
+Q --> R : confirm and no return
+R -> RD : mark published (separate TX)
+Q ->> A : deliver restoration.completed
+activate A
+group TX asset: lock source, release reservation and apply retention
+ A -> AD : original max(existing,terminalAt+24h); official result terminalAt+24h if temporary
+ AD --> A : commit; persistent expiry null
+end
+A ->> Q : ACK after commit
+deactivate A
+@enduml

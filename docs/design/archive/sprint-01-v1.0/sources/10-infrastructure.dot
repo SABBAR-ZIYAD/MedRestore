@@ -1,0 +1,5 @@
+digraph G {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=17, labelloc=t, pad=.25, nodesep=.32, ranksep=.5]; node [shape=box,style="rounded,filled",fillcolor="#f8fafc",color="#64748b",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"]; edge [fontname="DejaVu Sans",fontsize=10,color="#475569",arrowsize=.7];
+rankdir=TB; label="T1.10 | Local Docker Compose layers";
+data [label="Layer 1 — Data infrastructure\nPostgreSQL · RabbitMQ · Object storage",fillcolor="#eff6ff"]; config [label="Layer 2 — Spring Cloud\nEureka · Config Server (native YAML)",fillcolor="#ede9fe"]; biz [label="Layer 3 — Business services\nIdentity · Asset · Restoration · Inference",fillcolor="#ecfdf5"]; gate [label="Layer 4 — API Gateway\nSpring Cloud Gateway",fillcolor="#ede9fe"]; front [label="Layer 5 — React / Vite\nLocal or containerized"]; data->config->biz->gate->front [label="startup layer",style=dashed]; note [shape=note,label="10 core backend containers\nHealth-based startup dependencies\nPython uses Docker DNS"]; biz->note [style=dotted,arrowhead=none];
+}

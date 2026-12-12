@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1544" viewBox="0 0 1100 1544">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="sync" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#26354a"/></marker><marker id="open" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L8 4.5L0 9" fill="none" stroke="#26354a" stroke-width="1.2"/></marker></defs>
+<text x="550.0" y="28" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#26354a">SD-01 — Registration and login</text>
+<text x="550.0" y="48" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#64748b">Local preview from canonical PlantUML source — native rendering pending</text>
+<rect x="25.0" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="120.0" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">User / React</text>
+<line x1="120.0" y1="94" x2="120.0" y2="1522" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="311.6666666666667" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="406.6666666666667" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">API Gateway</text>
+<line x1="406.6666666666667" y1="94" x2="406.6666666666667" y2="1522" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="598.3333333333334" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="693.3333333333334" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">Identity Service</text>
+<line x1="693.3333333333334" y1="94" x2="693.3333333333334" y2="1522" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="885.0" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="980.0" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">identity_db</text>
+<line x1="980.0" y1="94" x2="980.0" y2="1522" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="14" y="306" width="1072" height="417" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="14" y="306" width="303.4375" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="21" y="323" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [invalid / rate limited / duplicate]</text>
+<line x1="14" y1="404" x2="1086" y2="404" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="18" y="406" width="119.90625" height="22" fill="#fff"/>
+<text x="24" y="422" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[valid new user]</text>
+<rect x="14" y="957" width="1072" height="474" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="14" y="957" width="293.8125" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="21" y="974" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [invalid / suspended / throttled]</text>
+<line x1="14" y1="1055" x2="1086" y2="1055" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="18" y="1057" width="238.59375" height="22" fill="#fff"/>
+<text x="24" y="1073" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[active user with valid password]</text>
+<rect x="27" y="498" width="1046" height="147" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="27" y="498" width="396.5625" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="34" y="515" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX identity: create user and ROLE_USER]</text>
+<rect x="27" y="1089" width="1046" height="147" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="27" y="1089" width="499.671875" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="34" y="1106" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX identity: create session and hashed refresh token]</text>
+<rect x="688.3333333333334" y="199" width="10" height="527" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="401.6666666666667" y="157" width="10" height="611" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="688.3333333333334" y="850" width="10" height="584" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="401.6666666666667" y="808" width="10" height="687" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="178.01302083333337" y="105" width="170.640625" height="19" fill="white"/>
+<text x="263.33333333333337" y="119" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">POST /api/auth/register</text>
+<rect x="205.13802083333337" y="124" width="116.390625" height="19" fill="white"/>
+<text x="263.33333333333337" y="138" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">(JSON + Origin)</text>
+<line x1="120.0" y1="148" x2="406.6666666666667" y2="148" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="477.71875" y="166" width="144.5625" height="19" fill="white"/>
+<text x="550.0" y="180" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">POST /auth/register</text>
+<line x1="406.6666666666667" y1="190" x2="693.3333333333334" y2="190" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="721.0520833333334" y="208" width="154.5625" height="19" fill="white"/>
+<text x="798.3333333333334" y="222" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Check Origin, IP limit</text>
+<rect x="724.7317708333334" y="227" width="147.203125" height="19" fill="white"/>
+<text x="798.3333333333334" y="241" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">and DTO; normalize</text>
+<rect x="775.0286458333334" y="246" width="46.609375" height="19" fill="white"/>
+<text x="798.3333333333334" y="260" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">email</text>
+<path d="M693.3333333333334,270 h42 v17 h-42" fill="none" stroke="#26354a" stroke-width="1.3" marker-end="url(#sync)"/>
+<rect x="459.90625" y="343" width="180.1875" height="19" fill="white"/>
+<text x="550.0" y="357" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">400 / 429 + Retry-After /</text>
+<rect x="532.640625" y="362" width="34.71875" height="19" fill="white"/>
+<text x="550.0" y="376" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">409</text>
+<line x1="693.3333333333334" y1="386" x2="406.6666666666667" y2="386" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="743.7473958333334" y="438" width="109.171875" height="19" fill="white"/>
+<text x="798.3333333333334" y="452" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Argon2id hash</text>
+<path d="M693.3333333333334,462 h42 v17 h-42" fill="none" stroke="#26354a" stroke-width="1.3" marker-end="url(#sync)"/>
+<rect x="740.7447916666667" y="535" width="191.84375" height="19" fill="white"/>
+<text x="836.6666666666667" y="549" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">INSERT users + user_roles</text>
+<line x1="693.3333333333334" y1="559" x2="980.0" y2="559" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="755.7057291666667" y="577" width="161.921875" height="19" fill="white"/>
+<text x="836.6666666666667" y="591" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit (unique email</text>
+<rect x="799.1276041666667" y="596" width="75.078125" height="19" fill="white"/>
+<text x="836.6666666666667" y="610" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">enforced)</text>
+<line x1="980.0" y1="620" x2="693.3333333333334" y2="620" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="467.53125" y="655" width="164.9375" height="19" fill="white"/>
+<text x="550.0" y="669" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">201 UserResponse; no</text>
+<rect x="510.5390625" y="674" width="78.921875" height="19" fill="white"/>
+<text x="550.0" y="688" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">auto-login</text>
+<line x1="693.3333333333334" y1="698" x2="406.6666666666667" y2="698" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="184.94270833333337" y="733" width="156.78125" height="19" fill="white"/>
+<text x="263.33333333333337" y="747" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">registration response</text>
+<line x1="406.6666666666667" y1="757" x2="120.0" y2="757" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="187.94270833333337" y="775" width="150.78125" height="19" fill="white"/>
+<text x="263.33333333333337" y="789" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">POST /api/auth/login</text>
+<line x1="120.0" y1="799" x2="406.6666666666667" y2="799" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="487.6484375" y="817" width="124.703125" height="19" fill="white"/>
+<text x="550.0" y="831" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">POST /auth/login</text>
+<line x1="406.6666666666667" y1="841" x2="693.3333333333334" y2="841" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="740.5208333333334" y="859" width="115.625" height="19" fill="white"/>
+<text x="798.3333333333334" y="873" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Validate Origin,</text>
+<rect x="742.8880208333334" y="878" width="110.890625" height="19" fill="white"/>
+<text x="798.3333333333334" y="892" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">IP/email limits,</text>
+<rect x="716.5677083333334" y="897" width="163.53125" height="19" fill="white"/>
+<text x="798.3333333333334" y="911" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">credentials and status</text>
+<path d="M693.3333333333334,921 h42 v17 h-42" fill="none" stroke="#26354a" stroke-width="1.3" marker-end="url(#sync)"/>
+<rect x="461.546875" y="994" width="176.90625" height="19" fill="white"/>
+<text x="550.0" y="1008" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">401 / 403 / 429; generic</text>
+<rect x="491.859375" y="1013" width="116.28125" height="19" fill="white"/>
+<text x="550.0" y="1027" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">credential error</text>
+<line x1="693.3333333333334" y1="1037" x2="406.6666666666667" y2="1037" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="755.0416666666667" y="1126" width="163.25" height="19" fill="white"/>
+<text x="836.6666666666667" y="1140" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">INSERT session (7d) +</text>
+<rect x="789.0338541666667" y="1145" width="95.265625" height="19" fill="white"/>
+<text x="836.6666666666667" y="1159" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">refresh hash</text>
+<line x1="693.3333333333334" y1="1169" x2="980.0" y2="1169" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="806.2057291666667" y="1187" width="60.921875" height="19" fill="white"/>
+<text x="836.6666666666667" y="1201" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit</text>
+<line x1="980.0" y1="1211" x2="693.3333333333334" y2="1211" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="718.4661458333334" y="1246" width="159.734375" height="19" fill="white"/>
+<text x="798.3333333333334" y="1260" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Sign RS256 JWT (max</text>
+<rect x="755.5286458333334" y="1265" width="85.609375" height="19" fill="white"/>
+<text x="798.3333333333334" y="1279" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">900s); sign</text>
+<rect x="723.3958333333334" y="1284" width="149.875" height="19" fill="white"/>
+<text x="798.3333333333334" y="1298" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">session-bound CSRF</text>
+<path d="M693.3333333333334,1308 h42 v17 h-42" fill="none" stroke="#26354a" stroke-width="1.3" marker-end="url(#sync)"/>
+<rect x="468.78125" y="1344" width="162.4375" height="19" fill="white"/>
+<text x="550.0" y="1358" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">200 TokenResponse +</text>
+<rect x="469.8671875" y="1363" width="160.265625" height="19" fill="white"/>
+<text x="550.0" y="1377" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">refresh/CSRF cookies;</text>
+<rect x="516.9296875" y="1382" width="66.140625" height="19" fill="white"/>
+<text x="550.0" y="1396" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">no-store</text>
+<line x1="693.3333333333334" y1="1406" x2="406.6666666666667" y2="1406" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="175.27083333333337" y="1441" width="176.125" height="19" fill="white"/>
+<text x="263.33333333333337" y="1455" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">response; access JWT in</text>
+<rect x="213.05989583333337" y="1460" width="100.546875" height="19" fill="white"/>
+<text x="263.33333333333337" y="1474" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">memory only</text>
+<line x1="406.6666666666667" y1="1484" x2="120.0" y2="1484" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+</svg>

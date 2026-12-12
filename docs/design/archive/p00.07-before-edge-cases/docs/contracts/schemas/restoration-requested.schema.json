@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sourceAssetId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "model": {
+      "type": "string",
+      "enum": [
+        "DNCNN",
+        "LIGHT_UNET"
+      ]
+    },
+    "modelVersion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Actual model version must be verified and pinned in V10; example only."
+    },
+    "attemptNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  },
+  "required": [
+    "jobId",
+    "sourceAssetId",
+    "model",
+    "modelVersion",
+    "attemptNumber"
+  ],
+  "additionalProperties": false
+}

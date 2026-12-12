@@ -1,0 +1,47 @@
+@startuml
+title SD-03 — Image upload and validation
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+participant "Asset Service" as A
+participant "SeaweedFS" as S
+database "asset_db" as AD
+U -> G : POST /api/assets (multipart file, storageMode, bearer)
+activate G
+G -> I : POST /internal/auth/session/validate (scoped + bearer)
+I --> G : active session or denial / 503
+alt invalid or unavailable
+ G --> U : 401 / 403 / 503; do not forward
+else authorized
+ G -> A : POST /assets (multipart)
+ activate A
+ A -> A : Validate JWT, ROLE_USER; owner from principal
+ A -> A : Signature, size <= 10 MB, dimensions <= 4096, pixels <= 16M
+ alt corrupt / unsupported / excessive
+  A --> G : 400 / 415 / 413
+ else valid single PNG/JPEG
+  A -> A : Sanitize metadata; orientation exactly once (EC-01 open)
+  A -> S : PUT private object (immutable key, no DB lock)
+  S --> A : confirmed write / failure
+  alt S3 write confirmed
+   group TX asset: persist original metadata
+    A -> AD : INSERT AVAILABLE; TEMPORARY upload+24h or PERSISTENT null
+    AD --> A : commit / failure
+   end
+   alt committed
+    A --> G : 201 AssetResponse (original resolution)
+   else commit failure / ambiguous
+    A --> G : 503; orphan reconciliation (EC-06)
+   end
+  else S3 unavailable
+   A --> G : 503
+  end
+ end
+ deactivate A
+ G --> U : response; no-store
+end
+deactivate G
+@enduml

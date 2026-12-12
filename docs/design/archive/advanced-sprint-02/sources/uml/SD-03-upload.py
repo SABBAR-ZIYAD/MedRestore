@@ -1,0 +1,18 @@
+from pathlib import Path
+import html, cairosvg
+p=Path(__file__).resolve().parents[2]; d=p/'diagrams/sequences'; d.mkdir(exist_ok=True); name='SD-03-upload'
+xs=[100,390,680,970,1260,1550,1840]; actors=['User','Frontend','API Gateway','Identity Service','Asset Service','Object Storage','asset_db']; a=[]; H=1630; W=1940
+def add(s): a.append(s)
+def txt(x,y,t,size=14,anchor='middle'): add(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="#172b42">{html.escape(t)}</text>')
+def msg(y,i,j,t,ret=False):
+ x,z=xs[i],xs[j]; dash='stroke-dasharray="6 4"' if ret else ''; add(f'<path d="M{x} {y} H{z}" stroke="#334155" stroke-width="1.5" {dash} marker-end="url(#arrow)"/>');txt((x+z)/2,y-8,t,12)
+def frame(y,h,label,x=20,w=1900):
+ add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#64748b"/>');txt(x+10,y+18,label,14,'start')
+def sep(y,label,x=20,w=1900):
+ add(f'<path d="M{x} {y} h{w}" stroke="#64748b" stroke-dasharray="5 4"/>');txt(x+10,y+18,label,13,'start')
+def note(y,t):
+ add(f'<rect x="1110" y="{y}" width="740" height="32" rx="4" fill="#fff5d6" stroke="#b49a57"/>');txt(1480,y+21,t,13)
+add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans,sans-serif"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#334155"/></marker></defs><rect width="{W}" height="{H}" fill="white"/>');txt(W/2,28,'SD-03 — Image upload and storage compensation',23)
+for x,t in zip(xs,actors):
+ add(f'<rect x="{x-88}" y="45" width="176" height="36" rx="4" fill="#e8eff8" stroke="#64748b"/><path d="M{x} 81 V{H-20}" stroke="#94a3b8" stroke-dasharray="5 5"/>');txt(x,68,t)
+msg(115,0,1,'Select image + storage mode');msg(155,1,2,'POST /api/assets (multipart + JWT)');frame(175,1425,'alt [JWT valid]');msg(220,2,3,'Verify active session and roles');msg(260,3,2,'Authorization state',True);frame(280,1190,'alt [active session + ROLE_USER]',35,1870);msg(325,2,4,'Forward upload + JWT');note(345,'Verify JWT, role, file limits, decoded content; sanitize metadata');frame(395,960,'alt [valid image and storage mode]',50,1840);note(420,'Generate asset UUID and private object key; derive owner from JWT');msg(485,4,5,'PUT sanitized original');frame(505,735,'alt [object write confirmed]',65,1810);msg(550,5,4,'Stored',True);msg(590,4,6,'TX: insert AVAILABLE metadata');frame(610,440,'alt [metadata commit confirmed]',80,1780);msg(655,6,4,'Commit confirmed',True);msg(695,4,2,'201 Created + asset metadata',True);msg(735,2,1,'201 Created',True);sep(755,'else [commit failed or outcome uncertain]',80,1780);msg(800,6,4,'Failure / unknown outcome',True);msg(840,4,6,'Recheck asset ID on primary');msg(880,6,4,'Committed / absent / unknown',True);note(900,'Committed: return success. Unknown: defer cleanup. Absent: compensate safely.');msg(965,4,5,'DELETE object only if rollback confirmed');msg(1010,4,2,'201 if committed; otherwise 503',True);sep(1070,'else [object write failed or uncertain]',65,1810);msg(1115,5,4,'Error / timeout',True);note(1135,'No metadata insert; reconcile possibly written object');msg(1200,4,2,'503 Service Unavailable',True);sep(1260,'else [invalid upload]',50,1840);msg(1310,4,2,'400 / 413 / 415',True);msg(1380,2,1,'Forward final response',True);sep(1400,'else [session invalid / forbidden / Identity unavailable]',35,1870);msg(1445,2,1,'401 / 403 / 503',True);sep(1490,'else [JWT invalid]');msg(1540,2,1,'401 Unauthorized',True);add('</svg>');s=''.join(a);(d/(name+'.svg')).write_text(s);cairosvg.svg2png(bytestring=s.encode(),write_to=str(d/(name+'.png')))

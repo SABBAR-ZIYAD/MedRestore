@@ -1,0 +1,60 @@
+@startuml
+title SD-08 — Duplicate and stale outcomes
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+queue "RabbitMQ" as Q
+participant "Inference Service" as W
+participant "Asset Service" as A
+database "asset_db" as AD
+participant "Restoration Service" as R
+database "restoration_db" as RD
+Q ->> W : redelivery of same jobId / attemptNumber
+activate W
+note over Q,W : After command validation and confirmed Started; processing per SD-05
+W -> A : POST /internal/assets/results (same job/attempt, multipart)
+activate A
+A -> AD : Check active reservation and unique job/attempt
+AD --> A : existing result if present
+alt valid reservation and existing result
+ A --> W : 200 same resultAssetId; no overwrite
+else no reservation / source unavailable
+ A --> W : 404 / 409
+else no prior result
+ A --> W : normal result registration (SD-05)
+end
+deactivate A
+W ->> Q : inference.succeeded or inference.failed as applicable
+Q --> W : routable confirm
+W ->> Q : ACK original delivery
+deactivate W
+loop outcome delivery (may repeat or be out of order)
+ Q ->> R : inference.started / inference.succeeded / inference.failed
+ activate R
+ alt malformed / unknown schema
+  R ->> Q : reject(requeue=false) -> DLQ
+ else well-formed
+  group TX restoration: lock job + fence
+   R -> RD : read job and current eligible attempt
+   alt terminal / stale attempt / closed deadline / duplicate
+    RD --> R : no-op; preserve terminal fields
+   else eligible success (even before Started)
+    R -> RD : set COMPLETED + result + terminal outbox once
+    RD --> R : commit; strict receipt deadline; preserve known deletion flags
+   else eligible Started
+    R -> RD : set started_at = receipt clock once and PROCESSING
+    RD --> R : commit
+   else eligible failure
+    R -> RD : retry / terminal rules per SD-06
+    RD --> R : commit
+   end
+  end
+  alt committed / no-op
+   R ->> Q : ACK
+  else transient DB failure
+   R ->> Q : reject(requeue=true) (exact broker count EC-07 conditional)
+  end
+ end
+ deactivate R
+end
+@enduml

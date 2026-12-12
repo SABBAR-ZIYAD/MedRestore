@@ -1,0 +1,2435 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Identity Service API
+  version: 1.0.0-draft.2
+  description: P00.08 design-reconciled candidate; public /api paths via Gateway;
+    private paths direct. EC-12 rules selected; dedicated conformance and runtime
+    pending.
+servers:
+- url: https://localhost:8443
+  description: Public same-origin frontend/Gateway (public paths only)
+paths:
+  /api/auth/register:
+    post:
+      operationId: register
+      summary: Register active ROLE_USER; no automatic login
+      description: 'Register active ROLE_USER; no automatic login. Exact trusted browser
+        Origin; normalize email. Limits: 5 requests/hour/IP.'
+      tags:
+      - Identity
+      security: []
+      x-visibility: public
+      responses:
+        '201':
+          description: Created.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                email: demo@example.com
+                fullName: Demo User
+                status: ACTIVE
+                roles:
+                - ROLE_USER
+                createdAt: '2026-12-07T10:00:00Z'
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/auth/register
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - CSRF_INVALID
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/auth/register
+                code: CSRF_INVALID
+                traceId: example-trace
+          x-error-codes:
+          - CSRF_INVALID
+          - FORBIDDEN
+        '409':
+          description: Conflict
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - EMAIL_ALREADY_EXISTS
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /api/auth/register
+                code: EMAIL_ALREADY_EXISTS
+                traceId: example-trace
+          x-error-codes:
+          - EMAIL_ALREADY_EXISTS
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/auth/register
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 429
+                    code:
+                      enum:
+                      - RATE_LIMIT_EXCEEDED
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Too Many Requests
+                status: 429
+                detail: Too Many Requests.
+                instance: /api/auth/register
+                code: RATE_LIMIT_EXCEEDED
+                traceId: example-trace
+          x-error-codes:
+          - RATE_LIMIT_EXCEEDED
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/auth/register
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/auth/register
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uri
+        description: Exact configured trusted browser origin; absent/untrusted browser
+          origin rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: demo@example.com
+              password: ExampleOnly123!
+              fullName: Demo User
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/auth/login:
+    post:
+      operationId: login
+      summary: Authenticate; access token in memory; issue separate refresh and CSRF
+        cookies
+      description: Authenticate; access token in memory; issue separate refresh and
+        CSRF cookies. 5 failed attempts/15min/email and 30 requests/min/IP. Exact
+        trusted Origin; no blind retries.
+      tags:
+      - Identity
+      security: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Authenticated; two Set-Cookie lines. Each cookie uses a separate
+            Set-Cookie line; expiry capped at absolute session expiry.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Set-Cookie:
+              $ref: '#/components/headers/Set-Cookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              example:
+                accessToken: example-not-a-real-jwt
+                tokenType: Bearer
+                expiresIn: 900
+          x-set-cookie-examples:
+          - medrestore_refresh=example-only; Path=/api/auth; Secure; HttpOnly; SameSite=Lax
+          - medrestore_csrf=example-only; Path=/; Secure; SameSite=Lax
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/auth/login
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_CREDENTIALS
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/auth/login
+                code: INVALID_CREDENTIALS
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_CREDENTIALS
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                      - CSRF_INVALID
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/auth/login
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+          - CSRF_INVALID
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/auth/login
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 429
+                    code:
+                      enum:
+                      - RATE_LIMIT_EXCEEDED
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Too Many Requests
+                status: 429
+                detail: Too Many Requests.
+                instance: /api/auth/login
+                code: RATE_LIMIT_EXCEEDED
+                traceId: example-trace
+          x-error-codes:
+          - RATE_LIMIT_EXCEEDED
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/auth/login
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/auth/login
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uri
+        description: Exact configured trusted browser origin; absent/untrusted browser
+          origin rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: demo@example.com
+              password: ExampleOnly123!
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/auth/refresh:
+    post:
+      operationId: refresh
+      summary: Rotate current refresh hash and both cookies atomically
+      description: Rotate current refresh hash and both cookies atomically. Absolute
+        session 7 days; exact trusted Origin and signed double-submit CSRF. 20/min/IP;
+        ambiguous outcome requires fresh login.
+      tags:
+      - Identity
+      security:
+      - refreshCookie: []
+        csrfCookie: []
+        csrfHeader: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Rotated cookies and JWT. Each cookie uses a separate Set-Cookie
+            line; expiry capped at absolute session expiry.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Set-Cookie:
+              $ref: '#/components/headers/Set-Cookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              example:
+                accessToken: example-not-a-real-jwt
+                tokenType: Bearer
+                expiresIn: 900
+          x-set-cookie-examples:
+          - medrestore_refresh=example-only; Path=/api/auth; Secure; HttpOnly; SameSite=Lax
+          - medrestore_csrf=example-only; Path=/; Secure; SameSite=Lax
+        '401':
+          description: Unauthorized
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_REFRESH_TOKEN
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/auth/refresh
+                code: INVALID_REFRESH_TOKEN
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_REFRESH_TOKEN
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - CSRF_INVALID
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/auth/refresh
+                code: CSRF_INVALID
+                traceId: example-trace
+          x-error-codes:
+          - CSRF_INVALID
+          - FORBIDDEN
+        '429':
+          description: Too Many Requests
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 429
+                    code:
+                      enum:
+                      - RATE_LIMIT_EXCEEDED
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Too Many Requests
+                status: 429
+                detail: Too Many Requests.
+                instance: /api/auth/refresh
+                code: RATE_LIMIT_EXCEEDED
+                traceId: example-trace
+          x-error-codes:
+          - RATE_LIMIT_EXCEEDED
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/auth/refresh
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/auth/refresh
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uri
+        description: Exact configured trusted browser origin; absent/untrusted browser
+          origin rejected.
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke session and clear both cookies with same scope
+      description: Revoke session and clear both cookies with same scope. Repeat may
+        return 401. Exact trusted Origin.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+        csrfCookie: []
+        csrfHeader: []
+      x-visibility: public
+      responses:
+        '204':
+          description: Logged out; clear cookies. Each cookie uses a separate Set-Cookie
+            line; expiry capped at absolute session expiry.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Set-Cookie:
+              $ref: '#/components/headers/Set-Cookie'
+          x-set-cookie-examples:
+          - medrestore_refresh=; Path=/api/auth; Secure; HttpOnly; SameSite=Lax; Max-Age=0
+          - medrestore_csrf=; Path=/; Secure; SameSite=Lax; Max-Age=0
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/auth/logout
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - CSRF_INVALID
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/auth/logout
+                code: CSRF_INVALID
+                traceId: example-trace
+          x-error-codes:
+          - CSRF_INVALID
+          - FORBIDDEN
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/auth/logout
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/auth/logout
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uri
+        description: Exact configured trusted browser origin; absent/untrusted browser
+          origin rejected.
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/users/me:
+    get:
+      operationId: getProfile
+      summary: Read own profile; active session required
+      description: Read own profile; active session required.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Profile.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                email: demo@example.com
+                fullName: Demo User
+                status: ACTIVE
+                roles:
+                - ROLE_USER
+                createdAt: '2026-12-07T10:00:00Z'
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/users/me
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/users/me
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/users/me
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+    patch:
+      operationId: updateProfile
+      summary: Replace own full name; active session required
+      description: Replace own full name; active session required.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Updated profile.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                email: demo@example.com
+                fullName: Demo User
+                status: ACTIVE
+                roles:
+                - ROLE_USER
+                createdAt: '2026-12-07T10:00:00Z'
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/users/me
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/users/me
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/users/me
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/users/me
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/users/me
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+            example:
+              fullName: Demo User
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/admin/users:
+    get:
+      operationId: listUsers
+      summary: ROLE_ADMIN only; stable createdAt DESC,id DESC pagination
+      description: ROLE_ADMIN only; stable createdAt DESC,id DESC pagination.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: User page.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPageResponse'
+              example:
+                items:
+                - id: 11111111-1111-4111-8111-111111111111
+                  email: demo@example.com
+                  fullName: Demo User
+                  status: ACTIVE
+                  roles:
+                  - ROLE_USER
+                  createdAt: '2026-12-07T10:00:00Z'
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/admin/users
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/admin/users
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/admin/users
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/admin/users
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/admin/users
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      x-required-role: ROLE_ADMIN
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/admin/users/{id}/status:
+    patch:
+      operationId: updateStatus
+      summary: ROLE_ADMIN only
+      description: ROLE_ADMIN only. Actual change revokes all target sessions atomically.
+        No self-suspension or last active admin removal. Valid no-op 200.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Desired state.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                email: demo@example.com
+                fullName: Demo User
+                status: ACTIVE
+                roles:
+                - ROLE_USER
+                createdAt: '2026-12-07T10:00:00Z'
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - USER_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: USER_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - USER_NOT_FOUND
+        '409':
+          description: Conflict
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - LAST_ACTIVE_ADMIN
+                      - SELF_ADMIN_MUTATION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: LAST_ACTIVE_ADMIN
+                traceId: example-trace
+          x-error-codes:
+          - LAST_ACTIVE_ADMIN
+          - SELF_ADMIN_MUTATION
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/status
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStatusRequest'
+            example:
+              status: SUSPENDED
+      x-required-role: ROLE_ADMIN
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/admin/users/{id}/roles:
+    patch:
+      operationId: updateRoles
+      summary: ROLE_ADMIN only
+      description: ROLE_ADMIN only. Replace roles, at least one; no self-role change;
+        protect last active admin; real change revokes sessions.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Desired roles.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+              example:
+                id: 11111111-1111-4111-8111-111111111111
+                email: demo@example.com
+                fullName: Demo User
+                status: ACTIVE
+                roles:
+                - ROLE_USER
+                createdAt: '2026-12-07T10:00:00Z'
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - USER_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: USER_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - USER_NOT_FOUND
+        '409':
+          description: Conflict
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - LAST_ACTIVE_ADMIN
+                      - SELF_ADMIN_MUTATION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: LAST_ACTIVE_ADMIN
+                traceId: example-trace
+          x-error-codes:
+          - LAST_ACTIVE_ADMIN
+          - SELF_ADMIN_MUTATION
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/admin/users/22222222-2222-4222-8222-222222222222/roles
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRolesRequest'
+            example:
+              roles:
+              - ROLE_USER
+      x-required-role: ROLE_ADMIN
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /internal/auth/session/validate:
+    post:
+      operationId: validateSession
+      summary: Gateway only; verify bearer signature/issuer/audience/expiry, active
+        account/session and matching current roles
+      description: Gateway only; verify bearer signature/issuer/audience/expiry, active
+        account/session and matching current roles. Fail closed; timeout maps to 503.
+        EC-14 fail closed on Identity outage; no authorization success fallback.
+      tags:
+      - Identity
+      security:
+      - bearerAuth: []
+        serviceToken: []
+      x-visibility: private
+      responses:
+        '200':
+          description: Current active session.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionValidationResponse'
+              example:
+                userId: 11111111-1111-4111-8111-111111111111
+                sessionId: 55555555-5555-4555-8555-555555555555
+                roles:
+                - ROLE_USER
+                expiresAt: '2026-12-08T10:00:00Z'
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/auth/session/validate
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/auth/session/validate
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/auth/session/validate
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/auth/session/validate
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://identity-service:8080
+        description: Private Docker network only
+      x-authorized-caller: api-gateway
+      x-service-scope: identity:session:validate
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trim and lowercase before validation; max length applies to
+            normalized email.
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+      required:
+      - email
+      - password
+      additionalProperties: false
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - about:blank
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+          - ASSET_IN_USE
+          - ASSET_NOT_FOUND
+          - ASSET_UNAVAILABLE
+          - CSRF_INVALID
+          - DEPENDENCY_UNAVAILABLE
+          - EMAIL_ALREADY_EXISTS
+          - FORBIDDEN
+          - IMAGE_TOO_LARGE
+          - INTERNAL_ERROR
+          - INVALID_CREDENTIALS
+          - INVALID_IMAGE
+          - INVALID_REFRESH_TOKEN
+          - INVALID_SERVICE_CREDENTIAL
+          - INVALID_SESSION
+          - JOB_NOT_FOUND
+          - LAST_ACTIVE_ADMIN
+          - MODEL_UNAVAILABLE
+          - RATE_LIMIT_EXCEEDED
+          - RESERVATION_CONFLICT
+          - RESOURCE_NOT_FOUND
+          - RESULT_NOT_AUTHORIZED
+          - RETRY_NOT_ELIGIBLE
+          - SELF_ADMIN_MUTATION
+          - STATE_CONFLICT
+          - UNSUPPORTED_MEDIA_TYPE
+          - UPSTREAM_TIMEOUT
+          - USER_NOT_FOUND
+          - VALIDATION_ERROR
+        traceId:
+          type: string
+          minLength: 1
+          pattern: \S
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+            required:
+            - field
+            - message
+            additionalProperties: false
+        jobId:
+          type: string
+          format: uuid
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - traceId
+      additionalProperties: false
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trim and lowercase before validation; max length applies to
+            normalized email.
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+          description: 12–128 Unicode code points, no trim or composition rules.
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+          description: Trim then validate nonblank and max 150 Unicode code points.
+      required:
+      - email
+      - password
+      - fullName
+      additionalProperties: false
+    SessionValidationResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+          minItems: 1
+          uniqueItems: true
+          maxItems: 2
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC ISO 8601 timestamp ending in Z.
+      required:
+      - userId
+      - sessionId
+      - roles
+      - expiresAt
+      additionalProperties: false
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+          pattern: \S
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        expiresIn:
+          type: integer
+          minimum: 1
+          maximum: 900
+      required:
+      - accessToken
+      - tokenType
+      - expiresIn
+      additionalProperties: false
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+          description: Trim then validate nonblank and max 150 Unicode code points.
+      required:
+      - fullName
+      additionalProperties: false
+    UpdateRolesRequest:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+          minItems: 1
+          uniqueItems: true
+          maxItems: 2
+      required:
+      - roles
+      additionalProperties: false
+    UpdateStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+      required:
+      - status
+      additionalProperties: false
+    UserPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+          maximum: 9223372036854775807
+        totalPages:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - size
+      - totalElements
+      - totalPages
+      additionalProperties: false
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trim and lowercase before validation; max length applies to
+            normalized email.
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+          description: Trim then validate nonblank and max 150 Unicode code points.
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - ROLE_USER
+            - ROLE_ADMIN
+          minItems: 1
+          uniqueItems: true
+          maxItems: 2
+        createdAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC ISO 8601 timestamp ending in Z.
+      required:
+      - id
+      - email
+      - fullName
+      - status
+      - roles
+      - createdAt
+      additionalProperties: false
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256, issuer medrestore-identity, audience medrestore-api, current
+        active session and role/ownership enforcement. Access JWT <=900 seconds.
+    csrfCookie:
+      type: apiKey
+      in: cookie
+      name: medrestore_csrf
+      description: Readable signed CSRF cookie, Secure, SameSite=Lax, Path=/, host-only,
+        bound to session.
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Must equal signed CSRF cookie; proposed header name EC-09/12.
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: medrestore_refresh
+      description: Opaque refresh credential; HttpOnly, Secure, SameSite=Lax, Path=/api/auth,
+        host-only.
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+      description: High-entropy scoped service credential; never a user JWT.
+  headers:
+    Cache-Control:
+      schema:
+        type: string
+        const: no-store
+      description: Never cache authentication or private user content.
+      example: no-store
+    Set-Cookie:
+      schema:
+        type: string
+      description: Multiple separate Set-Cookie field lines, never comma-combine.
+        Rotate/clear both cookies with original scope; no actual tokens in example.
+      example: medrestore_refresh=example-only; Path=/api/auth; Secure; HttpOnly;
+        SameSite=Lax
+    Retry-After:
+      schema:
+        type: integer
+        minimum: 1
+      description: Seconds until retry permitted.
+      example: 60
+    WWW-Authenticate:
+      schema:
+        type: string
+      description: Bearer challenge for bearer-protected endpoints.
+      example: Bearer
+x-validation-status: P00.08 design candidate; local validation; external conformance/runtime
+  pending.

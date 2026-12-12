@@ -1,0 +1,65 @@
+digraph MedRestore {
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=18, labelloc=t, label="MedRestore | Global microservices architecture\nSprint 1 • Local academic environment", pad=0.25, nodesep=0.35, ranksep=0.70, splines=polyline, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#64748b", fillcolor="#f8fafc", margin="0.14,0.10", penwidth=1.1];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#475569", fontcolor="#334155", arrowsize=0.65];
+  browser [label="Browser (local demo)", fillcolor="#f1f5f9"];
+  subgraph cluster_docker {
+    label="DOCKER COMPOSE  |  Five segmented networks (logical view)"; labelloc=t; labeljust=l; fontsize=12; style="rounded"; color="#94a3b8"; penwidth=1.3; margin=18;
+    web [label="React / TypeScript frontend\nNginx · same-origin API proxy", fillcolor="#f1f5f9"];
+    gateway [label="API Gateway\nSpring Cloud Gateway\nRouting · JWT validation · session check", fillcolor="#ede9fe", color="#7c3aed"];
+    subgraph cluster_java {
+      label="Spring Boot business microservices"; labeljust=l; fontsize=11; color="#86a999"; style="rounded,dashed"; margin=13;
+      identity [label="Identity Service\nUsers · roles · sessions\nSpring Security / JWT (RS256)", fillcolor="#ecfdf5", color="#15803d"];
+      asset [label="Asset Service\nImage metadata · ownership\nReservations · retention · outbox", fillcolor="#ecfdf5", color="#15803d"];
+      restore [label="Restoration Service\nJobs · model catalogue\nRetries · transactional outbox", fillcolor="#ecfdf5", color="#15803d"];
+      {rank=same; identity; asset; restore;}
+      identity -> restore [style=invis, weight=9]; restore -> asset [style=invis, weight=9];
+    }
+    subgraph cluster_platform {
+      label="Spring Cloud infrastructure"; labeljust=l; fontsize=11; color="#c4b5fd"; style="rounded"; margin=12;
+      config [label="Config Server\nNative filesystem / YAML", fillcolor="#ede9fe", color="#7c3aed"];
+      eureka [label="Eureka Server\nRegistration / discovery", fillcolor="#ede9fe", color="#7c3aed"];
+      {rank=same; config; eureka;}
+    }
+    postgres [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#2563eb" BGCOLOR="#eff6ff"><TR><TD COLSPAN="3"><B>PostgreSQL 17</B> · one container</TD></TR><TR><TD PORT="id" BORDER="1" COLOR="#93c5fd">identity_db</TD><TD PORT="job" BORDER="1" COLOR="#93c5fd">restoration_db</TD><TD PORT="asset" BORDER="1" COLOR="#93c5fd">asset_db</TD></TR><TR><TD COLSPAN="3"><FONT POINT-SIZE="9">Separate credentials · Docker volume</FONT></TD></TR></TABLE>>];
+    storage [label="Private SeaweedFS S3 storage\nOriginal / restored images\nDocker volume", fillcolor="#eff6ff", color="#2563eb"];
+    rabbit [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#d97706" BGCOLOR="#fffbeb"><TR><TD><B>RabbitMQ</B> · topic exchange</TD></TR><TR><TD ALIGN="LEFT">inference.jobs<BR ALIGN="LEFT"/>restoration.events<BR ALIGN="LEFT"/>asset.events<BR ALIGN="LEFT"/>medrestore.dlq</TD></TR><TR><TD><FONT POINT-SIZE="9">Persistent queues / messages</FONT></TD></TR></TABLE>>];
+    worker [label="Inference Service · Python / PyTorch\nDnCNN / LightUNet · 64 × 64 grayscale\nStateless worker · no database", fillcolor="#eff6ff", color="#2563eb"];
+    weights [shape=note, label="Read-only checkpoint mount\nVersioned model files", fillcolor="#eff6ff", color="#2563eb"];
+    subgraph cluster_obs {
+      label="Optional observability profile"; labeljust=l; fontsize=11; style="rounded,dashed"; color="#94a3b8"; margin=12;
+      prom [label="Prometheus\nScrape metrics", fillcolor="#f1f5f9"];
+      graf [label="Grafana\nDashboard", fillcolor="#f1f5f9"];
+      jaeger [label="Jaeger\nDistributed traces", fillcolor="#f1f5f9"];
+      prom -> graf [label=" metrics", dir=back, color="#64748b"];
+      {rank=same; graf; jaeger;}
+    }
+    telemetry [shape=note, label="Instrumentation in application services\nActuator / Micrometer · Python metrics\nOpenTelemetry · trace context in REST / AMQP", fillcolor="#f1f5f9", color="#94a3b8"];
+    gateway -> identity [label=" auth / admin\n session check"];
+    gateway -> asset [label=" assets"];
+    gateway -> restore [label=" jobs / models"];
+    restore -> asset [label=" verify / reserve / release", constraint=false, color="#475569"];
+    asset -> restore [label=" official result check", constraint=false];
+    identity -> postgres:id [color="#2563eb"];
+    asset -> postgres:asset [color="#2563eb"];
+    restore -> postgres:job [color="#2563eb"];
+    asset -> storage [label=" S3 API"];
+    restore -> rabbit [label=" publish jobs / terminal events\n consume inference / asset events", dir=both, color="#b45309", fontcolor="#92400e", style=dashed];
+    rabbit -> worker [label=" consume jobs /\n publish outcomes", dir=both, color="#b45309", fontcolor="#92400e", style=dashed];
+    asset -> rabbit [label=" publish asset events /\n consume terminal events", dir=both, color="#b45309", fontcolor="#92400e", style=dashed];
+    worker -> asset [label=" internal REST\n fetch / register result", constraint=false];
+    worker -> weights [label=" load model", color="#2563eb"];
+    config -> gateway [label=" config*", style=dotted, color="#7c3aed", fontcolor="#6d28d9", constraint=false];
+    gateway -> eureka [label=" discovery*", style=dotted, color="#7c3aed", fontcolor="#6d28d9", constraint=false];
+    {rank=same; gateway; config; eureka;}
+    gateway -> telemetry [style=dotted, arrowhead=none, color="#94a3b8", label=" instrumented services**"];
+    telemetry -> prom [label=" scrape", dir=back, style=dotted];
+    telemetry -> jaeger [label=" OTLP spans", style=dotted];
+    {rank=same; postgres; storage; rabbit;}
+    {rank=same; worker; telemetry;}
+  }
+  browser -> web [label=" HTTPS 8443"];
+  web -> gateway [label=" Private /api proxy · JWT\n Gateway internal :8080"];
+  note [shape=plaintext, style="", fontsize=9.5, fontcolor="#334155", label="Solid: synchronous HTTP / SQL / storage   |   Dashed orange: asynchronous AMQP   |   Dotted: infrastructure\n* Gateway and all three Java business services use Config Server and Eureka. Python uses Docker DNS.\n** Gateway, Java business services and Python worker expose metrics / traces; Docker Compose collects local logs.\nOnly frontend HTTPS 8443 exposed by default (loopback demo); dashboards optional loopback. Internal REST uses scoped credentials."];
+  graf -> note [style=invis]; weights -> note [style=invis]; jaeger -> note [style=invis];
+}

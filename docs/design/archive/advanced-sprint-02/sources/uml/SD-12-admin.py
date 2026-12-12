@@ -1,0 +1,17 @@
+from pathlib import Path
+import html,cairosvg
+p=Path(__file__).resolve().parents[2]; d=p/'diagrams/sequences'; d.mkdir(parents=True,exist_ok=True)
+W,H=1800,1600; xs=[180,540,900,1260,1620]; a=[]
+def add(s): a.append(s)
+def txt(x,y,t,size=15,anchor='middle'): add(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="#172b42">{html.escape(t)}</text>')
+def msg(y,i,j,t,kind='sync'):
+ dash='stroke-dasharray="6 4"' if kind=='return' else ''; marker='open' if kind!='sync' else 'solid'; add(f'<path d="M{xs[i]} {y} H{xs[j]}" stroke="#334155" stroke-width="1.6" {dash} marker-end="url(#{marker})"/>');txt((xs[i]+xs[j])/2,y-9,t,14)
+def frame(y,h,t): add(f'<rect x="20" y="{y}" width="1760" height="{h}" fill="none" stroke="#64748b"/>');txt(32,y+22,t,15,'start')
+def sep(y,t): add(f'<path d="M20 {y} H1780" stroke="#64748b" stroke-dasharray="5 4"/>');txt(32,y+22,t,15,'start')
+add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans,sans-serif"><defs><marker id="open" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8" fill="none" stroke="#334155"/></marker><marker id="solid" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L7 4 L0 8Z" fill="#334155"/></marker></defs><rect width="100%" height="100%" fill="white"/>');txt(900,32,'SD-12 — Account administration and suspension',25)
+for x,t in zip(xs,['Admin / Frontend','API Gateway','Identity Service','identity_db','Target user']):
+ add(f'<rect x="{x-145}" y="50" width="290" height="40" rx="4" fill="#e8eff8" stroke="#64748b"/><path d="M{x} 90 V1575" stroke="#94a3b8" stroke-dasharray="5 5"/>');txt(x,75,t,16)
+msg(130,0,1,'GET /admin/users or PATCH target');msg(175,1,2,'Verify active session and ROLE_ADMIN');msg(220,2,3,'Read account, session and roles');msg(265,3,2,'Authorization state','return');msg(310,2,1,'Authorized (otherwise 401/403)','return');msg(355,1,2,'Forward authorized request')
+frame(385,710,'alt [list accounts]');msg(440,2,3,'Query paginated safe account fields');msg(485,3,2,'Page of accounts','return');msg(530,2,0,'200 OK via Gateway','return');sep(555,'else [modify roles or account status]');msg(610,2,3,'TX: serialize admin mutations; lock actor and target');msg(655,3,2,'Recheck authorization and active admin invariant','return');frame(680,365,'alt [invalid / forbidden / last admin]');msg(735,2,3,'Rollback; no changes');msg(780,2,0,'400 / 403 / 404 / 409 via Gateway','return');sep(805,'else [valid actual change or no-op]');msg(860,2,3,'Apply change + revoke all target sessions (actual change only)');msg(905,3,2,'Commit','return');msg(950,2,0,'200 OK via Gateway','return');txt(900,1010,'No-op: preserve sessions. Reactivation never restores revoked sessions.',15)
+frame(1120,370,'ref [subsequent target request]');msg(1175,4,1,'Protected request with old JWT');msg(1220,1,2,'Verify active account and session');msg(1265,2,3,'Read current status and revocation');msg(1310,3,2,'Suspended or revoked','return');msg(1355,2,1,'Reject authentication','return');msg(1400,1,4,'401 Unauthorized','return');txt(900,1460,'After reactivation, fresh login required. Previously accepted jobs continue.',15)
+txt(900,1550,'No RabbitMQ event required. All account changes and session revocations are atomic.',15);add('</svg>');s=''.join(a);name='SD-12-admin';(d/(name+'.svg')).write_text(s);cairosvg.svg2png(bytestring=s.encode(),write_to=str(d/(name+'.png')))

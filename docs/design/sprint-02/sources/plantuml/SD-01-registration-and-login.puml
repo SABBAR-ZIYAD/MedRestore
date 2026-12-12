@@ -1,0 +1,46 @@
+@startuml
+title SD-01 — Registration and login
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+database "identity_db" as ID
+U -> G : POST /api/auth/register (JSON + Origin)
+activate G
+G -> I : POST /auth/register
+activate I
+I -> I : Check Origin, IP limit and DTO; normalize email
+alt invalid / rate limited / duplicate
+  I --> G : 400 / 429 + Retry-After / 409
+else valid new user
+  I -> I : Argon2id hash
+  group TX identity: create user and ROLE_USER
+    I -> ID : INSERT users + user_roles
+    ID --> I : commit (unique email enforced)
+  end
+  I --> G : 201 UserResponse; no auto-login
+end
+deactivate I
+G --> U : registration response
+deactivate G
+U -> G : POST /api/auth/login
+activate G
+G -> I : POST /auth/login
+activate I
+I -> I : Validate Origin, IP/email limits, credentials and status
+alt invalid / suspended / throttled
+  I --> G : 401 / 403 / 429; generic credential error
+else active user with valid password
+  group TX identity: create session and hashed refresh token
+    I -> ID : INSERT session (7d) + refresh hash
+    ID --> I : commit
+  end
+  I -> I : Sign RS256 JWT (max 900s); sign session-bound CSRF
+  I --> G : 200 TokenResponse + refresh/CSRF cookies; no-store
+end
+deactivate I
+G --> U : response; access JWT in memory only
+deactivate G
+@enduml

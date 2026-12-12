@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "attemptNumber": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "ASSET_TIMEOUT",
+        "STORAGE_UNAVAILABLE",
+        "PROCESSING_TIMEOUT",
+        "INVALID_IMAGE",
+        "UNSUPPORTED_MODEL",
+        "CHECKPOINT_NOT_FOUND",
+        "SOURCE_DELETED",
+        "INVALID_MODEL_OUTPUT"
+      ]
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "jobId",
+    "attemptNumber",
+    "errorCode",
+    "retryable"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "errorCode": {
+            "enum": [
+              "ASSET_TIMEOUT",
+              "STORAGE_UNAVAILABLE",
+              "PROCESSING_TIMEOUT"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "retryable": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "retryable": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

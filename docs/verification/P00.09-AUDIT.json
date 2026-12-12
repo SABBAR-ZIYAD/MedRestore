@@ -1,0 +1,128 @@
+{
+  "requirements": {
+    "FR": 40,
+    "NFR": 26,
+    "exact_original_text": true,
+    "runtime_verified": 0,
+    "mapped_operations": 28,
+    "mapped_events": 8
+  },
+  "academic_tasks": {
+    "sprint1": 14,
+    "sprint2": 15,
+    "indexed": 29,
+    "conditional_task_count": 7
+  },
+  "active_svg_files": 50,
+  "active_png_files": 37,
+  "sprint1_dot": [
+    {
+      "source": "01-functional-workflow.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "02-job-lifecycle.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "03-actors.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "04-domains.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "05-service-decomposition.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "06-inference-pipeline.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "07-data-storage.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "08-sync-communication.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "09-async-topology.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "10-infrastructure.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "11-security.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "12-observability.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "13-global-architecture.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    },
+    {
+      "source": "14-end-to-end.dot",
+      "render_ok": true,
+      "exact_svg_match": true
+    }
+  ],
+  "local_validation": {
+    "contracts": {
+      "rest_operations": 28,
+      "public": 20,
+      "private": 8,
+      "service_counts": {
+        "asset-service": 11,
+        "identity-service": 10,
+        "inference-service": 1,
+        "restoration-service": 6
+      },
+      "openapi_component_schemas": 29,
+      "asyncapi_messages": 8,
+      "asyncapi_operations": 16,
+      "json_schema_files": 9,
+      "positive_examples": 212,
+      "negative_examples": 45,
+      "local_reference_resolution": "passed",
+      "official_openapi_validator": "not run",
+      "official_asyncapi_validator": "not run",
+      "runtime": "not run"
+    },
+    "edge_tests": 22,
+    "bpmn": 7,
+    "uml_dot": 17,
+    "sequence_sources": 12,
+    "native_plantuml": "NOT RUN",
+    "bpmn_editor_and_xsd": "NOT RUN",
+    "official_spec_conformance": "NOT RUN"
+  },
+  "relative_markdown_file_targets": 1066,
+  "missing_file_targets": [],
+  "previous_members": 664,
+  "changed_previous_members_archived": 14,
+  "source_member_hash_checks": 277,
+  "input_hash_checks": 5,
+  "G00": "OPEN",
+  "runtime": "NOT RUN"
+}

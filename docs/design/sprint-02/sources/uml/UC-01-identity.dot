@@ -1,0 +1,16 @@
+digraph Identity {
+ graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.25, ranksep=0.8, fontname="DejaVu Sans", label="UC-SERVICE-01 | Identity Service", labelloc=t, fontsize=20];
+ node [fontname="DejaVu Sans", fontsize=11, shape=ellipse, style=filled, fillcolor="#f1f5f9", color="#64748b", margin="0.18,0.10"];
+ edge [color="#64748b", arrowhead=none];
+ visitor [shape=box, style="rounded,filled", label="«actor»\nVisitor"];
+ user [shape=box, style="rounded,filled", label="«actor»\nROLE_USER"];
+ admin [shape=box, style="rounded,filled", label="«actor»\nROLE_ADMIN"];
+ gateway [shape=box, style="rounded,filled", label="«system actor»\nAPI Gateway"];
+ subgraph cluster_identity { label="Identity Service"; color="#2563eb"; style=rounded; margin=22;
+ register [label="ID-01 · Register account"]; login [label="ID-02 · Log in"]; refresh [label="ID-03 · Refresh session"]; logout [label="ID-04 · Log out"]; profile [label="ID-05 · Manage own profile"]; list [label="ID-06 · List accounts"]; roles [label="ID-07 · Manage roles"]; activate [label="ID-08 · Reactivate account"]; suspend [label="ID-09 · Suspend account"]; verify [label="ID-10 · Verify active session and current roles"];
+ {rank=same; register; login; refresh; logout; profile; list; roles; activate; suspend; verify;}
+ register -> login -> refresh -> logout -> profile -> list -> roles -> activate -> suspend -> verify [style=invis,weight=20];
+ }
+ {rank=same; visitor; user; admin; gateway;}
+ visitor -> {register login}; user -> {refresh logout profile}; admin -> {refresh logout profile list roles activate suspend}; gateway -> verify;
+}

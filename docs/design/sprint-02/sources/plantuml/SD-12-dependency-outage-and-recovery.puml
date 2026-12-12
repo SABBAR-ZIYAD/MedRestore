@@ -1,0 +1,75 @@
+@startuml
+title SD-12 — Dependency outage and recovery
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+participant "Restoration Service" as R
+database "restoration_db" as RD
+queue "RabbitMQ" as Q
+participant "Inference Service" as W
+actor "Operator" as O
+participant "Health probe" as P
+U -> G : protected request (bearer)
+activate G
+G -> I : POST /internal/auth/session/validate
+alt Identity unavailable or timeout
+ I --> G : unavailable
+ G --> U : 503 fail closed; do not log out automatically
+else Identity available
+ I --> G : authoritative decision
+ G --> U : proceed only if authorized
+end
+deactivate G
+U -> G : POST /api/restorations (new authorized request)
+G -> I : POST /internal/auth/session/validate
+I --> G : 200 active session (assumed for this scenario)
+G -> R : POST /restorations
+note over R,RD : Source/model validated and reservation confirmed as in SD-04
+group TX restoration: durable acceptance independent of broker
+ R -> RD : commit job + attempt + request outbox
+ RD --> R : commit
+end
+R --> G : 202 + Location
+G --> U : PENDING
+loop outbox poll with backoff until routable confirm
+ R -> RD : read eligible unpublished event (same eventId)
+ R ->> Q : restoration.requested
+ alt broker unavailable / mandatory return / no confirm
+  R -> R : retain unpublished; no business attempt consumed
+ else broker restored and confirmed
+  Q --> R : confirm and no return
+  R -> RD : mark published in separate TX
+ end
+end
+opt private worker health probe
+ P -> W : GET /health (private)
+ W --> P : 200 ready / 503 unready; process liveness distinct
+end
+alt worker stopped
+ Q -> Q : retain durable queued command; PENDING queue wait excluded
+else worker available
+ Q ->> W : deliver command
+ activate W
+ alt crash before ACK / connection lost
+  Q ->> W : redeliver same job and attempt after reconnect
+ else transient delivery failure
+  W ->> Q : reject(requeue=true); broker count separate (EC-07)
+ else malformed message
+  W ->> Q : reject(requeue=false); DLX -> DLQ
+ else broker delivery bound exhausted
+  Q -> Q : dead-letter to medrestore.dlq; no automatic job failure
+ else processing normal
+  W -> W : execute isolated child; responsive I/O; deadline kill/reap; confirm outcome before ACK
+ end
+ deactivate W
+end
+opt operator intervention: stuck PENDING / DLQ / orphan reservation or object
+ O -> R : inspect job/attempt/outbox and broker state (manual)
+ R -> RD : read committed state; verify no in-flight mutation
+ RD --> R : evidence
+ O -> O : pause submitters as needed; reconcile safely; no blind replay
+end
+@enduml

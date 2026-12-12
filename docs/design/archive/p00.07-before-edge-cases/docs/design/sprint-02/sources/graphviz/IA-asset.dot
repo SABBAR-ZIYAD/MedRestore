@@ -1,0 +1,63 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.30, nodesep=.35, ranksep=.65, fontname="DejaVu Sans", label="IA-asset | Asset Service — component architecture", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+subgraph cluster_boundary {label="HTTP boundary / cross-cutting";color="#94a3b8";style=rounded;
+security [label="JWT + RBAC / scoped token"];
+dto [label="DTOs / Mapper / Bean Validation"];
+errors [label="Problem Details"];
+cfg [label="Config Client / Actuator"];
+}
+subgraph cluster_controller {label="Public and private controllers";color="#94a3b8";style=rounded;
+AssetController [label="AssetController"];
+InternalAssetController [label="InternalAssetController"];
+}
+subgraph cluster_app {label="Application / transaction boundaries";color="#94a3b8";style=rounded;
+AssetService [label="AssetService"];
+ReservationService [label="ReservationService"];
+RetentionScheduler [label="RetentionScheduler"];
+TerminalEventConsumer [label="TerminalEventConsumer"];
+OutboxPublisher [label="OutboxPublisher"];
+}
+subgraph cluster_persist {label="Repositories / owned persistence";color="#94a3b8";style=rounded;
+AssetRepository [label="AssetRepository"];
+ReservationRepository [label="ReservationRepository"];
+OutboxRepository [label="OutboxRepository"];
+entities [label="ImageAsset · AssetReservation\nOutboxMessage"];
+db [label="asset_db (Flyway)"];
+}
+subgraph cluster_adapters {label="External adapters / private network";color="#94a3b8";style=rounded;
+StorageClient [label="StorageClient"];
+RestorationClient [label="RestorationClient"];
+s3 [label="SeaweedFS (private S3)"];
+rest [label="Restoration / official result REST"];
+broker [label="RabbitMQ"];
+}
+security -> AssetController;
+security -> InternalAssetController;
+dto -> AssetController;
+dto -> InternalAssetController;
+AssetController -> AssetService;
+InternalAssetController -> AssetService;
+InternalAssetController -> ReservationService;
+RetentionScheduler -> AssetService [label="5 min"];
+TerminalEventConsumer -> ReservationService [label="terminalAt / release"];
+AssetService -> AssetRepository;
+ReservationService -> AssetRepository [label="source row lock"];
+ReservationService -> ReservationRepository;
+AssetService -> OutboxRepository [label="atomic deletion event"];
+OutboxPublisher -> OutboxRepository [label="1s polling"];
+OutboxPublisher -> broker [label="confirmed publication"];
+broker -> TerminalEventConsumer [label="completed / failed"];
+AssetService -> StorageClient [label="outside row lock"];
+AssetService -> RestorationClient [label="authorize result"];
+StorageClient -> s3 [label="AWS SDK v2"];
+RestorationClient -> rest [label="Eureka REST"];
+AssetRepository -> entities;
+ReservationRepository -> entities;
+OutboxRepository -> entities;
+entities -> db;
+AssetController -> errors [style=dashed,label="error mapping",constraint=false];
+cfg -> AssetService [style=dashed,label="configuration / health"];
+notes [shape=note,fillcolor="#fff7ed",label="Only Asset owns binary objects.\nCommit DELETING before S3 delete; DELETED + outbox after absence.\nRetention release idempotent; temporary 24h; no SQL cascade.\nEC-01/03/04 remain open."];
+}

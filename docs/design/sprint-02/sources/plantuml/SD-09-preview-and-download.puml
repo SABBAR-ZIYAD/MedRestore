@@ -1,0 +1,85 @@
+@startuml
+title SD-09 — Preview and download
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+participant "Restoration Service" as R
+database "restoration_db" as RD
+participant "Asset Service" as A
+database "asset_db" as AD
+participant "SeaweedFS" as S
+loop every 2s until terminal (backoff on transient failure)
+ U -> G : GET /api/restorations/{jobId} (bearer)
+ activate G
+ G -> I : POST /internal/auth/session/validate
+ I --> G : decision
+ alt active session
+  G -> R : GET /restorations/{jobId}
+  R -> RD : query owned job (ROLE_USER)
+  RD --> R : state + availability flags
+  R --> G : 200 JobResponse / 404 / 503
+  G --> U : state; stop on terminal
+ else denied / unavailable
+  G --> U : 401 / 403 / 503
+ end
+ deactivate G
+end
+opt persistent history or workspace
+ U -> G : GET /api/restorations or GET /api/assets (paged)
+ G -> I : POST /internal/auth/session/validate
+ I --> G : decision
+ alt active session
+  alt history requested
+   G -> R : GET /restorations
+   R --> G : owned persistent jobs
+  else workspace requested
+   G -> A : GET /assets
+   A --> G : owned persistent originals
+  end
+  G --> U : page
+ else denied
+  G --> U : 401 / 403 / 503
+ end
+end
+loop selected original/result metadata, preview or download
+ U -> G : GET /api/assets/{id} or /api/assets/{id}/preview or /api/assets/{id}/download
+ activate G
+ G -> I : POST /internal/auth/session/validate
+ I --> G : decision
+ alt active session
+  G -> A : GET /assets/{id} or /preview or /download
+  activate A
+  A -> AD : verify owner, AVAILABLE, retention
+  AD --> A : metadata / missing
+  alt absent, non-owned or effectively expired
+   A --> G : 404
+  else local metadata eligible
+   opt restored asset
+    A -> R : GET /internal/restorations/{jobId}/result-authorization (ownerId,resultAssetId)
+    R -> RD : check official COMPLETED result and availability
+    RD --> R : official decision
+    R --> A : 200 OfficialResultResponse / 404 / 503
+   end
+   alt authorized (including official temporary expiry check)
+    alt metadata requested
+     A --> G : 200 AssetResponse
+    else binary requested
+     A -> S : GET private object
+     S --> A : bytes / unavailable
+     A --> G : 200 inline/attachment no-store or 503
+    end
+   else unofficial / dependency failed
+    A --> G : 404 / 503; fail closed
+   end
+  end
+  deactivate A
+  G --> U : binary or error; compare in browser
+ else denied
+  G --> U : 401 / 403 / 503
+ end
+ deactivate G
+end
+@enduml

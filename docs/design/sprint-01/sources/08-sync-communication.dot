@@ -1,0 +1,5 @@
+digraph G {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=17, labelloc=t, pad=.25, nodesep=.32, ranksep=.5]; node [shape=box,style="rounded,filled",fillcolor="#f8fafc",color="#64748b",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"]; edge [fontname="DejaVu Sans",fontsize=10,color="#475569",arrowsize=.7];
+rankdir=TB; label="T1.8 + T1.11 | Synchronous communication";
+front [label="React / Nginx frontend"]; gw [label="API Gateway",fillcolor="#ede9fe"]; id [label="Identity",fillcolor="#ecfdf5"]; asset [label="Asset",fillcolor="#ecfdf5"]; rest [label="Restoration",fillcolor="#ecfdf5"]; worker [label="Inference",fillcolor="#eff6ff"]; storage [label="SeaweedFS S3",shape=cylinder]; front->gw [label="Private /api proxy"]; gw->id [label="auth / admin / session check"]; gw->asset [label="assets"]; gw->rest [label="jobs / models"]; rest->asset [label="verify / reserve / release"]; asset->rest [label="official result check",constraint=false]; worker->asset [label="retrieve input / register output"]; asset->storage [label="S3 API"]; {rank=same;id;rest;worker;}
+}

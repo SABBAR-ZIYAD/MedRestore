@@ -1,0 +1,92 @@
+@startuml
+title SD-02 — Refresh logout and session validation
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+database "identity_db" as ID
+participant "Asset Service" as A
+U -> G : POST /api/auth/refresh (cookies, CSRF header, Origin)
+activate G
+G -> I : POST /auth/refresh
+activate I
+I -> I : Verify Origin, signed CSRF and rate limits
+ group TX identity: session lock and rotation
+ I -> ID : Lock session; check active user, expiry and current hash
+ alt invalid / revoked / expired / CSRF / limit
+   ID --> I : no token rotation; rollback or no-op
+   I --> G : 401 / 403 / 429
+ else valid session
+   I -> ID : Replace current hash atomically
+   ID --> I : commit
+   I --> G : 200 new JWT + rotated cookies; no-store
+ end
+ end
+deactivate I
+G --> U : response (ambiguous rotation: fresh login)
+deactivate G
+U -> G : GET /api/assets (bearer)
+activate G
+G -> G : Validate JWT signature, claims and expiry
+alt invalid JWT
+ G --> U : 401
+else JWT valid
+ G -> I : POST /internal/auth/session/validate (bearer + scoped token)
+ activate I
+ I -> ID : Check current session, user and roles
+ ID --> I : authoritative state
+ I --> G : 200 / 401 / 403; timeout or unavailable -> 503
+ deactivate I
+ alt authorized
+  G -> A : GET /assets (bearer)
+  activate A
+  A -> A : Validate JWT, ROLE_USER and owner
+  A --> G : page / error
+  deactivate A
+  G --> U : result
+ else denied or Identity unavailable
+  G --> U : 401 / 403 / 503; fail closed
+ end
+end
+deactivate G
+U -> G : POST /api/auth/logout (bearer + CSRF + Origin)
+activate G
+G -> G : Validate bearer JWT
+G -> I : POST /internal/auth/session/validate
+I --> G : authoritative decision
+alt authorized
+ G -> I : POST /auth/logout
+ activate I
+ I -> I : Verify CSRF and Origin
+ alt CSRF / Origin valid
+ group TX identity: revoke current session
+  I -> ID : Set revoked_at
+  ID --> I : commit
+ end
+ I --> G : 204 clear both cookies
+ else CSRF / Origin invalid
+  I --> G : 403
+ end
+ deactivate I
+ G --> U : response; clear local credentials on explicit logout
+else denied or server unreachable
+ G --> U : 401 / 403 / 503; clear local credentials without claiming revocation
+end
+deactivate G
+opt own profile (SPEC-03)
+ U -> G : GET /api/users/me or PATCH /api/users/me (fullName only)
+ G -> I : POST /internal/auth/session/validate
+ I --> G : authoritative decision
+ alt valid session
+  G -> I : GET /users/me or PATCH /users/me
+  I -> ID : read own user or validate and persist fullName in TX
+  ID --> I : safe UserResponse fields
+  I --> G : 200 / 400 / 503
+  G --> U : response; no role or status changes
+ else denied
+  G --> U : 401 / 403 / 503
+ end
+end
+@enduml

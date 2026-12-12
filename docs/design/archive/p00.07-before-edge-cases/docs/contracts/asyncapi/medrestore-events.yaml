@@ -1,0 +1,611 @@
+asyncapi: 3.0.0
+info:
+  title: MedRestore RabbitMQ contract catalogue
+  version: 1.0.0-draft.1
+  description: Aggregate multi-service catalogue (not one runtime application). Send/receive operations identify the owning
+    service. RestorationRequested is a command; seven others are events. EC-07/12 and V10 open; no runtime guarantee.
+defaultContentType: application/json
+servers:
+  localBroker:
+    host: rabbitmq:5672
+    protocol: amqp
+    pathname: /medrestore
+    description: Private broker; proposed vhost name; scoped users/permissions.
+    security:
+    - $ref: '#/components/securitySchemes/brokerUser'
+channels:
+  RestorationRequested:
+    address: restoration.requested
+    messages:
+      RestorationRequested:
+        $ref: '#/components/messages/RestorationRequested'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: inference.jobs
+  InferenceStarted:
+    address: inference.started
+    messages:
+      InferenceStarted:
+        $ref: '#/components/messages/InferenceStarted'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: restoration.events
+  InferenceSucceeded:
+    address: inference.succeeded
+    messages:
+      InferenceSucceeded:
+        $ref: '#/components/messages/InferenceSucceeded'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: restoration.events
+  InferenceFailed:
+    address: inference.failed
+    messages:
+      InferenceFailed:
+        $ref: '#/components/messages/InferenceFailed'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: restoration.events
+  RestorationCompleted:
+    address: restoration.completed
+    messages:
+      RestorationCompleted:
+        $ref: '#/components/messages/RestorationCompleted'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: asset.events
+  RestorationFailed:
+    address: restoration.failed
+    messages:
+      RestorationFailed:
+        $ref: '#/components/messages/RestorationFailed'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: asset.events
+  AssetDeleted:
+    address: asset.deleted
+    messages:
+      AssetDeleted:
+        $ref: '#/components/messages/AssetDeleted'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: restoration.events
+  AssetExpired:
+    address: asset.expired
+    messages:
+      AssetExpired:
+        $ref: '#/components/messages/AssetExpired'
+    servers:
+    - $ref: '#/servers/localBroker'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: medrestore.exchange
+          type: topic
+          durable: true
+          autoDelete: false
+        bindingVersion: 0.3.0
+    x-bound-queue: restoration.events
+operations:
+  sendRestorationRequested:
+    action: send
+    channel:
+      $ref: '#/channels/RestorationRequested'
+    messages:
+    - $ref: '#/channels/RestorationRequested/messages/RestorationRequested'
+    summary: Restoration sends RestorationRequested
+    x-service: Restoration
+  receiveRestorationRequested:
+    action: receive
+    channel:
+      $ref: '#/channels/RestorationRequested'
+    messages:
+    - $ref: '#/channels/RestorationRequested/messages/RestorationRequested'
+    summary: Inference receives RestorationRequested
+    x-service: Inference
+  sendInferenceStarted:
+    action: send
+    channel:
+      $ref: '#/channels/InferenceStarted'
+    messages:
+    - $ref: '#/channels/InferenceStarted/messages/InferenceStarted'
+    summary: Inference sends InferenceStarted
+    x-service: Inference
+  receiveInferenceStarted:
+    action: receive
+    channel:
+      $ref: '#/channels/InferenceStarted'
+    messages:
+    - $ref: '#/channels/InferenceStarted/messages/InferenceStarted'
+    summary: Restoration receives InferenceStarted
+    x-service: Restoration
+  sendInferenceSucceeded:
+    action: send
+    channel:
+      $ref: '#/channels/InferenceSucceeded'
+    messages:
+    - $ref: '#/channels/InferenceSucceeded/messages/InferenceSucceeded'
+    summary: Inference sends InferenceSucceeded
+    x-service: Inference
+  receiveInferenceSucceeded:
+    action: receive
+    channel:
+      $ref: '#/channels/InferenceSucceeded'
+    messages:
+    - $ref: '#/channels/InferenceSucceeded/messages/InferenceSucceeded'
+    summary: Restoration receives InferenceSucceeded
+    x-service: Restoration
+  sendInferenceFailed:
+    action: send
+    channel:
+      $ref: '#/channels/InferenceFailed'
+    messages:
+    - $ref: '#/channels/InferenceFailed/messages/InferenceFailed'
+    summary: Inference sends InferenceFailed
+    x-service: Inference
+  receiveInferenceFailed:
+    action: receive
+    channel:
+      $ref: '#/channels/InferenceFailed'
+    messages:
+    - $ref: '#/channels/InferenceFailed/messages/InferenceFailed'
+    summary: Restoration receives InferenceFailed
+    x-service: Restoration
+  sendRestorationCompleted:
+    action: send
+    channel:
+      $ref: '#/channels/RestorationCompleted'
+    messages:
+    - $ref: '#/channels/RestorationCompleted/messages/RestorationCompleted'
+    summary: Restoration sends RestorationCompleted
+    x-service: Restoration
+  receiveRestorationCompleted:
+    action: receive
+    channel:
+      $ref: '#/channels/RestorationCompleted'
+    messages:
+    - $ref: '#/channels/RestorationCompleted/messages/RestorationCompleted'
+    summary: Asset receives RestorationCompleted
+    x-service: Asset
+  sendRestorationFailed:
+    action: send
+    channel:
+      $ref: '#/channels/RestorationFailed'
+    messages:
+    - $ref: '#/channels/RestorationFailed/messages/RestorationFailed'
+    summary: Restoration sends RestorationFailed
+    x-service: Restoration
+  receiveRestorationFailed:
+    action: receive
+    channel:
+      $ref: '#/channels/RestorationFailed'
+    messages:
+    - $ref: '#/channels/RestorationFailed/messages/RestorationFailed'
+    summary: Asset receives RestorationFailed
+    x-service: Asset
+  sendAssetDeleted:
+    action: send
+    channel:
+      $ref: '#/channels/AssetDeleted'
+    messages:
+    - $ref: '#/channels/AssetDeleted/messages/AssetDeleted'
+    summary: Asset sends AssetDeleted
+    x-service: Asset
+  receiveAssetDeleted:
+    action: receive
+    channel:
+      $ref: '#/channels/AssetDeleted'
+    messages:
+    - $ref: '#/channels/AssetDeleted/messages/AssetDeleted'
+    summary: Restoration receives AssetDeleted
+    x-service: Restoration
+  sendAssetExpired:
+    action: send
+    channel:
+      $ref: '#/channels/AssetExpired'
+    messages:
+    - $ref: '#/channels/AssetExpired/messages/AssetExpired'
+    summary: Asset sends AssetExpired
+    x-service: Asset
+  receiveAssetExpired:
+    action: receive
+    channel:
+      $ref: '#/channels/AssetExpired'
+    messages:
+    - $ref: '#/channels/AssetExpired/messages/AssetExpired'
+    summary: Restoration receives AssetExpired
+    x-service: Restoration
+components:
+  securitySchemes:
+    brokerUser:
+      type: userPassword
+      description: Separate vhost users; secrets injected at runtime.
+  messages:
+    RestorationRequested:
+      name: RestorationRequested
+      title: RestorationRequested
+      summary: Restoration to Inference; command
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/restoration-requested.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            sourceAssetId: 22222222-2222-4222-8222-222222222222
+            model: DNCNN
+            modelVersion: example-unverified
+            attemptNumber: 1
+      x-producer: Restoration
+      x-consumer: Inference
+      x-queue: inference.jobs
+    InferenceStarted:
+      name: InferenceStarted
+      title: InferenceStarted
+      summary: Inference to Restoration; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/inference-started.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            attemptNumber: 1
+      x-producer: Inference
+      x-consumer: Restoration
+      x-queue: restoration.events
+    InferenceSucceeded:
+      name: InferenceSucceeded
+      title: InferenceSucceeded
+      summary: Inference to Restoration; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/inference-succeeded.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            attemptNumber: 1
+            resultAssetId: 44444444-4444-4444-8444-444444444444
+            inferenceDurationMs: 1250
+      x-producer: Inference
+      x-consumer: Restoration
+      x-queue: restoration.events
+    InferenceFailed:
+      name: InferenceFailed
+      title: InferenceFailed
+      summary: Inference to Restoration; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/inference-failed.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            attemptNumber: 1
+            errorCode: ASSET_TIMEOUT
+            retryable: true
+      x-producer: Inference
+      x-consumer: Restoration
+      x-queue: restoration.events
+    RestorationCompleted:
+      name: RestorationCompleted
+      title: RestorationCompleted
+      summary: Restoration to Asset; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/restoration-completed.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            sourceAssetId: 22222222-2222-4222-8222-222222222222
+            resultAssetId: 44444444-4444-4444-8444-444444444444
+            terminalAt: '2026-12-07T10:00:00Z'
+      x-producer: Restoration
+      x-consumer: Asset
+      x-queue: asset.events
+    RestorationFailed:
+      name: RestorationFailed
+      title: RestorationFailed
+      summary: Restoration to Asset; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/restoration-failed.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            jobId: 33333333-3333-4333-8333-333333333333
+            sourceAssetId: 22222222-2222-4222-8222-222222222222
+            errorCode: PROCESSING_TIMEOUT
+            terminalAt: '2026-12-07T10:00:00Z'
+      x-producer: Restoration
+      x-consumer: Asset
+      x-queue: asset.events
+    AssetDeleted:
+      name: AssetDeleted
+      title: AssetDeleted
+      summary: Asset to Restoration; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/asset-deleted.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            assetId: 22222222-2222-4222-8222-222222222222
+            reason: USER_REQUESTED
+            deletedAt: '2026-12-07T10:00:00Z'
+      x-producer: Asset
+      x-consumer: Restoration
+      x-queue: restoration.events
+    AssetExpired:
+      name: AssetExpired
+      title: AssetExpired
+      summary: Asset to Restoration; event
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+            description: Optional W3C trace context.
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        allOf:
+        - $ref: ../schemas/event-envelope.schema.json
+        - type: object
+          properties:
+            payload:
+              $ref: ../schemas/asset-expired.schema.json
+      examples:
+      - name: syntheticExample
+        payload:
+          eventId: 55555555-5555-4555-8555-555555555555
+          schemaVersion: 1
+          occurredAt: '2026-12-07T10:00:00Z'
+          correlationId: 33333333-3333-4333-8333-333333333333
+          payload:
+            assetId: 22222222-2222-4222-8222-222222222222
+            reason: RETENTION_EXPIRED
+            deletedAt: '2026-12-07T10:00:00Z'
+      x-producer: Asset
+      x-consumer: Restoration
+      x-queue: restoration.events
+x-rabbitmq-topology:
+  exchange:
+    name: medrestore.exchange
+    type: topic
+    durable: true
+  queues:
+    inference.jobs:
+      bindings:
+      - restoration.requested
+    restoration.events:
+      bindings:
+      - inference.*
+      - asset.deleted
+      - asset.expired
+    asset.events:
+      bindings:
+      - restoration.completed
+      - restoration.failed
+  businessQueueDefaults:
+    durable: true
+    queueType: quorum
+    prefetch: 1
+    manualAck: true
+    deadLetterExchange: medrestore.dlx
+    deadLetterRoutingKey: dead
+    targetTotalFailedDeliveries: 3
+    deliveryLimitStatus: EC-07/V10 verify broker/client off-by-one
+  deadLetter:
+    exchange: medrestore.dlx
+    routingKey: dead
+    queue: medrestore.dlq
+    durable: true
+    automaticReplay: false
+  publisher:
+    persistent: true
+    mandatory: true
+    confirms: true
+    markOutboxOnlyAfterRoutableConfirm: true
+    outboxPollSeconds: 1
+  consumer:
+    ackAfterCommit: true
+    workerAckAfterOutcomeConfirm: true
+    malformed: reject without requeue
+    transientBrokerFailure: basic.reject(requeue=true) candidate; verify EC-07
+    businessMaxAttempts: 3
+    duplicateStale: ack no-op
+  noBinaryOrSecrets: true

@@ -1,0 +1,606 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_BP03" targetNamespace="https://medrestore.local/bpmn/bp03">
+  <bpmn:message id="Message_Accepted" name="Accepted" />
+  <bpmn:message id="Message_Command" name="Command" />
+  <bpmn:message id="Message_Completed" name="Completed" />
+  <bpmn:message id="Message_Error" name="Error" />
+  <bpmn:message id="Message_FetchRequest" name="FetchRequest" />
+  <bpmn:message id="Message_FetchResponse" name="FetchResponse" />
+  <bpmn:message id="Message_InferenceEvent" name="InferenceEvent" />
+  <bpmn:message id="Message_RegisterRequest" name="RegisterRequest" />
+  <bpmn:message id="Message_RegisterResponse" name="RegisterResponse" />
+  <bpmn:message id="Message_Request" name="Request" />
+  <bpmn:message id="Message_ValidationRequest" name="ValidationRequest" />
+  <bpmn:message id="Message_ValidationResponse" name="ValidationResponse" />
+  <bpmn:collaboration id="Collaboration_BP03">
+    <bpmn:participant id="User" name="User" />
+    <bpmn:participant id="Orchestration" name="MedRestore — request and job orchestration" processRef="Process_Orchestration" />
+    <bpmn:participant id="Asset" name="Asset Service (REST + lifecycle events)" />
+    <bpmn:participant id="Inference" name="Inference Service (Python worker)" processRef="Process_Inference" />
+    <bpmn:messageFlow id="MF01" sourceRef="User" targetRef="Start" messageRef="Message_Request" name="Submit restoration (REST)" />
+    <bpmn:messageFlow id="MF02" sourceRef="AuthReject" targetRef="User" messageRef="Message_Error" name="Error (REST)" />
+    <bpmn:messageFlow id="MF03" sourceRef="Invalid" targetRef="User" messageRef="Message_Error" name="Error via gateway" />
+    <bpmn:messageFlow id="MF04" sourceRef="Accept" targetRef="User" messageRef="Message_Accepted" name="202 + job ID (REST)" />
+    <bpmn:messageFlow id="MF05" sourceRef="Validate" targetRef="Asset" messageRef="Message_ValidationRequest" name="REST: validate source" />
+    <bpmn:messageFlow id="MF06" sourceRef="Asset" targetRef="Validate" messageRef="Message_ValidationResponse" name="Metadata / decision" />
+    <bpmn:messageFlow id="MF07" sourceRef="Dispatch" targetRef="WorkerStart" messageRef="Message_Command" name="AMQP: RestorationRequested via RabbitMQ" />
+    <bpmn:messageFlow id="MF08" sourceRef="Started" targetRef="Receive" messageRef="Message_InferenceEvent" name="AMQP: InferenceStarted via RabbitMQ" />
+    <bpmn:messageFlow id="MF09" sourceRef="Success" targetRef="Receive" messageRef="Message_InferenceEvent" name="AMQP: InferenceSucceeded via RabbitMQ" />
+    <bpmn:messageFlow id="MF10" sourceRef="Fetch" targetRef="Asset" messageRef="Message_FetchRequest" name="REST: get content" />
+    <bpmn:messageFlow id="MF11" sourceRef="Asset" targetRef="Fetch" messageRef="Message_FetchResponse" name="Image bytes" />
+    <bpmn:messageFlow id="MF12" sourceRef="Register" targetRef="Asset" messageRef="Message_RegisterRequest" name="REST: register result" />
+    <bpmn:messageFlow id="MF13" sourceRef="Asset" targetRef="Register" messageRef="Message_RegisterResponse" name="Result ID" />
+    <bpmn:messageFlow id="MF14" sourceRef="CompletedEvent" targetRef="Asset" messageRef="Message_Completed" name="AMQP: RestorationCompleted" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Orchestration" name="BP-03 — asynchronous restoration orchestration" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Orchestration">
+      <bpmn:lane id="Lane_Gateway" name="API Gateway">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Auth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AuthOK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AuthReject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AcceptedEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Restoration" name="Restoration Service">
+        <bpmn:flowNodeRef>Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Model</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Invalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Persist</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Receive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Apply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Done</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CompletedEvent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Finish</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>FailureHandoff</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Job request">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageDef_Start" messageRef="Message_Request" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Auth" name="Verify JWT, session and USER role">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="AuthOK" name="Authorized?" gatewayDirection="Diverging">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="AuthReject" name="Reject request">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageDef_AuthReject" messageRef="Message_Error" />
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Validate" name="Validate owned, available source">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Model" name="Select and pin model version">
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Eligible" name="Eligible?" gatewayDirection="Diverging">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Invalid" name="Reject via gateway">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageDef_Invalid" messageRef="Message_Error" />
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Persist" name="Commit PENDING job + outbox command">
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="Fork" gatewayDirection="Diverging">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sendTask id="Accept" name="Return HTTP 202 with job ID" messageRef="Message_Accepted">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="AcceptedEnd" name="HTTP complete">
+      <bpmn:incoming>F11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Dispatch" name="Publish outbox command with broker confirm" messageRef="Message_Command">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Receive" name="Receive next inference event" messageRef="Message_InferenceEvent">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:serviceTask id="Apply" name="Deduplicate; classify and update progress">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Done" name="Terminal?" gatewayDirection="Diverging">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Complete" name="On success: commit COMPLETED + outbox">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="CompletedEvent" name="Publish confirmed RestorationCompleted" messageRef="Message_Completed">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="Finish" name="Job complete">
+      <bpmn:incoming>F19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="FailureHandoff" name="Continue BP-05">
+      <bpmn:incoming>F20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start" targetRef="Auth" />
+    <bpmn:sequenceFlow id="F02" sourceRef="Auth" targetRef="AuthOK" />
+    <bpmn:sequenceFlow id="F03" sourceRef="AuthOK" targetRef="AuthReject" name="No" />
+    <bpmn:sequenceFlow id="F04" sourceRef="AuthOK" targetRef="Validate" name="Yes" />
+    <bpmn:sequenceFlow id="F05" sourceRef="Validate" targetRef="Model" />
+    <bpmn:sequenceFlow id="F06" sourceRef="Model" targetRef="Eligible" />
+    <bpmn:sequenceFlow id="F07" sourceRef="Eligible" targetRef="Invalid" name="No" />
+    <bpmn:sequenceFlow id="F08" sourceRef="Eligible" targetRef="Persist" name="Yes" />
+    <bpmn:sequenceFlow id="F09" sourceRef="Persist" targetRef="Fork" />
+    <bpmn:sequenceFlow id="F10" sourceRef="Fork" targetRef="Accept" />
+    <bpmn:sequenceFlow id="F11" sourceRef="Accept" targetRef="AcceptedEnd" />
+    <bpmn:sequenceFlow id="F12" sourceRef="Fork" targetRef="Dispatch" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Dispatch" targetRef="Receive" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Receive" targetRef="Apply" />
+    <bpmn:sequenceFlow id="F15" sourceRef="Apply" targetRef="Done" />
+    <bpmn:sequenceFlow id="F16" sourceRef="Done" targetRef="Receive" name="No: started / duplicate / stale" />
+    <bpmn:sequenceFlow id="F17" sourceRef="Done" targetRef="Complete" name="Success" />
+    <bpmn:sequenceFlow id="F18" sourceRef="Complete" targetRef="CompletedEvent" />
+    <bpmn:sequenceFlow id="F19" sourceRef="CompletedEvent" targetRef="Finish" />
+    <bpmn:sequenceFlow id="F20" sourceRef="Done" targetRef="FailureHandoff" name="Failure" />
+  </bpmn:process>
+  <bpmn:process id="Process_Inference" name="BP-03 — successful inference attempt" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Inference">
+      <bpmn:lane id="Lane_Worker" name="Inference worker">
+        <bpmn:flowNodeRef>WorkerStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Started</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fetch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Infer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Success</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ack</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>WorkerEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="WorkerStart" name="Command received">
+      <bpmn:outgoing>F21</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageDef_WorkerStart" messageRef="Message_Command" />
+    </bpmn:startEvent>
+    <bpmn:sendTask id="Started" name="Publish InferenceStarted" messageRef="Message_InferenceEvent">
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="Fetch" name="Fetch source through Asset REST">
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Infer" name="Grayscale → 64 × 64 Normalize → infer Generate PNG">
+      <bpmn:incoming>F23</bpmn:incoming>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Register" name="Register result idempotently via REST">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Success" name="Publish confirmed InferenceSucceeded" messageRef="Message_InferenceEvent">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:serviceTask id="Ack" name="Acknowledge RabbitMQ command">
+      <bpmn:incoming>F26</bpmn:incoming>
+      <bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="WorkerEnd" name="Attempt complete">
+      <bpmn:incoming>F27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F21" sourceRef="WorkerStart" targetRef="Started" />
+    <bpmn:sequenceFlow id="F22" sourceRef="Started" targetRef="Fetch" />
+    <bpmn:sequenceFlow id="F23" sourceRef="Fetch" targetRef="Infer" />
+    <bpmn:sequenceFlow id="F24" sourceRef="Infer" targetRef="Register" />
+    <bpmn:sequenceFlow id="F25" sourceRef="Register" targetRef="Success" />
+    <bpmn:sequenceFlow id="F26" sourceRef="Success" targetRef="Ack" />
+    <bpmn:sequenceFlow id="F27" sourceRef="Ack" targetRef="WorkerEnd" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_BP03">
+    <bpmndi:BPMNPlane id="Plane_BP03" bpmnElement="Collaboration_BP03">
+      <bpmndi:BPMNShape id="User_di" bpmnElement="User" isHorizontal="true">
+        <dc:Bounds x="18" y="30" width="2310" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Orchestration_di" bpmnElement="Orchestration" isHorizontal="true">
+        <dc:Bounds x="18" y="145" width="2310" height="390" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Gateway_di" bpmnElement="Lane_Gateway" isHorizontal="true">
+        <dc:Bounds x="48" y="145" width="2280" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Restoration_di" bpmnElement="Lane_Restoration" isHorizontal="true">
+        <dc:Bounds x="48" y="275" width="2280" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Asset_di" bpmnElement="Asset" isHorizontal="true">
+        <dc:Bounds x="340" y="575" width="1920" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inference_di" bpmnElement="Inference" isHorizontal="true">
+        <dc:Bounds x="18" y="715" width="2310" height="135" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Worker_di" bpmnElement="Lane_Worker" isHorizontal="true">
+        <dc:Bounds x="48" y="715" width="2280" height="135" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="94.0" y="182.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="27" y="223.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Auth_di" bpmnElement="Auth">
+        <dc:Bounds x="164.0" y="168.0" width="156" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AuthOK_di" bpmnElement="AuthOK">
+        <dc:Bounds x="357.0" y="177.0" width="46" height="46" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="295" y="155.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AuthReject_di" bpmnElement="AuthReject">
+        <dc:Bounds x="487.0" y="182.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="420" y="223.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate">
+        <dc:Bounds x="410.0" y="337.0" width="160" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Model_di" bpmnElement="Model">
+        <dc:Bounds x="596.0" y="337.0" width="148" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Eligible_di" bpmnElement="Eligible">
+        <dc:Bounds x="777.0" y="347.0" width="46" height="46" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="715" y="325.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Invalid_di" bpmnElement="Invalid">
+        <dc:Bounds x="782.0" y="479.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="715" y="520.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Persist_di" bpmnElement="Persist">
+        <dc:Bounds x="865.0" y="337.0" width="166" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
+        <dc:Bounds x="1057.0" y="347.0" width="46" height="46" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Accept_di" bpmnElement="Accept">
+        <dc:Bounds x="1132.0" y="168.0" width="156" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AcceptedEnd_di" bpmnElement="AcceptedEnd">
+        <dc:Bounds x="1332.0" y="182.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1265" y="223.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Dispatch_di" bpmnElement="Dispatch">
+        <dc:Bounds x="1142.0" y="337.0" width="176" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Receive_di" bpmnElement="Receive">
+        <dc:Bounds x="1365.0" y="337.0" width="170" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Apply_di" bpmnElement="Apply">
+        <dc:Bounds x="1575.0" y="337.0" width="170" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Done_di" bpmnElement="Done">
+        <dc:Bounds x="1787.0" y="347.0" width="46" height="46" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1725" y="325.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete">
+        <dc:Bounds x="1870.0" y="337.0" width="160" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CompletedEvent_di" bpmnElement="CompletedEvent">
+        <dc:Bounds x="2067.0" y="337.0" width="166" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Finish_di" bpmnElement="Finish">
+        <dc:Bounds x="2272.0" y="352.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2205" y="393.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WorkerStart_di" bpmnElement="WorkerStart">
+        <dc:Bounds x="202.0" y="742.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="135" y="783.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Started_di" bpmnElement="Started">
+        <dc:Bounds x="315.0" y="727.0" width="170" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fetch_di" bpmnElement="Fetch">
+        <dc:Bounds x="545.0" y="727.0" width="170" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Infer_di" bpmnElement="Infer">
+        <dc:Bounds x="775.0" y="721.0" width="190" height="78" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Register_di" bpmnElement="Register">
+        <dc:Bounds x="1018.0" y="727.0" width="184" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Success_di" bpmnElement="Success">
+        <dc:Bounds x="1264.0" y="727.0" width="182" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ack_di" bpmnElement="Ack">
+        <dc:Bounds x="1477.0" y="727.0" width="166" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WorkerEnd_di" bpmnElement="WorkerEnd">
+        <dc:Bounds x="1682.0" y="742.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1615" y="783.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FailureHandoff_di" bpmnElement="FailureHandoff">
+        <dc:Bounds x="1792.0" y="472.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1725" y="513.0" width="170" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="130" y="200" />
+        <di:waypoint x="164" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="320" y="200" />
+        <di:waypoint x="357" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="403" y="200" />
+        <di:waypoint x="487" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="438.6" y="175" width="12.8" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="380" y="223" />
+        <di:waypoint x="380" y="370" />
+        <di:waypoint x="410" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="380.4" y="280" width="19.200000000000003" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="570" y="370" />
+        <di:waypoint x="596" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="744" y="370" />
+        <di:waypoint x="777" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="800" y="393" />
+        <di:waypoint x="800" y="479" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="813.6" y="434" width="12.8" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="823" y="370" />
+        <di:waypoint x="865" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="834.4" y="345" width="19.200000000000003" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="1031" y="370" />
+        <di:waypoint x="1057" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="1080" y="347" />
+        <di:waypoint x="1080" y="200" />
+        <di:waypoint x="1132" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1288" y="200" />
+        <di:waypoint x="1332" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1103" y="370" />
+        <di:waypoint x="1142" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1318" y="370" />
+        <di:waypoint x="1365" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1535" y="370" />
+        <di:waypoint x="1575" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="1745" y="370" />
+        <di:waypoint x="1787" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="1810" y="347" />
+        <di:waypoint x="1810" y="305" />
+        <di:waypoint x="1450" y="305" />
+        <di:waypoint x="1450" y="337" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1530.8" y="283" width="198.4" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="1833" y="370" />
+        <di:waypoint x="1870" y="370" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1829.6" y="345" width="44.800000000000004" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="2030" y="370" />
+        <di:waypoint x="2067" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="2233" y="370" />
+        <di:waypoint x="2272" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="1810" y="393" />
+        <di:waypoint x="1810" y="472" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1829.6" y="436" width="44.800000000000004" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <di:waypoint x="238" y="760" />
+        <di:waypoint x="315" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <di:waypoint x="485" y="760" />
+        <di:waypoint x="545" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23">
+        <di:waypoint x="715" y="760" />
+        <di:waypoint x="775" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24">
+        <di:waypoint x="965" y="760" />
+        <di:waypoint x="1018" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25">
+        <di:waypoint x="1202" y="760" />
+        <di:waypoint x="1264" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26">
+        <di:waypoint x="1446" y="760" />
+        <di:waypoint x="1477" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27">
+        <di:waypoint x="1643" y="760" />
+        <di:waypoint x="1682" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF01_di" bpmnElement="MF01">
+        <di:waypoint x="112" y="85" />
+        <di:waypoint x="112" y="182" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="50.0" y="107" width="160.0" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF02_di" bpmnElement="MF02">
+        <di:waypoint x="505" y="182" />
+        <di:waypoint x="505" y="85" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="481.6" y="107" width="76.80000000000001" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF03_di" bpmnElement="MF03">
+        <di:waypoint x="782" y="497" />
+        <di:waypoint x="760" y="497" />
+        <di:waypoint x="760" y="105" />
+        <di:waypoint x="800" y="105" />
+        <di:waypoint x="800" y="85" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="720.6" y="107" width="108.80000000000001" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF04_di" bpmnElement="MF04">
+        <di:waypoint x="1210" y="168" />
+        <di:waypoint x="1210" y="85" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1165.2" y="107" width="121.60000000000001" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF05_di" bpmnElement="MF05">
+        <di:waypoint x="475" y="403" />
+        <di:waypoint x="475" y="575" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="395.8" y="508" width="134.4" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF06_di" bpmnElement="MF06">
+        <di:waypoint x="505" y="575" />
+        <di:waypoint x="505" y="403" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="459.2" y="500" width="121.60000000000001" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF07_di" bpmnElement="MF07">
+        <di:waypoint x="1230" y="403" />
+        <di:waypoint x="1230" y="550" />
+        <di:waypoint x="65" y="550" />
+        <di:waypoint x="65" y="685" />
+        <di:waypoint x="220" y="685" />
+        <di:waypoint x="220" y="742" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="785.2" y="533" width="249.60000000000002" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF08_di" bpmnElement="MF08">
+        <di:waypoint x="400" y="727" />
+        <di:waypoint x="400" y="670" />
+        <di:waypoint x="2355" y="670" />
+        <di:waypoint x="2355" y="260" />
+        <di:waypoint x="1450" y="260" />
+        <di:waypoint x="1450" y="337" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1538.0" y="648" width="224.0" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF09_di" bpmnElement="MF09">
+        <di:waypoint x="1355" y="727" />
+        <di:waypoint x="1355" y="700" />
+        <di:waypoint x="2380" y="700" />
+        <di:waypoint x="2380" y="245" />
+        <di:waypoint x="1475" y="245" />
+        <di:waypoint x="1475" y="337" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1701.6" y="678" width="236.8" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF10_di" bpmnElement="MF10">
+        <di:waypoint x="615" y="727" />
+        <di:waypoint x="615" y="635" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="547.6" y="695" width="108.80000000000001" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF11_di" bpmnElement="MF11">
+        <di:waypoint x="645" y="635" />
+        <di:waypoint x="645" y="727" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="623.8" y="641" width="70.4" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF12_di" bpmnElement="MF12">
+        <di:waypoint x="1095" y="727" />
+        <di:waypoint x="1095" y="635" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1012.8" y="695" width="134.4" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF13_di" bpmnElement="MF13">
+        <di:waypoint x="1125" y="635" />
+        <di:waypoint x="1125" y="727" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1111.2" y="641" width="57.6" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF14_di" bpmnElement="MF14">
+        <di:waypoint x="2150" y="403" />
+        <di:waypoint x="2150" y="575" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1901.8" y="548" width="166.4" height="15" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,88 @@
+@startuml
+title SD-04 — Restoration job submission
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+participant "Restoration Service" as R
+database "restoration_db" as RD
+participant "Asset Service" as A
+database "asset_db" as AD
+queue "RabbitMQ" as Q
+opt inspect available models
+ U -> G : GET /api/models (bearer)
+ G -> I : POST /internal/auth/session/validate
+ I --> G : decision
+ alt authorized
+  G -> R : GET /models
+  R -> RD : read available versions and configured default
+  RD --> R : model catalogue
+  R --> G : 200 ModelListResponse / 503
+  G --> U : response
+ else denied
+  G --> U : 401 / 403 / 503
+ end
+end
+U -> G : POST /api/restorations (sourceAssetId, mode, model?)
+activate G
+G -> I : POST /internal/auth/session/validate
+I --> G : authoritative decision
+alt denied / unavailable
+ G --> U : 401 / 403 / 503
+else authorized
+ G -> R : POST /restorations (bearer)
+ activate R
+ R -> R : JWT, ROLE_USER; validate model selection; generate jobId
+ R -> RD : Read available pinned model version
+ RD --> R : model version / unavailable
+ R -> A : GET /internal/assets/{id}?ownerId=...
+ A --> R : source metadata / 404 / 409 / 503
+ alt invalid model or source
+  R --> G : 400 / 404 / 409 / 503
+ else eligible source
+  R -> A : POST /internal/assets/{id}/reservations (jobId,ownerId)
+  activate A
+  group TX asset: lock original, validate and acquire
+   A -> AD : Lock original; insert reservation or return existing
+   AD --> A : commit / conflict
+  end
+  A --> R : 201 / 200 / 404 / 409 / 503
+  deactivate A
+  alt reservation confirmed
+   group TX restoration: atomic submission
+    R -> RD : INSERT PENDING job + attempt 1 + restoration.requested outbox
+    RD --> R : commit / rollback / uncertain
+   end
+   alt confirmed commit
+    R --> G : 202 JobAcceptedResponse + Location
+   else confirmed rollback and no in-flight acquire
+    R -> A : DELETE /internal/assets/{id}/reservations/{jobId}
+    A --> R : 204 or best-effort failure
+    R --> G : 503
+   else ambiguous commit
+    R --> G : 503 (jobId if known); reconcile, no blind release
+   end
+  else reserve failed / ambiguous
+   R --> G : error; ambiguous state requires reconciliation EC-05
+  end
+ end
+ deactivate R
+ G --> U : response; never wait for inference
+end
+deactivate G
+opt committed outbox eligible (independent publisher)
+ loop 1s configurable poll / backoff until routable confirm
+  R -> RD : Read eligible unpublished event (no held business lock)
+  RD --> R : stable eventId
+  R ->> Q : persistent restoration.requested
+  Q --> R : confirm / mandatory return / failure
+  alt positive confirm and no return
+   R -> RD : mark published in separate TX
+  else failure
+   R -> R : preserve eventId; retry later
+  end
+ end
+end
+@enduml

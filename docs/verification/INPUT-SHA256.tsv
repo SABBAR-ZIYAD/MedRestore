@@ -1,0 +1,6 @@
+input_filename	preserved_path	bytes	sha256
+MedRestore-Sprint-01.zip	docs/design/archive/original-inputs/MedRestore-Sprint-01.zip	602781	8f805d6cd7dcdb0aa5c987e5cc57f5f8264c3994996a019a0b283f69f380a040
+MedRestore-Sprints-01-02.zip	docs/design/archive/original-inputs/MedRestore-Sprints-01-02.zip	6853981	639dc224b631cdeac920cc7a5f3c52c5d5575dd5efedb1e86dc751191846bab9
+Taches Projet MS.pdf	docs/design/assignment/Taches Projet MS.pdf	286916	036377549f3fecc4db38fa86dbebc4f4fad006654981ca5695c17a27e22d8787
+IMPLEMENTATION-BASELINE.md	docs/decisions/IMPLEMENTATION-BASELINE.md	50349	926210a29541ba239d8b93fc9aa8f95ab6b93c71231ca88230aed20f9defe456
+IMPLEMENTATION-PLAN.md	docs/decisions/IMPLEMENTATION-PLAN.md	48316	33d656d7e758edf9c2521ad09c9fccd75d72461af67c964392772ab24ba42078

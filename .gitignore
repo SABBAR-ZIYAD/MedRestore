@@ -1,0 +1,56 @@
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+
+# Test and coverage output
+coverage/
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+
+# Runtime data and temporary files
+data/
+logs/
+tmp/
+temp/
+*.pid
+*.swp
+*.swo
+
+# Local tool output
+graphify-out/

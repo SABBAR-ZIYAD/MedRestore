@@ -1,0 +1,17 @@
+# Open issues — initial register
+
+This register tracks task and implementation clarification status; EC-01–14 remain open. The authoritative list of implementation clarifications is in [Implementation plan §4](IMPLEMENTATION-PLAN.md#4-explicit-edge-case-closure-register). Track EC-01 through EC-14 individually in P00.08; preserve their existing identifiers.
+
+| Issue | Status | Next owner/task |
+|---|---|---|
+| Sprint 1 rationale and architecture decision annotations | Closed (documentation) | [P00.02 evidence](../verification/P00.02-REPORT.md) |
+| Simplified Sprint 2 textual contract reconciliation | Closed (documentation) | [P00.03 evidence](../verification/P00.03-REPORT.md) |
+| BPMN correction and editor verification | Sources/exports locally verified; bpmn.io import pending | [P00.04 report](../verification/P00.04-REPORT.md) |
+| UML/ERD/interaction corrections | P00.05 complete locally; P00.06 sources and local previews prepared; native PlantUML syntax/render pending | [P00.06 report](../verification/P00.06-REPORT.md) |
+| Machine-readable contracts | Local candidates checked; official conformance and EC-12 pending | [P00.07 report](../verification/P00.07-REPORT.md) |
+| EC-01–EC-14 implementation clarifications | Open | P00.08 |
+| Requirement-level artifact links and verification status | Open | P00.09 |
+| Authorized GitHub source access | Blocked at last recorded check; not retested in P00.04 | P01.01 |
+| Exact dependency pins, source model checkpoints and compatibility | Conditional V10; not verified | Phase 01/02 |
+
+For every issue closure, record the evidence, owner, affected contracts and test target. No new scope decision is implied by this register.

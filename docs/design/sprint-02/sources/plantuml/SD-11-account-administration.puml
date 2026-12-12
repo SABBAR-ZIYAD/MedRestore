@@ -1,0 +1,60 @@
+@startuml
+title SD-11 — Account administration
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+database "identity_db" as ID
+U -> G : GET /api/admin/users (bearer, page,size)
+activate G
+G -> I : POST /internal/auth/session/validate
+I --> G : decision
+alt active admin
+ G -> I : GET /admin/users
+ I -> ID : query paginated users (ROLE_ADMIN)
+ ID --> I : safe fields only
+ I --> G : 200 PageResponse
+ G --> U : list
+else denied / unavailable
+ G --> U : 401 / 403 / 503
+end
+deactivate G
+U -> G : PATCH /api/admin/users/{id}/status or /roles
+activate G
+G -> I : POST /internal/auth/session/validate
+I --> G : decision
+alt active admin
+ G -> I : PATCH /admin/users/{id}/status or /roles
+ activate I
+ group TX identity: serialized admin operation
+  I -> ID : Acquire advisory lock; revalidate actor and target
+  alt invalid / self-change / last active admin / empty roles
+   ID --> I : rollback or no-op; 400 / 403 / 404 / 409
+  else desired state already current
+   ID --> I : 200 no-op; sessions unchanged
+  else valid actual change
+   I -> ID : update status/roles and revoke all target sessions atomically
+   ID --> I : commit; reactivation requires fresh login
+  end
+ end
+ I --> G : response (no image access)
+ deactivate I
+ G --> U : 200 or error
+else denied / unavailable
+ G --> U : 401 / 403 / 503
+end
+deactivate G
+opt first startup only (bootstrap)
+ group TX identity: same admin serialization
+  I -> ID : lock; check whether an admin exists
+  alt no admin and valid environment inputs
+   I -> ID : create initial admin; never silently promote existing account
+   ID --> I : commit
+  else admin exists or invalid/missing input
+   ID --> I : no reset; fail safely when bootstrap required
+  end
+ end
+end
+@enduml

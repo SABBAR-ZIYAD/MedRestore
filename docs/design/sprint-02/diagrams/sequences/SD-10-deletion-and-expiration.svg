@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2540" height="2485" viewBox="0 0 2540 2485">
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="sync" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#26354a"/></marker><marker id="open" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L8 4.5L0 9" fill="none" stroke="#26354a" stroke-width="1.2"/></marker></defs>
+<text x="1270.0" y="28" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#26354a">SD-10 — Deletion and expiration</text>
+<text x="1270.0" y="48" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#64748b">Local preview from canonical PlantUML source — native rendering pending</text>
+<rect x="25.0" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="120.0" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">User / React</text>
+<line x1="120.0" y1="94" x2="120.0" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="280.55555555555554" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="375.55555555555554" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">API Gateway</text>
+<line x1="375.55555555555554" y1="94" x2="375.55555555555554" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="536.1111111111111" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="631.1111111111111" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">Identity Service</text>
+<line x1="631.1111111111111" y1="94" x2="631.1111111111111" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="791.6666666666666" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="886.6666666666666" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">Scheduler / publisher</text>
+<line x1="886.6666666666666" y1="94" x2="886.6666666666666" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="1047.2222222222222" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="1142.2222222222222" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">Asset Service</text>
+<line x1="1142.2222222222222" y1="94" x2="1142.2222222222222" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="1302.7777777777778" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="1397.7777777777778" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">asset_db</text>
+<line x1="1397.7777777777778" y1="94" x2="1397.7777777777778" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="1558.3333333333333" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="1653.3333333333333" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">SeaweedFS</text>
+<line x1="1653.3333333333333" y1="94" x2="1653.3333333333333" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="1813.8888888888887" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="1908.8888888888887" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">RabbitMQ</text>
+<line x1="1908.8888888888887" y1="94" x2="1908.8888888888887" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="2069.4444444444443" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="2164.4444444444443" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">Restoration Service</text>
+<line x1="2164.4444444444443" y1="94" x2="2164.4444444444443" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="2325.0" y="62" width="190" height="32" rx="5" fill="#edf3fa" stroke="#527198"/>
+<text x="2420.0" y="83" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#26354a">restoration_db</text>
+<line x1="2420.0" y1="94" x2="2420.0" y2="2463" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 5" />
+<rect x="14" y="105" width="2512" height="1331" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="14" y="105" width="182.625" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="21" y="122" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [manual deletion]</text>
+<line x1="14" y1="948" x2="2526" y2="948" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="18" y="950" width="163.8125" height="22" fill="#fff"/>
+<text x="24" y="966" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[automatic expiration]</text>
+<rect x="14" y="1446" width="2512" height="651" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="14" y="1446" width="461.09375" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="21" y="1463" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">loop [each durable DELETING asset / retry next cleanup]</text>
+<rect x="14" y="2168" width="2512" height="223" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="14" y="2168" width="352.203125" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="21" y="2185" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX restoration: availability update]</text>
+<rect x="27" y="306" width="2486" height="632" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="27" y="306" width="166.234375" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="34" y="323" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [active session]</text>
+<line x1="27" y1="855" x2="2513" y2="855" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="31" y="857" width="65.765625" height="22" fill="#fff"/>
+<text x="37" y="873" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[denied]</text>
+<rect x="27" y="1062" width="2486" height="357" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="27" y="1062" width="356.4375" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="34" y="1079" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX asset: lock original and recheck]</text>
+<rect x="27" y="1567" width="2486" height="513" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="27" y="1567" width="203.671875" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="34" y="1584" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [deletion confirmed]</text>
+<line x1="27" y1="1960" x2="2513" y2="1960" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="31" y="1962" width="62.203125" height="22" fill="#fff"/>
+<text x="37" y="1978" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[failure]</text>
+<rect x="40" y="385" width="2460" height="376" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="40" y="385" width="450.984375" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="47" y="402" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX asset: serialize with reservation acquisition]</text>
+<rect x="40" y="1160" width="2460" height="242" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="40" y="1160" width="295.484375" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="47" y="1177" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [reserved / persistent / not due]</text>
+<line x1="40" y1="1239" x2="2500" y2="1239" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="44" y="1241" width="184.84375" height="22" fill="#fff"/>
+<text x="50" y="1257" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[expired and unreserved]</text>
+<rect x="40" y="1604" width="2460" height="166" fill="none" stroke="#0e766e" stroke-width="1.4"/>
+<rect x="40" y="1604" width="338.59375" height="24" fill="#edf3fa" stroke="#0e766e"/>
+<text x="47" y="1621" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#0e766e">group [TX asset: durable lifecycle event]</text>
+<rect x="40" y="1864" width="2460" height="86" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="40" y="1864" width="301.125" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="47" y="1881" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">opt [positive confirm and no return]</text>
+<rect x="53" y="502" width="2434" height="242" fill="none" stroke="#52677c" stroke-width="1.4"/>
+<rect x="53" y="502" width="302.375" height="24" fill="#edf3fa" stroke="#52677c"/>
+<text x="60" y="519" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#52677c">alt [missing / non-owned / reserved]</text>
+<line x1="53" y1="581" x2="2487" y2="581" stroke="#52677c" stroke-width="1.3" stroke-dasharray="6 4" />
+<rect x="57" y="583" width="68.5625" height="22" fill="#fff"/>
+<text x="63" y="599" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#52677c">[eligible]</text>
+<rect x="1137.2222222222222" y="376" width="10" height="430" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="1137.2222222222222" y="1474" width="10" height="609" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="2159.4444444444443" y="2159" width="10" height="277" fill="#cbdcf0" stroke="#527198" stroke-width="1"/>
+<rect x="159.38715277777777" y="142" width="176.78125" height="19" fill="white"/>
+<text x="247.77777777777777" y="156" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">DELETE /api/assets/{id}</text>
+<rect x="215.37152777777777" y="161" width="64.8125" height="19" fill="white"/>
+<text x="247.77777777777777" y="175" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">(bearer)</text>
+<line x1="120.0" y1="185" x2="375.55555555555554" y2="185" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="411.6302083333333" y="203" width="183.40625" height="19" fill="white"/>
+<text x="503.3333333333333" y="217" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">POST /internal/auth/sessi</text>
+<rect x="460.1536458333333" y="222" width="86.359375" height="19" fill="white"/>
+<text x="503.3333333333333" y="236" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">on/validate</text>
+<line x1="375.55555555555554" y1="246" x2="631.1111111111111" y2="246" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="470.4739583333333" y="264" width="65.71875" height="19" fill="white"/>
+<text x="503.3333333333333" y="278" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">decision</text>
+<line x1="631.1111111111111" y1="288" x2="375.55555555555554" y2="288" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="683.5373263888889" y="343" width="150.703125" height="19" fill="white"/>
+<text x="758.8888888888889" y="357" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">DELETE /assets/{id}</text>
+<line x1="375.55555555555554" y1="367" x2="1142.2222222222222" y2="367" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1197.3203125" y="422" width="145.359375" height="19" fill="white"/>
+<text x="1270.0" y="436" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Lock original; verify</text>
+<rect x="1183.46875" y="441" width="173.0625" height="19" fill="white"/>
+<text x="1270.0" y="455" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">ROLE_USER, owner and</text>
+<rect x="1237.25" y="460" width="65.5" height="19" fill="white"/>
+<text x="1270.0" y="474" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">lifecycle</text>
+<line x1="1142.2222222222222" y1="484" x2="1397.7777777777778" y2="484" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1185.421875" y="539" width="169.15625" height="19" fill="white"/>
+<text x="1270.0" y="553" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">404 / 409 (no deletion)</text>
+<line x1="1397.7777777777778" y1="563" x2="1142.2222222222222" y2="563" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1174.6484375" y="615" width="190.703125" height="19" fill="white"/>
+<text x="1270.0" y="629" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">mark DELETING; schedule</text>
+<rect x="1196.25" y="634" width="147.5" height="19" fill="white"/>
+<text x="1270.0" y="648" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">associated results if</text>
+<rect x="1239.8359375" y="653" width="60.328125" height="19" fill="white"/>
+<text x="1270.0" y="667" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">original</text>
+<line x1="1142.2222222222222" y1="677" x2="1397.7777777777778" y2="677" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1239.5390625" y="695" width="60.921875" height="19" fill="white"/>
+<text x="1270.0" y="709" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit</text>
+<line x1="1397.7777777777778" y1="719" x2="1142.2222222222222" y2="719" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="538.2013888888889" y="771" width="441.375" height="19" fill="white"/>
+<text x="758.8888888888889" y="785" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">202 owned DELETING / 204 owned DELETED / 404 / 409 / 503</text>
+<line x1="1142.2222222222222" y1="795" x2="375.55555555555554" y2="795" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="211.98871527777777" y="813" width="71.578125" height="19" fill="white"/>
+<text x="247.77777777777777" y="827" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">response</text>
+<line x1="375.55555555555554" y1="837" x2="120.0" y2="837" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="190.07465277777777" y="889" width="115.40625" height="19" fill="white"/>
+<text x="247.77777777777777" y="903" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">401 / 403 / 503</text>
+<line x1="375.55555555555554" y1="913" x2="120.0" y2="913" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="938.5850694444443" y="982" width="151.71875" height="19" fill="white"/>
+<text x="1014.4444444444443" y="996" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Every 5 min: eligible</text>
+<rect x="941.0694444444443" y="1001" width="146.75" height="19" fill="white"/>
+<text x="1014.4444444444443" y="1015" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">temporary assets +</text>
+<rect x="954.0616319444443" y="1020" width="120.765625" height="19" fill="white"/>
+<text x="1014.4444444444443" y="1034" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">pending deletes</text>
+<line x1="886.6666666666666" y1="1044" x2="1142.2222222222222" y2="1044" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1191.5546875" y="1099" width="156.890625" height="19" fill="white"/>
+<text x="1270.0" y="1113" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">Check expiration and</text>
+<rect x="1222.6640625" y="1118" width="94.671875" height="19" fill="white"/>
+<text x="1270.0" y="1132" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">reservations</text>
+<line x1="1142.2222222222222" y1="1142" x2="1397.7777777777778" y2="1142" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1251.90625" y="1197" width="36.1875" height="19" fill="white"/>
+<text x="1270.0" y="1211" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">skip</text>
+<line x1="1397.7777777777778" y1="1221" x2="1142.2222222222222" y2="1221" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1195.2109375" y="1273" width="149.578125" height="19" fill="white"/>
+<text x="1270.0" y="1287" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">mark DELETING and</text>
+<rect x="1194.953125" y="1292" width="150.09375" height="19" fill="white"/>
+<text x="1270.0" y="1306" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">schedule associated</text>
+<rect x="1242.5546875" y="1311" width="54.890625" height="19" fill="white"/>
+<text x="1270.0" y="1325" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">results</text>
+<line x1="1142.2222222222222" y1="1335" x2="1397.7777777777778" y2="1335" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1239.5390625" y="1353" width="60.921875" height="19" fill="white"/>
+<text x="1270.0" y="1367" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit</text>
+<line x1="1397.7777777777778" y1="1377" x2="1142.2222222222222" y2="1377" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1219.7465277777778" y="1483" width="356.0625" height="19" fill="white"/>
+<text x="1397.7777777777778" y="1497" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">DELETE object and confirm absence (no row lock)</text>
+<line x1="1142.2222222222222" y1="1507" x2="1653.3333333333333" y2="1507" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1340.9965277777778" y="1525" width="113.5625" height="19" fill="white"/>
+<text x="1397.7777777777778" y="1539" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">absent / failure</text>
+<line x1="1653.3333333333333" y1="1549" x2="1142.2222222222222" y2="1549" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1188.9765625" y="1641" width="162.046875" height="19" fill="white"/>
+<text x="1270.0" y="1655" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">mark DELETED; insert</text>
+<rect x="1209.265625" y="1660" width="121.46875" height="19" fill="white"/>
+<text x="1270.0" y="1674" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">asset.deleted or</text>
+<rect x="1192.625" y="1679" width="154.75" height="19" fill="white"/>
+<text x="1270.0" y="1693" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">asset.expired outbox</text>
+<line x1="1142.2222222222222" y1="1703" x2="1397.7777777777778" y2="1703" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1239.5390625" y="1721" width="60.921875" height="19" fill="white"/>
+<text x="1270.0" y="1735" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit</text>
+<line x1="1397.7777777777778" y1="1745" x2="1142.2222222222222" y2="1745" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1377.4618055555554" y="1780" width="296.1875" height="19" fill="white"/>
+<text x="1525.5555555555554" y="1794" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">publish eligible outbox event (persistent)</text>
+<line x1="1142.2222222222222" y1="1804" x2="1908.8888888888887" y2="1804" stroke="#26354a" stroke-width="1.3"  marker-end="url(#open)"/>
+<rect x="1437.8914930555554" y="1822" width="175.328125" height="19" fill="white"/>
+<text x="1525.5555555555554" y="1836" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">confirm / return / failure</text>
+<line x1="1908.8888888888887" y1="1846" x2="1142.2222222222222" y2="1846" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1172.46875" y="1901" width="195.0625" height="19" fill="white"/>
+<text x="1270.0" y="1915" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">mark published separately</text>
+<line x1="1142.2222222222222" y1="1925" x2="1397.7777777777778" y2="1925" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="1165.5190972222222" y="1994" width="163.40625" height="19" fill="white"/>
+<text x="1247.2222222222222" y="2008" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">leave DELETING; retry</text>
+<rect x="1197.7847222222222" y="2013" width="98.875" height="19" fill="white"/>
+<text x="1247.2222222222222" y="2027" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">next cleanup</text>
+<path d="M1142.2222222222222,2037 h42 v17 h-42" fill="none" stroke="#26354a" stroke-width="1.3" marker-end="url(#sync)"/>
+<rect x="1980.7291666666665" y="2107" width="111.875" height="19" fill="white"/>
+<text x="2036.6666666666665" y="2121" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">asset.deleted /</text>
+<rect x="1985.6276041666665" y="2126" width="102.078125" height="19" fill="white"/>
+<text x="2036.6666666666665" y="2140" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">asset.expired</text>
+<line x1="1908.8888888888887" y1="2150" x2="2164.4444444444443" y2="2150" stroke="#26354a" stroke-width="1.3"  marker-end="url(#open)"/>
+<rect x="2242.331597222222" y="2205" width="99.78125" height="19" fill="white"/>
+<text x="2292.222222222222" y="2219" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">set matching</text>
+<rect x="2223.808159722222" y="2224" width="136.828125" height="19" fill="white"/>
+<text x="2292.222222222222" y="2238" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">source/result flags</text>
+<rect x="2204.784722222222" y="2243" width="174.875" height="19" fill="white"/>
+<text x="2292.222222222222" y="2257" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">false; preserve terminal</text>
+<rect x="2266.714409722222" y="2262" width="51.015625" height="19" fill="white"/>
+<text x="2292.222222222222" y="2276" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">status</text>
+<line x1="2164.4444444444443" y1="2286" x2="2420.0" y2="2286" stroke="#26354a" stroke-width="1.3"  marker-end="url(#sync)"/>
+<rect x="2201.222222222222" y="2304" width="182.0" height="19" fill="white"/>
+<text x="2292.222222222222" y="2318" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">commit monotonic false;</text>
+<rect x="2206.651909722222" y="2323" width="171.140625" height="19" fill="white"/>
+<text x="2292.222222222222" y="2337" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">unmatched early result</text>
+<rect x="2237.401909722222" y="2342" width="109.640625" height="19" fill="white"/>
+<text x="2292.222222222222" y="2356" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">event possible</text>
+<line x1="2420.0" y1="2366" x2="2164.4444444444443" y2="2366" stroke="#26354a" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<rect x="1971.0572916666665" y="2401" width="131.21875" height="19" fill="white"/>
+<text x="2036.6666666666665" y="2415" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#26354a">ACK after commit</text>
+<line x1="2164.4444444444443" y1="2425" x2="1908.8888888888887" y2="2425" stroke="#26354a" stroke-width="1.3"  marker-end="url(#open)"/>
+</svg>

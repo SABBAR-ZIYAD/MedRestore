@@ -1,0 +1,51 @@
+{
+  "status": "EC-12 selected design registry; runtime unverified",
+  "inferenceTransient": [
+    "ASSET_TIMEOUT",
+    "STORAGE_UNAVAILABLE",
+    "PROCESSING_TIMEOUT"
+  ],
+  "inferencePermanent": [
+    "INVALID_IMAGE",
+    "UNSUPPORTED_MODEL",
+    "CHECKPOINT_NOT_FOUND",
+    "SOURCE_DELETED",
+    "INVALID_MODEL_OUTPUT"
+  ],
+  "note": "Operation-specific x-error-codes constrain status mapping; INTERNAL_ERROR for unexpected 500, no stack traces.",
+  "httpCodes": [
+    "ASSET_IN_USE",
+    "ASSET_NOT_FOUND",
+    "ASSET_UNAVAILABLE",
+    "CSRF_INVALID",
+    "DEPENDENCY_UNAVAILABLE",
+    "EMAIL_ALREADY_EXISTS",
+    "FORBIDDEN",
+    "IMAGE_TOO_LARGE",
+    "INTERNAL_ERROR",
+    "INVALID_CREDENTIALS",
+    "INVALID_IMAGE",
+    "INVALID_REFRESH_TOKEN",
+    "INVALID_SERVICE_CREDENTIAL",
+    "INVALID_SESSION",
+    "JOB_NOT_FOUND",
+    "LAST_ACTIVE_ADMIN",
+    "MODEL_UNAVAILABLE",
+    "RATE_LIMIT_EXCEEDED",
+    "RESERVATION_CONFLICT",
+    "RESOURCE_NOT_FOUND",
+    "RESULT_NOT_AUTHORIZED",
+    "RETRY_NOT_ELIGIBLE",
+    "SELF_ADMIN_MUTATION",
+    "STATE_CONFLICT",
+    "UNSUPPORTED_MEDIA_TYPE",
+    "UPSTREAM_TIMEOUT",
+    "USER_NOT_FOUND",
+    "VALIDATION_ERROR"
+  ],
+  "deletionReasons": [
+    "USER_REQUESTED",
+    "SOURCE_DELETED",
+    "RETENTION_EXPIRED"
+  ]
+}

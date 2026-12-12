@@ -1,0 +1,37 @@
+# MedRestore — Documentation workspace
+
+**Status:** P00.01–P00.03 complete in this local package; P00.04–P00.09 pending. Design decisions V01–V12 approved, with V10 conditional on verification. No source code, contracts, migrations or runtime tests are claimed as implemented.
+
+## Start here
+
+1. [Implementation baseline](decisions/IMPLEMENTATION-BASELINE.md) — consolidated approved decisions, architecture and implementation clarifications.
+2. [Implementation plan](decisions/IMPLEMENTATION-PLAN.md) — phase gates, 77 tasks, acceptance criteria and traceability.
+3. [Academic assignment](design/assignment/Taches%20Projet%20MS.pdf) — original 29-task brief.
+4. [Design index](design/README.md) — active Sprint 1 and simplified Sprint 2, diagrams and editable sources.
+5. [Progress](verification/PROGRESS.md) — working task status; the plan is an unchanged input snapshot.
+6. [P00.01 verification report](verification/P00.01-REPORT.md) — integrity evidence.
+7. [P00.02 verification report](verification/P00.02-REPORT.md) — Sprint 1 architecture reconciliation and task/deliverable index.
+
+## Authority and conflict handling
+
+- Explicit approved V01–V12 decisions, then the implementation baseline, take precedence over older technical annotations.
+- Use the active simplified Sprint 2 catalogues for details not superseded, while preserving Sprint 1 requirements and business rules. Sprint 1 architecture reconciled in P00.02; simplified Sprint 2 textual contracts reconciled in P00.03; diagrams, schema contracts and traceability pending P00.04–P00.09.
+- The advanced Sprint 2 design is archived and non-authoritative. Do not implement its extra mechanisms by default.
+- Record unresolved conflicts in [OPEN-ISSUES.md](decisions/OPEN-ISSUES.md). No guessed model paths, versions or test results.
+
+## Folder guide
+
+| Path | Purpose | Status |
+|---|---|---|
+| `design/assignment/` | Original assignment PDF | Preserved |
+| `design/sprint-01/` | Validated architecture v1.1 and editable/rendered diagrams | Updated P00.02 |
+| `design/sprint-02/` | Active simplified design inputs, catalogues, traceability, diagrams | Revision 1.1 text; diagrams/traceability pending |
+| `design/archive/` | Advanced reference, original archive files and original index | Preserved; not authoritative |
+| `decisions/` | Approved baseline, implementation plan, issue register and ADR area | Baseline and plan preserved |
+| `contracts/` | Future OpenAPI, AsyncAPI and JSON Schema contracts | Reserved; P00.07 pending |
+| `verification/` | Evidence, inventories and progress | P00.01–P00.03 evidence present |
+| `runbooks/` | Future setup, recovery and demo instructions | Reserved |
+
+Open the extracted `docs/` folder in VS Code and use Markdown Preview (`Ctrl+Shift+V`). Diagrams and source directories retain their original internal relative layout. To integrate with Git, inspect the existing repository first and merge this `docs/` directory without overwriting unrelated work. No Git operation is included here.
+
+[P00.03 verification report](verification/P00.03-REPORT.md) — active Sprint 2 textual reconciliation.

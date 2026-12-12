@@ -1,0 +1,3163 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Asset Service API
+  version: 1.0.0-draft.2
+  description: P00.08 design-reconciled candidate; public /api paths via Gateway;
+    private paths direct. EC-12 rules selected; dedicated conformance and runtime
+    pending.
+servers:
+- url: https://localhost:8443
+  description: Public same-origin frontend/Gateway (public paths only)
+paths:
+  /api/assets:
+    post:
+      operationId: uploadAsset
+      summary: ROLE_USER; single PNG/JPEG upload; actual decode and limits; sanitized
+        original preserved
+      description: ROLE_USER; single PNG/JPEG upload; actual decode and limits; sanitized
+        original preserved. Select storage mode; temporary expires in 24h. Apply EXIF
+        orientation in Asset before stripping metadata; recheck sanitized size/dimensions.
+        Inference does not rotate.
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '201':
+          description: Stored original.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetResponse'
+              example:
+                id: 22222222-2222-4222-8222-222222222222
+                type: ORIGINAL
+                storageMode: PERSISTENT
+                contentType: image/png
+                size: 24576
+                width: 512
+                height: 512
+                status: AVAILABLE
+                sourceAssetId: null
+                jobId: null
+                createdAt: '2026-12-07T10:00:00Z'
+                expiresAt: null
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                      - INVALID_IMAGE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/assets
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+          - INVALID_IMAGE
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '413':
+          description: Payload Too Large
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 413
+                    code:
+                      enum:
+                      - IMAGE_TOO_LARGE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Payload Too Large
+                status: 413
+                detail: Payload Too Large.
+                instance: /api/assets
+                code: IMAGE_TOO_LARGE
+                traceId: example-trace
+          x-error-codes:
+          - IMAGE_TOO_LARGE
+        '415':
+          description: Unsupported Media Type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /api/assets
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /api/assets
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+            example:
+              file: <binary PNG/JPEG part>
+              storageMode: PERSISTENT
+            encoding:
+              file:
+                contentType: image/png, image/jpeg
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+    get:
+      operationId: listAssets
+      summary: ROLE_USER; owned persistent originals only; stable createdAt DESC,id
+        DESC
+      description: ROLE_USER; owned persistent originals only; stable createdAt DESC,id
+        DESC.
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Workspace page.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetPageResponse'
+              example:
+                items:
+                - id: 22222222-2222-4222-8222-222222222222
+                  type: ORIGINAL
+                  storageMode: PERSISTENT
+                  contentType: image/png
+                  size: 24576
+                  width: 512
+                  height: 512
+                  status: AVAILABLE
+                  sourceAssetId: null
+                  jobId: null
+                  createdAt: '2026-12-07T10:00:00Z'
+                  expiresAt: null
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400':
+          description: Bad Request
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /api/assets
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/assets/{id}:
+    get:
+      operationId: getAsset
+      summary: ROLE_USER; verify ownership, effective expiry and official result authorization
+        for restored assets
+      description: ROLE_USER; verify ownership, effective expiry and official result
+        authorization for restored assets. Fail closed; missing/not-owned/not-available
+        indistinguishable.
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Visible asset.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetResponse'
+              example:
+                id: 22222222-2222-4222-8222-222222222222
+                type: ORIGINAL
+                storageMode: PERSISTENT
+                contentType: image/png
+                size: 24576
+                width: 512
+                height: 512
+                status: AVAILABLE
+                sourceAssetId: null
+                jobId: null
+                createdAt: '2026-12-07T10:00:00Z'
+                expiresAt: null
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+    delete:
+      operationId: deleteAsset
+      summary: ROLE_USER; owned asset; original deletion schedules associated results
+      description: 'EC-12: owned DELETING returns 202; owned DELETED 204; unknown/not-owned
+        404; reservation conflict 409; unofficial result inaccessible directly.'
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '202':
+          description: Deletion scheduled.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionResponse'
+              example:
+                id: 22222222-2222-4222-8222-222222222222
+                status: DELETING
+        '204':
+          description: Already confirmed deleted, authorized repeat.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '409':
+          description: Conflict
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - ASSET_IN_USE
+                      - STATE_CONFLICT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: ASSET_IN_USE
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_IN_USE
+          - STATE_CONFLICT
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/assets/{id}/preview:
+    get:
+      operationId: previewAsset
+      summary: ROLE_USER; verify ownership, lifecycle, effective expiry and official
+        result authorization
+      description: ROLE_USER; verify ownership, lifecycle, effective expiry and official
+        result authorization. Stream actual bytes; no-store; safe generated filename.
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Actual image bytes.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Content-Disposition:
+              schema:
+                type: string
+              description: Inline preview or attachment with safe generated filename.
+              example: inline; filename="image.png"
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/preview
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /api/assets/{id}/download:
+    get:
+      operationId: downloadAsset
+      summary: ROLE_USER; verify ownership, lifecycle, effective expiry and official
+        result authorization
+      description: ROLE_USER; verify ownership, lifecycle, effective expiry and official
+        result authorization. Stream actual bytes; no-store; safe generated filename.
+      tags:
+      - Asset
+      security:
+      - bearerAuth: []
+      x-visibility: public
+      responses:
+        '200':
+          description: Actual image bytes.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Content-Disposition:
+              schema:
+                type: string
+              description: Inline preview or attachment with safe generated filename.
+              example: attachment; filename="image.png"
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/WWW-Authenticate'
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SESSION
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: INVALID_SESSION
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SESSION
+        '403':
+          description: Forbidden
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '503':
+          description: Service Unavailable
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /api/assets/22222222-2222-4222-8222-222222222222/download
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-required-role: ROLE_USER
+      x-ownership-enforced: true
+      x-backend-gateway-auth: Gateway overwrites X-Service-Token with scoped GATEWAY_SERVICE_TOKEN;
+        backend validates it independently of JWT. Not a public client credential.
+  /internal/assets/{id}:
+    get:
+      operationId: getSource
+      summary: Restoration only; validate original and owner before submission; unavailable
+        source rejected
+      description: Restoration only; validate original and owner before submission;
+        unavailable source rejected.
+      tags:
+      - Asset
+      security:
+      - serviceToken: []
+      x-visibility: private
+      responses:
+        '200':
+          description: Source metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceResponse'
+              example:
+                id: 22222222-2222-4222-8222-222222222222
+                type: ORIGINAL
+                storageMode: PERSISTENT
+                contentType: image/png
+                size: 24576
+                width: 512
+                height: 512
+                status: AVAILABLE
+                sourceAssetId: null
+                jobId: null
+                createdAt: '2026-12-07T10:00:00Z'
+                expiresAt: null
+                ownerId: 11111111-1111-4111-8111-111111111111
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: INVALID_SERVICE_CREDENTIAL
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - RESERVATION_CONFLICT
+                      - ASSET_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: RESERVATION_CONFLICT
+                traceId: example-trace
+          x-error-codes:
+          - RESERVATION_CONFLICT
+          - ASSET_UNAVAILABLE
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://asset-service:8080
+        description: Private Docker network only
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: ownerId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-authorized-caller: restoration-service
+      x-service-scope: asset:source:read
+      x-scope-status: EC-12 selected; runtime enforcement pending
+  /internal/assets/{id}/reservations:
+    post:
+      operationId: reserveSource
+      summary: Restoration only; lock source row; acquire reservation idempotently
+        by job ID; verify owner and availability
+      description: Restoration only; lock source row; acquire reservation idempotently
+        by job ID; verify owner and availability. No blind retry of ambiguous mutations.
+      tags:
+      - Asset
+      security:
+      - serviceToken: []
+      x-visibility: private
+      responses:
+        '201':
+          description: Reservation created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+              example:
+                jobId: 33333333-3333-4333-8333-333333333333
+                assetId: 22222222-2222-4222-8222-222222222222
+                createdAt: '2026-12-07T10:00:00Z'
+                storageMode: PERSISTENT
+        '200':
+          description: Same reservation already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationResponse'
+              example:
+                jobId: 33333333-3333-4333-8333-333333333333
+                assetId: 22222222-2222-4222-8222-222222222222
+                createdAt: '2026-12-07T10:00:00Z'
+                storageMode: PERSISTENT
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: INVALID_SERVICE_CREDENTIAL
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - RESERVATION_CONFLICT
+                      - ASSET_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: RESERVATION_CONFLICT
+                traceId: example-trace
+          x-error-codes:
+          - RESERVATION_CONFLICT
+          - ASSET_UNAVAILABLE
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://asset-service:8080
+        description: Private Docker network only
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationRequest'
+            example:
+              jobId: 33333333-3333-4333-8333-333333333333
+              ownerId: 11111111-1111-4111-8111-111111111111
+      x-authorized-caller: restoration-service
+      x-service-scope: asset:reservation:write
+      x-scope-status: EC-12 selected; runtime enforcement pending
+  /internal/assets/{id}/reservations/{jobId}:
+    delete:
+      operationId: releaseReservation
+      summary: Restoration only; release after confirmed rollback with no in-flight
+        acquire
+      description: Restoration only; release after confirmed rollback with no in-flight
+        acquire. Ambiguous outcomes manual reconciliation. 204 on valid idempotent
+        release; EC-05/12.
+      tags:
+      - Asset
+      security:
+      - serviceToken: []
+      x-visibility: private
+      responses:
+        '204':
+          description: Released or already absent under valid authorization.
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations/22222222-2222-4222-8222-222222222222
+                code: INVALID_SERVICE_CREDENTIAL
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations/22222222-2222-4222-8222-222222222222
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - RESERVATION_CONFLICT
+                      - ASSET_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations/22222222-2222-4222-8222-222222222222
+                code: RESERVATION_CONFLICT
+                traceId: example-trace
+          x-error-codes:
+          - RESERVATION_CONFLICT
+          - ASSET_UNAVAILABLE
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations/22222222-2222-4222-8222-222222222222
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/reservations/22222222-2222-4222-8222-222222222222
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://asset-service:8080
+        description: Private Docker network only
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-authorized-caller: restoration-service
+      x-service-scope: asset:reservation:write
+      x-scope-status: EC-12 selected; runtime enforcement pending
+  /internal/assets/{id}/content:
+    get:
+      operationId: getSourceContent
+      summary: Inference only; valid active job/source reservation required
+      description: Inference only; valid active job/source reservation required. Binary
+        deadline 30 seconds within remaining processing budget.
+      tags:
+      - Asset
+      security:
+      - serviceToken: []
+      x-visibility: private
+      responses:
+        '200':
+          description: Actual image bytes.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/Cache-Control'
+            Content-Disposition:
+              schema:
+                type: string
+              description: Inline preview or attachment with safe generated filename.
+              example: inline; filename="image.png"
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: INVALID_SERVICE_CREDENTIAL
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - RESERVATION_CONFLICT
+                      - ASSET_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: RESERVATION_CONFLICT
+                traceId: example-trace
+          x-error-codes:
+          - RESERVATION_CONFLICT
+          - ASSET_UNAVAILABLE
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/assets/22222222-2222-4222-8222-222222222222/content
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://asset-service:8080
+        description: Private Docker network only
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: jobId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-authorized-caller: inference-service
+      x-service-scope: asset:content:read
+      x-scope-status: EC-12 selected; runtime enforcement pending
+  /internal/assets/results:
+    post:
+      operationId: registerResult
+      summary: Inference only; valid active reservation, 64x64 grayscale PNG
+      description: Inference only; valid active reservation, 64x64 grayscale PNG.
+        Immutable result per job/attempt; 200 same existing result; never overwrite.
+        Ambiguous outcome not blindly retried. Fresh key per candidate; only matching
+        AVAILABLE existing result may replay 200; recheck reservation under source
+        lock after S3 write.
+      tags:
+      - Asset
+      security:
+      - serviceToken: []
+      x-visibility: private
+      responses:
+        '201':
+          description: Result registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultResponse'
+              example:
+                resultAssetId: 44444444-4444-4444-8444-444444444444
+                sourceAssetId: 22222222-2222-4222-8222-222222222222
+                jobId: 33333333-3333-4333-8333-333333333333
+                attemptNumber: 1
+        '200':
+          description: Existing immutable result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultResponse'
+              example:
+                resultAssetId: 44444444-4444-4444-8444-444444444444
+                sourceAssetId: 22222222-2222-4222-8222-222222222222
+                jobId: 33333333-3333-4333-8333-333333333333
+                attemptNumber: 1
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 400
+                    code:
+                      enum:
+                      - VALIDATION_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Bad Request.
+                instance: /internal/assets/results
+                code: VALIDATION_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - VALIDATION_ERROR
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 401
+                    code:
+                      enum:
+                      - INVALID_SERVICE_CREDENTIAL
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unauthorized
+                status: 401
+                detail: Unauthorized.
+                instance: /internal/assets/results
+                code: INVALID_SERVICE_CREDENTIAL
+                traceId: example-trace
+          x-error-codes:
+          - INVALID_SERVICE_CREDENTIAL
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 403
+                    code:
+                      enum:
+                      - FORBIDDEN
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: Forbidden.
+                instance: /internal/assets/results
+                code: FORBIDDEN
+                traceId: example-trace
+          x-error-codes:
+          - FORBIDDEN
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 404
+                    code:
+                      enum:
+                      - ASSET_NOT_FOUND
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Not Found.
+                instance: /internal/assets/results
+                code: ASSET_NOT_FOUND
+                traceId: example-trace
+          x-error-codes:
+          - ASSET_NOT_FOUND
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 409
+                    code:
+                      enum:
+                      - RESERVATION_CONFLICT
+                      - ASSET_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: Conflict.
+                instance: /internal/assets/results
+                code: RESERVATION_CONFLICT
+                traceId: example-trace
+          x-error-codes:
+          - RESERVATION_CONFLICT
+          - ASSET_UNAVAILABLE
+        '413':
+          description: Payload Too Large
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 413
+                    code:
+                      enum:
+                      - IMAGE_TOO_LARGE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Payload Too Large
+                status: 413
+                detail: Payload Too Large.
+                instance: /internal/assets/results
+                code: IMAGE_TOO_LARGE
+                traceId: example-trace
+          x-error-codes:
+          - IMAGE_TOO_LARGE
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 415
+                    code:
+                      enum:
+                      - UNSUPPORTED_MEDIA_TYPE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Unsupported Media Type
+                status: 415
+                detail: Unsupported Media Type.
+                instance: /internal/assets/results
+                code: UNSUPPORTED_MEDIA_TYPE
+                traceId: example-trace
+          x-error-codes:
+          - UNSUPPORTED_MEDIA_TYPE
+        '503':
+          description: Service Unavailable
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 503
+                    code:
+                      enum:
+                      - DEPENDENCY_UNAVAILABLE
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Service Unavailable.
+                instance: /internal/assets/results
+                code: DEPENDENCY_UNAVAILABLE
+                traceId: example-trace
+          x-error-codes:
+          - DEPENDENCY_UNAVAILABLE
+        '504':
+          description: Gateway Timeout
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 504
+                    code:
+                      enum:
+                      - UPSTREAM_TIMEOUT
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Gateway Timeout
+                status: 504
+                detail: Gateway Timeout.
+                instance: /internal/assets/results
+                code: UPSTREAM_TIMEOUT
+                traceId: example-trace
+          x-error-codes:
+          - UPSTREAM_TIMEOUT
+        '500':
+          description: Unexpected internal failure; sanitized details
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ProblemDetails'
+                - properties:
+                    status:
+                      const: 500
+                    code:
+                      enum:
+                      - INTERNAL_ERROR
+                  not:
+                    required:
+                    - jobId
+              example:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected internal failure.
+                instance: /internal/assets/results
+                code: INTERNAL_ERROR
+                traceId: example-trace
+          x-error-codes:
+          - INTERNAL_ERROR
+      servers:
+      - url: http://asset-service:8080
+        description: Private Docker network only
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResultRequest'
+            example:
+              file: <binary grayscale PNG part>
+              sourceAssetId: 22222222-2222-4222-8222-222222222222
+              jobId: 33333333-3333-4333-8333-333333333333
+              attemptNumber: 1
+            encoding:
+              file:
+                contentType: image/png
+      x-authorized-caller: inference-service
+      x-service-scope: asset:result:write
+      x-scope-status: EC-12 selected; runtime enforcement pending
+components:
+  schemas:
+    AssetPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetResponse'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          minimum: 0
+          maximum: 9223372036854775807
+        totalPages:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - size
+      - totalElements
+      - totalPages
+      additionalProperties: false
+    AssetResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - ORIGINAL
+          - RESTORED
+        storageMode:
+          type: string
+          enum:
+          - TEMPORARY
+          - PERSISTENT
+        contentType:
+          type: string
+          enum:
+          - image/png
+          - image/jpeg
+        size:
+          type: integer
+          minimum: 1
+          maximum: 10000000
+        width:
+          type: integer
+          minimum: 1
+          maximum: 4096
+        height:
+          type: integer
+          minimum: 1
+          maximum: 4096
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - DELETING
+          - DELETED
+        sourceAssetId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        jobId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC ISO 8601 timestamp ending in Z.
+        expiresAt:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+            description: UTC ISO 8601 timestamp ending in Z.
+          - type: 'null'
+      required:
+      - id
+      - type
+      - storageMode
+      - contentType
+      - size
+      - width
+      - height
+      - status
+      - createdAt
+      additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            type:
+              const: RESTORED
+        then:
+          required:
+          - sourceAssetId
+          - jobId
+          properties:
+            sourceAssetId:
+              type: string
+              format: uuid
+            jobId:
+              type: string
+              format: uuid
+            width:
+              const: 64
+            height:
+              const: 64
+            contentType:
+              const: image/png
+        else:
+          properties:
+            sourceAssetId:
+              type: 'null'
+            jobId:
+              type: 'null'
+      - if:
+          properties:
+            storageMode:
+              const: PERSISTENT
+        then:
+          properties:
+            expiresAt:
+              type: 'null'
+      - if:
+          properties:
+            storageMode:
+              const: TEMPORARY
+        then:
+          required:
+          - expiresAt
+          properties:
+            expiresAt:
+              type: string
+              format: date-time
+              pattern: Z$
+      description: 'EC-01/03/06/12: actual sanitized dimensions and byte size, temporary
+        expiry required; persistent nullable; state-required values non-null. Public
+        read requires available and official result authorization.'
+    DeletionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - DELETING
+      required:
+      - id
+      - status
+      additionalProperties: false
+    ProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - about:blank
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+          - ASSET_IN_USE
+          - ASSET_NOT_FOUND
+          - ASSET_UNAVAILABLE
+          - CSRF_INVALID
+          - DEPENDENCY_UNAVAILABLE
+          - EMAIL_ALREADY_EXISTS
+          - FORBIDDEN
+          - IMAGE_TOO_LARGE
+          - INTERNAL_ERROR
+          - INVALID_CREDENTIALS
+          - INVALID_IMAGE
+          - INVALID_REFRESH_TOKEN
+          - INVALID_SERVICE_CREDENTIAL
+          - INVALID_SESSION
+          - JOB_NOT_FOUND
+          - LAST_ACTIVE_ADMIN
+          - MODEL_UNAVAILABLE
+          - RATE_LIMIT_EXCEEDED
+          - RESERVATION_CONFLICT
+          - RESOURCE_NOT_FOUND
+          - RESULT_NOT_AUTHORIZED
+          - RETRY_NOT_ELIGIBLE
+          - SELF_ADMIN_MUTATION
+          - STATE_CONFLICT
+          - UNSUPPORTED_MEDIA_TYPE
+          - UPSTREAM_TIMEOUT
+          - USER_NOT_FOUND
+          - VALIDATION_ERROR
+        traceId:
+          type: string
+          minLength: 1
+          pattern: \S
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+            required:
+            - field
+            - message
+            additionalProperties: false
+        jobId:
+          type: string
+          format: uuid
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - traceId
+      additionalProperties: false
+    ReservationRequest:
+      type: object
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        ownerId:
+          type: string
+          format: uuid
+      required:
+      - jobId
+      - ownerId
+      additionalProperties: false
+    ReservationResponse:
+      type: object
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        assetId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC ISO 8601 timestamp ending in Z.
+        storageMode:
+          type: string
+          enum:
+          - TEMPORARY
+          - PERSISTENT
+      required:
+      - jobId
+      - assetId
+      - createdAt
+      - storageMode
+      additionalProperties: false
+    ResultRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: Valid 64x64 grayscale PNG; actual dimensions and image contents
+            validated.
+        sourceAssetId:
+          type: string
+          format: uuid
+        jobId:
+          type: string
+          format: uuid
+        attemptNumber:
+          type: integer
+          minimum: 1
+          maximum: 3
+      required:
+      - file
+      - sourceAssetId
+      - jobId
+      - attemptNumber
+      additionalProperties: false
+    ResultResponse:
+      type: object
+      properties:
+        resultAssetId:
+          type: string
+          format: uuid
+        sourceAssetId:
+          type: string
+          format: uuid
+        jobId:
+          type: string
+          format: uuid
+        attemptNumber:
+          type: integer
+          minimum: 1
+          maximum: 3
+      required:
+      - resultAssetId
+      - sourceAssetId
+      - jobId
+      - attemptNumber
+      additionalProperties: false
+    SourceResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - ORIGINAL
+          - RESTORED
+        storageMode:
+          type: string
+          enum:
+          - TEMPORARY
+          - PERSISTENT
+        contentType:
+          type: string
+          enum:
+          - image/png
+          - image/jpeg
+        size:
+          type: integer
+          minimum: 1
+          maximum: 10000000
+        width:
+          type: integer
+          minimum: 1
+          maximum: 4096
+        height:
+          type: integer
+          minimum: 1
+          maximum: 4096
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - DELETING
+          - DELETED
+        sourceAssetId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        jobId:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC ISO 8601 timestamp ending in Z.
+        expiresAt:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+            description: UTC ISO 8601 timestamp ending in Z.
+          - type: 'null'
+        ownerId:
+          type: string
+          format: uuid
+      required:
+      - id
+      - type
+      - storageMode
+      - contentType
+      - size
+      - width
+      - height
+      - status
+      - createdAt
+      - ownerId
+      additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            type:
+              const: RESTORED
+        then:
+          required:
+          - sourceAssetId
+          - jobId
+          properties:
+            sourceAssetId:
+              type: string
+              format: uuid
+            jobId:
+              type: string
+              format: uuid
+            width:
+              const: 64
+            height:
+              const: 64
+            contentType:
+              const: image/png
+        else:
+          properties:
+            sourceAssetId:
+              type: 'null'
+            jobId:
+              type: 'null'
+      - if:
+          properties:
+            storageMode:
+              const: PERSISTENT
+        then:
+          properties:
+            expiresAt:
+              type: 'null'
+      - if:
+          properties:
+            storageMode:
+              const: TEMPORARY
+        then:
+          required:
+          - expiresAt
+          properties:
+            expiresAt:
+              type: string
+              format: date-time
+              pattern: Z$
+      description: 'EC-01/03/06/12: actual sanitized dimensions and byte size, temporary
+        expiry required; persistent nullable; state-required values non-null. Public
+        read requires available and official result authorization.'
+    UploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PNG/JPEG single frame, <=10,000,000 bytes; dimensions <=4096
+            each and <=16M pixels; actual decode, allowed color modes, metadata sanitized.
+            Multipart overhead excluded from file limit.
+        storageMode:
+          type: string
+          enum:
+          - TEMPORARY
+          - PERSISTENT
+      required:
+      - file
+      - storageMode
+      additionalProperties: false
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256, issuer medrestore-identity, audience medrestore-api, current
+        active session and role/ownership enforcement. Access JWT <=900 seconds.
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+      description: High-entropy scoped service credential; never a user JWT.
+  headers:
+    Cache-Control:
+      schema:
+        type: string
+        const: no-store
+      description: Never cache authentication or private user content.
+      example: no-store
+    WWW-Authenticate:
+      schema:
+        type: string
+      description: Bearer challenge for bearer-protected endpoints.
+      example: Bearer
+x-validation-status: P00.08 design candidate; local validation; external conformance/runtime
+  pending.

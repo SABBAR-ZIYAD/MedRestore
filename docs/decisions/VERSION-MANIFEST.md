@@ -1,0 +1,20 @@
+# Version manifest — P02.01C
+
+**Status:** Java foundation versions pinned in the root parent POM and Maven wrapper; six-module build and runtime compatibility remain unverified. Java target is 21.
+
+| Component | Selected candidate for P02.01D | Evidence |
+|---|---|---|
+| Java | 21 | `javac -version`: 21.0.10; `mvn -version`: Oracle Java 21.0.10. Plain `java -version` resolves Oracle Java 8 (`java8path` earlier on PATH). Scope `JAVA_HOME`/PATH to JDK 21 for Java commands; do not change the global environment without review. The design names Temurin, but the installed JDK is Oracle; vendor alignment remains a packaging choice. |
+| Maven | Installed and wrapper-pinned 3.9.14 | `mvn -version` and `.\mvnw.cmd -version` report 3.9.14 on Java 21. The generated wrapper plugin version is 3.3.4, `only-script`; wrapper distribution URL is pinned to Maven Central. Boot 4.1 requires Maven 3.6.3 or later. |
+| Spring Boot | 4.1.3 | [Official release](https://spring.io/blog/2026/11/20/spring-boot-4-1-3-available-now/); [Boot 4.1 requirements](https://docs.spring.io/spring-boot/4.1/system-requirements.html). Parent POM resolved from Maven Central, exit 0; `spring-boot-starter-webmvc:4.1.3` plus transitives resolved, exit 0. |
+| Spring Cloud | 2025.1.5 | [Official release](https://spring.io/blog/2026/11/20/spring-cloud-2025-1-5-has-been-released/) states compatibility with Boot 4.0.x and 4.1.x. BOM resolved, exit 0. Locally resolved BOM manages Netflix 5.0.4, Config 5.0.7 and Gateway 5.0.5. Their relevant starters plus transitives resolved, exit 0. Use BOM-managed starter versions rather than hardcoding them. |
+| springdoc OpenAPI | 3.2.1 | [Official compatibility information](https://springdoc.org/index.html) states 3.2.1 runs on Boot 4.1. WebMVC UI starter resolved directly and with transitives, exit 0. Runtime OpenAPI generation remains untested. |
+
+## Checks and limits
+
+- P02.01D: root `pom.xml` now imports Boot 4.1.3 and Cloud 2025.1.5 BOMs, sets Java release 21, and manages compiler, Surefire and Boot plugin versions. The wrapper 3.9.14 ran `-version`, parent-only `help:effective-pom`, and parent-only `validate`, each exit 0. There are no module POMs yet; module declarations and full reactor verification follow as modules are approved and added.
+
+- All Maven `dependency:get` checks ran from the repository root with no project POM, using Maven 3.9.14 on Java 21. The three parent/BOM/springdoc artifact checks (`-Dtransitive=false`) returned exit 0. Boot WebMVC, springdoc WebMVC UI, Netflix Eureka Server 5.0.4, Config 5.0.7 and Gateway WebFlux 5.0.5 transitive resolution checks returned exit 0.
+- An exploratory request for Eureka Server **5.0.5** returned exit 1 (`artifact absent`). The actual Cloud BOM specifies Netflix **5.0.4**, which resolved. A Config 5.0.5 artifact also resolved, but the BOM specifies **5.0.7**. Neither exploratory version is selected as an explicit starter pin.
+- These checks establish release-line compatibility and local Maven Central resolvability. They do not establish an effective project POM, compile/test result, Spring Cloud compatibility verifier result, startup, Eureka/Config/Gateway integration, or springdoc runtime output. EC-13 and G00 remain open until applicable later evidence is recorded.
+- Spring Boot 4.2.0 and Cloud 2026.0.0 are also available as of this check, but the documented 4.1.3/2025.1.5 line is compatible and was retained to avoid an unneeded baseline change.

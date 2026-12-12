@@ -1,0 +1,378 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="B07_Definitions" targetNamespace="urn:medrestore:bpmn:BPMN-07-admin">
+  <bpmn:message id="B07_Message_0" name="Public request"/>
+  <bpmn:message id="B07_Message_1" name="HTTP response"/>
+  <bpmn:message id="B07_Message_2" name="Authorized API request"/>
+  <bpmn:message id="B07_Message_3" name="HTTP response"/>
+  <bpmn:message id="B07_Message_4" name="Problem Details"/>
+  <bpmn:message id="B07_Message_5" name="Problem Details"/>
+  <bpmn:process id="B07_Process_I" name="Identity Service — BP-07 | Administrative account management" isExecutable="false">
+    <bpmn:documentation>Non-executable conceptual service process. Request/response service tasks abstract synchronous HTTP, broker-mediated messages show logical delivery. Each timer or message start is an independent trigger; database transactions and dependency errors follow approved baseline.</bpmn:documentation>
+    <bpmn:laneSet id="B07_LaneSet_I">
+      <bpmn:lane id="B07_Lane_I" name="Identity Service">
+        <bpmn:flowNodeRef>B07_Node_s</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_auth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_allowed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_deny</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_op</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_list</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_lock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_safe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_bad</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_changed</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_update</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_same</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>B07_Node_e</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="B07_Node_s" name="Admin request">
+      <bpmn:outgoing>B07_Flow_0</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="B07_Event_s" messageRef="B07_Message_2"/>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="B07_Node_auth" name="Validate JWT, active session, ROLE_ADMIN">
+      <bpmn:incoming>B07_Flow_0</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B07_Node_allowed" name="Authorized?" gatewayDirection="Diverging">
+      <bpmn:incoming>B07_Flow_1</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_2</bpmn:outgoing>
+      <bpmn:outgoing>B07_Flow_3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B07_Node_deny" name="401 / 403 / 503">
+      <bpmn:incoming>B07_Flow_2</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B07_Event_deny" messageRef="B07_Message_4"/>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B07_Node_op" name="Operation?" gatewayDirection="Diverging">
+      <bpmn:incoming>B07_Flow_3</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>B07_Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B07_Node_list" name="List users; paginated; no credentials">
+      <bpmn:incoming>B07_Flow_4</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="B07_Node_lock" name="Serialize admin change; revalidate actor and target">
+      <bpmn:incoming>B07_Flow_5</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B07_Node_safe" name="Allowed desired state?" gatewayDirection="Diverging">
+      <bpmn:incoming>B07_Flow_6</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>B07_Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B07_Node_bad" name="400 / 404 / 409">
+      <bpmn:incoming>B07_Flow_7</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B07_Event_bad" messageRef="B07_Message_5"/>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="B07_Node_changed" name="Actual change?" gatewayDirection="Diverging">
+      <bpmn:incoming>B07_Flow_8</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_9</bpmn:outgoing>
+      <bpmn:outgoing>B07_Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="B07_Node_update" name="Atomically change role/status and revoke target sessions">
+      <bpmn:incoming>B07_Flow_9</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="B07_Node_same" name="No-op; preserve sessions">
+      <bpmn:incoming>B07_Flow_10</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="B07_Node_merge" gatewayDirection="Converging">
+      <bpmn:incoming>B07_Flow_11</bpmn:incoming>
+      <bpmn:incoming>B07_Flow_12</bpmn:incoming>
+      <bpmn:incoming>B07_Flow_13</bpmn:incoming>
+      <bpmn:outgoing>B07_Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="B07_Node_e" name="200 response">
+      <bpmn:incoming>B07_Flow_14</bpmn:incoming>
+      <bpmn:messageEventDefinition id="B07_Event_e" messageRef="B07_Message_3"/>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="B07_Flow_0" sourceRef="B07_Node_s" targetRef="B07_Node_auth"/>
+    <bpmn:sequenceFlow id="B07_Flow_1" sourceRef="B07_Node_auth" targetRef="B07_Node_allowed"/>
+    <bpmn:sequenceFlow id="B07_Flow_2" sourceRef="B07_Node_allowed" targetRef="B07_Node_deny" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_3" sourceRef="B07_Node_allowed" targetRef="B07_Node_op" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_4" sourceRef="B07_Node_op" targetRef="B07_Node_list" name="List">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">List</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_5" sourceRef="B07_Node_op" targetRef="B07_Node_lock" name="Role / status">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Role / status</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_6" sourceRef="B07_Node_lock" targetRef="B07_Node_safe"/>
+    <bpmn:sequenceFlow id="B07_Flow_7" sourceRef="B07_Node_safe" targetRef="B07_Node_bad" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_8" sourceRef="B07_Node_safe" targetRef="B07_Node_changed" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_9" sourceRef="B07_Node_changed" targetRef="B07_Node_update" name="Yes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">Yes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_10" sourceRef="B07_Node_changed" targetRef="B07_Node_same" name="No">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="urn:medrestore:business-rule">No</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="B07_Flow_11" sourceRef="B07_Node_list" targetRef="B07_Node_merge"/>
+    <bpmn:sequenceFlow id="B07_Flow_12" sourceRef="B07_Node_update" targetRef="B07_Node_merge"/>
+    <bpmn:sequenceFlow id="B07_Flow_13" sourceRef="B07_Node_same" targetRef="B07_Node_merge"/>
+    <bpmn:sequenceFlow id="B07_Flow_14" sourceRef="B07_Node_merge" targetRef="B07_Node_e"/>
+  </bpmn:process>
+  <bpmn:collaboration id="B07_Collaboration" name="BP-07 | Administrative account management">
+    <bpmn:documentation>Gateway is black-box context here: validates JWT and calls Identity for active session on protected routes, rejects unauthorized/unavailable requests before forwarding (BP-01). Service independently enforces JWT, role and ownership as applicable.</bpmn:documentation>
+    <bpmn:documentation>No self-suspension or self-role change; at least one role per user and one active admin; transaction serialized including bootstrap. No-op update does not revoke sessions. Reactivation requires fresh login. Admin has no implicit access to images.</bpmn:documentation>
+    <bpmn:participant id="B07_Participant_U" name="Administrator"/>
+    <bpmn:participant id="B07_Participant_G" name="API Gateway — V04 security boundary"/>
+    <bpmn:participant id="B07_Participant_I" name="Identity Service" processRef="B07_Process_I"/>
+    <bpmn:messageFlow id="B07_MessageFlow_0" name="Public request" sourceRef="B07_Participant_U" targetRef="B07_Participant_G" messageRef="B07_Message_0"/>
+    <bpmn:messageFlow id="B07_MessageFlow_1" name="HTTP response" sourceRef="B07_Participant_G" targetRef="B07_Participant_U" messageRef="B07_Message_1"/>
+    <bpmn:messageFlow id="B07_MessageFlow_2" name="Authorized API request" sourceRef="B07_Participant_G" targetRef="B07_Node_s" messageRef="B07_Message_2"/>
+    <bpmn:messageFlow id="B07_MessageFlow_3" name="HTTP response" sourceRef="B07_Node_e" targetRef="B07_Participant_G" messageRef="B07_Message_3"/>
+    <bpmn:messageFlow id="B07_MessageFlow_4" name="Problem Details" sourceRef="B07_Node_deny" targetRef="B07_Participant_G" messageRef="B07_Message_4"/>
+    <bpmn:messageFlow id="B07_MessageFlow_5" name="Problem Details" sourceRef="B07_Node_bad" targetRef="B07_Participant_G" messageRef="B07_Message_5"/>
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="B07_Diagram" name="BP-07 | Administrative account management">
+    <bpmndi:BPMNPlane id="B07_Plane" bpmnElement="B07_Collaboration">
+      <bpmndi:BPMNShape id="B07_Participant_U_di" bpmnElement="B07_Participant_U" isHorizontal="true">
+        <dc:Bounds x="30" y="90" width="2540" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Participant_G_di" bpmnElement="B07_Participant_G" isHorizontal="true">
+        <dc:Bounds x="30" y="220" width="2540" height="60"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Participant_I_di" bpmnElement="B07_Participant_I" isHorizontal="true">
+        <dc:Bounds x="30" y="350" width="2540" height="530"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Lane_I_di" bpmnElement="B07_Lane_I" isHorizontal="true">
+        <dc:Bounds x="60" y="350" width="2510" height="530"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_s_di" bpmnElement="B07_Node_s">
+        <dc:Bounds x="190.0" y="570.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="157.5" y="615.0" width="105" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_auth_di" bpmnElement="B07_Node_auth">
+        <dc:Bounds x="360.0" y="550.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_allowed_di" bpmnElement="B07_Node_allowed">
+        <dc:Bounds x="665.0" y="565.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640.0" y="620.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_deny_di" bpmnElement="B07_Node_deny">
+        <dc:Bounds x="910.0" y="730.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="870.5" y="775.0" width="119" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_op_di" bpmnElement="B07_Node_op">
+        <dc:Bounds x="905.0" y="565.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880.0" y="620.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_list_di" bpmnElement="B07_Node_list">
+        <dc:Bounds x="1080.0" y="390.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_lock_di" bpmnElement="B07_Node_lock">
+        <dc:Bounds x="1080.0" y="550.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_safe_di" bpmnElement="B07_Node_safe">
+        <dc:Bounds x="1385.0" y="565.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1326.0" y="620.0" width="168" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_bad_di" bpmnElement="B07_Node_bad">
+        <dc:Bounds x="1630.0" y="730.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590.5" y="775.0" width="119" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_changed_di" bpmnElement="B07_Node_changed">
+        <dc:Bounds x="1625.0" y="565.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1594.0" y="620.0" width="112" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_update_di" bpmnElement="B07_Node_update">
+        <dc:Bounds x="1800.0" y="390.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_same_di" bpmnElement="B07_Node_same">
+        <dc:Bounds x="1800.0" y="550.0" width="180" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_merge_di" bpmnElement="B07_Node_merge">
+        <dc:Bounds x="2105.0" y="405.0" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B07_Node_e_di" bpmnElement="B07_Node_e">
+        <dc:Bounds x="2350.0" y="410.0" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2320.0" y="455.0" width="100" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="B07_Flow_0_di" bpmnElement="B07_Flow_0">
+        <di:waypoint x="230.0" y="590.0"/>
+        <di:waypoint x="360.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_1_di" bpmnElement="B07_Flow_1">
+        <di:waypoint x="540.0" y="590.0"/>
+        <di:waypoint x="665.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_2_di" bpmnElement="B07_Flow_2">
+        <di:waypoint x="715.0" y="590.0"/>
+        <di:waypoint x="870" y="590"/>
+        <di:waypoint x="870" y="750"/>
+        <di:waypoint x="910.0" y="750.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="878.0" y="660.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_3_di" bpmnElement="B07_Flow_3">
+        <di:waypoint x="715.0" y="590.0"/>
+        <di:waypoint x="740" y="590.0"/>
+        <di:waypoint x="740" y="580"/>
+        <di:waypoint x="880" y="580"/>
+        <di:waypoint x="880" y="590"/>
+        <di:waypoint x="905.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="777.5" y="556.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_4_di" bpmnElement="B07_Flow_4">
+        <di:waypoint x="955.0" y="590.0"/>
+        <di:waypoint x="980" y="590.0"/>
+        <di:waypoint x="980" y="430"/>
+        <di:waypoint x="1080.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="988.0" y="500.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_5_di" bpmnElement="B07_Flow_5">
+        <di:waypoint x="955.0" y="590.0"/>
+        <di:waypoint x="1080.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="967.0" y="566.0" width="101" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_6_di" bpmnElement="B07_Flow_6">
+        <di:waypoint x="1260.0" y="590.0"/>
+        <di:waypoint x="1385.0" y="590.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_7_di" bpmnElement="B07_Flow_7">
+        <di:waypoint x="1435.0" y="590.0"/>
+        <di:waypoint x="1580" y="590"/>
+        <di:waypoint x="1580" y="750"/>
+        <di:waypoint x="1630.0" y="750.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1588.0" y="660.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_8_di" bpmnElement="B07_Flow_8">
+        <di:waypoint x="1435.0" y="590.0"/>
+        <di:waypoint x="1460" y="590.0"/>
+        <di:waypoint x="1460" y="580"/>
+        <di:waypoint x="1600" y="580"/>
+        <di:waypoint x="1600" y="590"/>
+        <di:waypoint x="1625.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1497.5" y="556.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_9_di" bpmnElement="B07_Flow_9">
+        <di:waypoint x="1675.0" y="590.0"/>
+        <di:waypoint x="1700" y="590.0"/>
+        <di:waypoint x="1700" y="430"/>
+        <di:waypoint x="1800.0" y="430.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1708.0" y="500.5" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_10_di" bpmnElement="B07_Flow_10">
+        <di:waypoint x="1675.0" y="590.0"/>
+        <di:waypoint x="1800.0" y="590.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1705.0" y="566.0" width="65" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_11_di" bpmnElement="B07_Flow_11">
+        <di:waypoint x="1260.0" y="430.0"/>
+        <di:waypoint x="1280.0" y="430.0"/>
+        <di:waypoint x="1280" y="380"/>
+        <di:waypoint x="2080" y="380"/>
+        <di:waypoint x="2080" y="430"/>
+        <di:waypoint x="2105.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_12_di" bpmnElement="B07_Flow_12">
+        <di:waypoint x="1980.0" y="430.0"/>
+        <di:waypoint x="2105.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_13_di" bpmnElement="B07_Flow_13">
+        <di:waypoint x="1980.0" y="590.0"/>
+        <di:waypoint x="2080" y="590"/>
+        <di:waypoint x="2080" y="430"/>
+        <di:waypoint x="2105.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_Flow_14_di" bpmnElement="B07_Flow_14">
+        <di:waypoint x="2155.0" y="430.0"/>
+        <di:waypoint x="2350.0" y="430.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_0_di" bpmnElement="B07_MessageFlow_0">
+        <di:waypoint x="1210.0" y="150"/>
+        <di:waypoint x="1210.0" y="220"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1218.0" y="175.5" width="108" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_1_di" bpmnElement="B07_MessageFlow_1">
+        <di:waypoint x="1390.0" y="220"/>
+        <di:waypoint x="1390.0" y="150"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1398.0" y="175.5" width="101" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_2_di" bpmnElement="B07_MessageFlow_2">
+        <di:waypoint x="170.0" y="280"/>
+        <di:waypoint x="170" y="550"/>
+        <di:waypoint x="210" y="550"/>
+        <di:waypoint x="210.0" y="570.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="178.0" y="405.5" width="164" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_3_di" bpmnElement="B07_MessageFlow_3">
+        <di:waypoint x="2370.0" y="410.0"/>
+        <di:waypoint x="2370" y="300"/>
+        <di:waypoint x="2410" y="300"/>
+        <di:waypoint x="2410.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2378.0" y="345.5" width="101" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_4_di" bpmnElement="B07_MessageFlow_4">
+        <di:waypoint x="930.0" y="730.0"/>
+        <di:waypoint x="930.0" y="710.0"/>
+        <di:waypoint x="860" y="710"/>
+        <di:waypoint x="860" y="300"/>
+        <di:waypoint x="890" y="300"/>
+        <di:waypoint x="890.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="868.0" y="495.5" width="115" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="B07_MessageFlow_5_di" bpmnElement="B07_MessageFlow_5">
+        <di:waypoint x="1650.0" y="730.0"/>
+        <di:waypoint x="1650.0" y="710.0"/>
+        <di:waypoint x="1720" y="710"/>
+        <di:waypoint x="1720" y="300"/>
+        <di:waypoint x="1690" y="300"/>
+        <di:waypoint x="1690.0" y="280"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1597.0" y="434.0" width="115" height="19"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

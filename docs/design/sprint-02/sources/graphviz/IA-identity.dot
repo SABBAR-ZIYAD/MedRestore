@@ -1,0 +1,64 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.30, nodesep=.35, ranksep=.65, fontname="DejaVu Sans", label="IA-identity | Identity Service — component architecture", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+subgraph cluster_boundary {label="HTTP boundary / cross-cutting";color="#94a3b8";style=rounded;
+security [label="JWT + RBAC / scoped token"];
+dto [label="DTOs / Mapper / Bean Validation"];
+errors [label="Problem Details"];
+cfg [label="Config Client / Actuator"];
+}
+subgraph cluster_controller {label="Controllers / internal session endpoint";color="#94a3b8";style=rounded;
+AuthController [label="AuthController"];
+UserController [label="UserController"];
+AdminController [label="AdminController"];
+SessionValidator [label="SessionValidator"];
+}
+subgraph cluster_app {label="Application services / transaction boundaries";color="#94a3b8";style=rounded;
+AuthService [label="AuthService"];
+UserService [label="UserService"];
+AdminService [label="AdminService"];
+throttle [label="Bounded rate limiter"];
+bootstrap [label="Admin bootstrap"];
+JwtSigner [label="JwtSigner"];
+}
+subgraph cluster_persist {label="Repositories / entities";color="#94a3b8";style=rounded;
+UserRepository [label="UserRepository"];
+RoleRepository [label="RoleRepository"];
+SessionRepository [label="SessionRepository"];
+RefreshTokenRepository [label="RefreshTokenRepository"];
+entities [label="User · Role · UserRole\nSession · RefreshToken"];
+db [label="identity_db (Flyway)"];
+}
+security -> AuthController;
+security -> UserController;
+security -> AdminController;
+security -> SessionValidator;
+dto -> AuthController;
+dto -> UserController;
+dto -> AdminController;
+AuthController -> AuthService;
+UserController -> UserService;
+AdminController -> AdminService;
+SessionValidator -> SessionRepository [label="active session"];
+SessionValidator -> UserRepository [label="current roles/status"];
+AuthService -> throttle;
+AuthService -> JwtSigner [label="RS256"];
+AuthService -> UserRepository;
+AuthService -> RoleRepository;
+AuthService -> SessionRepository [label="session lock"];
+AuthService -> RefreshTokenRepository [label="rotate hash"];
+UserService -> UserRepository;
+AdminService -> UserRepository;
+AdminService -> RoleRepository;
+AdminService -> SessionRepository [label="revoke"];
+bootstrap -> AdminService [label="serialized"];
+UserRepository -> entities;
+RoleRepository -> entities;
+SessionRepository -> entities;
+RefreshTokenRepository -> entities;
+entities -> db;
+AuthController -> errors [style=dashed,label="error mapping",constraint=false];
+cfg -> AuthService [style=dashed,label="configuration / health"];
+notes [shape=note,fillcolor="#fff7ed",label="Private key held only by JwtSigner.\nArgon2id; 15 min JWT / 7 day session; no raw token persistence.\nAdmin operations serialized; no self-role change or last-active-admin removal.\nNo business AMQP or access to images."];
+}

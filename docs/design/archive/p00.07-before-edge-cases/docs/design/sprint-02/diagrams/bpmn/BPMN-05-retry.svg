@@ -1,0 +1,491 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3080" height="1962" viewBox="0 0 3080 1962">
+  <defs>
+    <marker id="seq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
+    </marker>
+    <marker id="msg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="white" stroke="#176b87" stroke-width="1"/>
+    </marker>
+    <marker id="msgstart" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <circle cx="5" cy="5" r="4" fill="white" stroke="#176b87" stroke-width="1"/>
+    </marker>
+  </defs>
+  <rect width="3080" height="1962" fill="#fff"/>
+  <text x="30" y="34" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="600" fill="#172b4d">
+    <tspan x="30" dy="0">BP-05 | Failure, deadline and retry</tspan>
+  </text>
+  <text x="30" y="59" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569">
+    <tspan x="30" dy="0">MedRestore • P00.04 | Non-executable BPMN collaboration • solid = sequence, dashed = message (REST / RabbitMQ)</tspan>
+  </text>
+  <rect x="30" y="90" width="3020" height="60" fill="#eef2f7" stroke="#475569" stroke-width="1.4"/>
+  <text x="48" y="125" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#172b4d">
+    <tspan x="48" dy="0">User  (black-box participant)</tspan>
+  </text>
+  <rect x="30" y="220" width="3020" height="60" fill="#eef2f7" stroke="#475569" stroke-width="1.4"/>
+  <text x="48" y="255" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#172b4d">
+    <tspan x="48" dy="0">API Gateway — V04 security boundary  (black-box participant)</tspan>
+  </text>
+  <rect x="30" y="350" width="3020" height="850" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+  <rect x="30" y="350" width="30" height="850" fill="#e4edf7" stroke="#475569" stroke-width="1"/>
+  <rect x="60" y="350" width="30" height="850" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <g transform="translate(49,775.0) rotate(-90)">
+    <text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="600" fill="#172b4d">
+      <tspan x="0" dy="0">Restoration Service</tspan>
+    </text>
+  </g>
+  <g transform="translate(78,775.0) rotate(-90)">
+    <text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569">
+      <tspan x="0" dy="0">Restoration Service — responsibility</tspan>
+    </text>
+  </g>
+  <rect x="30" y="1270" width="3020" height="60" fill="#eef2f7" stroke="#475569" stroke-width="1.4"/>
+  <text x="48" y="1305" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="#172b4d">
+    <tspan x="48" dy="0">Inference Service — RabbitMQ delivery context  (black-box participant)</tspan>
+  </text>
+  <rect x="30" y="1400" width="3020" height="370" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+  <rect x="30" y="1400" width="30" height="370" fill="#e4edf7" stroke="#475569" stroke-width="1"/>
+  <rect x="60" y="1400" width="30" height="370" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <g transform="translate(49,1585.0) rotate(-90)">
+    <text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="600" fill="#172b4d">
+      <tspan x="0" dy="0">Asset Service</tspan>
+    </text>
+  </g>
+  <g transform="translate(78,1585.0) rotate(-90)">
+    <text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" font-weight="400" fill="#475569">
+      <tspan x="0" dy="0">Asset Service — responsibility</tspan>
+    </text>
+  </g>
+  <polyline points="230,590 360,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="540,590 665,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="715,590 910,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="715,590 740,590 740,430 905,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="230,430 250,430 250,420 880,420 880,430 905,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="955,430 1080,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1260,430 1385,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1435,430 1550,430 1550,590 1630,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1435,430 1460,430 1460,420 1600,420 1600,430 1625,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1675,430 1800,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1980,430 2110,430" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1675,430 1700,430 1700,450 1780,450 1780,590 1800,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1980,590 2110,590" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="230,750 425,750" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="475,750 590,750 590,910 670,910" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="475,750 500,750 500,760 580,760 580,750 600,750" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="780,750 905,750" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="955,750 1080,750" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1260,750 1390,750" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="955,750 980,750 980,770 1070,770 1070,910 1150,910" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="230,1070 360,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="780,1070 905,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="955,1070 980,1070 980,1020 2090,1020 2090,1070 2110,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="955,1070 1080,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1260,1070 1385,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1435,1070 1630,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1435,1070 1460,1070 1460,910 1560,910" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1740,910 1870,910" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="230,1480 360,1480" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="540,1480 670,1480" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1190,1480 1320,1480" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1500,1480 1630,1480" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1910,1640 2040,1640" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="2220,1640 2350,1640" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="450,1030 450,1010 360,1010 360,910 425,910" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="475,910 580,910 580,1070 600,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="475,910 500,910 500,930 630,930 630,1010 2080,1010 2080,1070 2110,1070" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1435,430 1460,430 1460,450 1490,450 1490,550 1410,550 1410,570" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#seq)"/>
+  <polyline points="1450,150 1450,220" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="1630,220 1630,150" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="170,1270 170,1250 120,1250 120,430 190,430" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="690,790 690,810 790,810 790,1250 730,1250 730,1270" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="690,790 690,880 840,880 840,1600 1890,1600 1890,1620" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="250,280 250,300 290,300 290,1030 210,1030 210,1050" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="1650,1050 1650,1030 1540,1030 1540,300 1610,300 1610,280" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="2130,1050 2130,1030 2230,1030 2230,300 2170,300 2170,280" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="1890,890 1890,870 1790,870 1790,300 1850,300 1850,280" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="690,1110 690,1130 210,1130 210,1460" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="690,1460 690,1110" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="1650,950 1650,970 1270,970 1270,1440 1170,1440 1170,1460" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <polyline points="1650,1460 1650,1440 1720,1440 1720,970 1650,970 1650,950" fill="none" stroke="#176b87" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#msg)" stroke-dasharray="7 5" marker-start="url(#msgstart)"/>
+  <circle cx="210.0" cy="430.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="200.0" y="423.0" width="20" height="14" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+  <path d="M200.0 423.0 L210.0 431.0 L220.0 423.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="210.0" y="468.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="210.0" dy="0">inference.failed</tspan>
+  </text>
+  <circle cx="210.0" cy="590.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <circle cx="210.0" cy="590.0" r="12" fill="none" stroke="#334155" stroke-width="1.4"/>
+  <path d="M210.0 581.0 V590.0 L217.0 595.0" stroke="#334155" stroke-width="1.6" fill="none"/>
+  <text x="210.0" y="628.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="210.0" dy="0">Recovery every 10s</tspan>
+  </text>
+  <rect x="360.0" y="550.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="450.0" y="586.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="450.0" dy="0">Find PROCESSING</tspan>
+    <tspan x="450.0" dy="16">attempts beyond 60s</tspan>
+  </text>
+  <polygon points="376.20,562.00 377.69,563.13 377.36,564.22 375.49,564.33 374.97,564.97 375.22,566.82 374.22,567.36 372.82,566.12 372.00,566.20 370.87,567.69 369.78,567.36 369.67,565.49 369.03,564.97 367.18,565.22 366.64,564.22 367.88,562.82 367.80,562.00 366.31,560.87 366.64,559.78 368.51,559.67 369.03,559.03 368.78,557.18 369.78,556.64 371.18,557.88 372.00,557.80 373.13,556.31 374.22,556.64 374.33,558.51 374.97,559.03 376.82,558.78 377.36,559.78 376.12,561.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="372.0" cy="562.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <polygon points="690.0,565.0 715.0,590.0 690.0,615.0 665.0,590.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M682.0 582.0 L698.0 598.0 M698.0 582.0 L682.0 598.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="690.0" y="633.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="690.0" dy="0">Expired attempt?</tspan>
+  </text>
+  <circle cx="930.0" cy="590.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="930.0" y="628.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="930.0" dy="0">No work</tspan>
+  </text>
+  <polygon points="930.0,405.0 955.0,430.0 930.0,455.0 905.0,430.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M922.0 422.0 L938.0 438.0 M938.0 422.0 L922.0 438.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <rect x="1080.0" y="390.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1170.0" y="410.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1170.0" dy="0">Lock job; recheck</tspan>
+    <tspan x="1170.0" dy="16">current attempt,</tspan>
+    <tspan x="1170.0" dy="16">deadline and</tspan>
+    <tspan x="1170.0" dy="16">classification</tspan>
+  </text>
+  <polygon points="1096.20,402.00 1097.69,403.13 1097.36,404.22 1095.49,404.33 1094.97,404.97 1095.22,406.82 1094.22,407.36 1092.82,406.12 1092.00,406.20 1090.87,407.69 1089.78,407.36 1089.67,405.49 1089.03,404.97 1087.18,405.22 1086.64,404.22 1087.88,402.82 1087.80,402.00 1086.31,400.87 1086.64,399.78 1088.51,399.67 1089.03,399.03 1088.78,397.18 1089.78,396.64 1091.18,397.88 1092.00,397.80 1093.13,396.31 1094.22,396.64 1094.33,398.51 1094.97,399.03 1096.82,398.78 1097.36,399.78 1096.12,401.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1092.0" cy="402.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <polygon points="1410.0,405.0 1435.0,430.0 1410.0,455.0 1385.0,430.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M1402.0 422.0 L1418.0 438.0 M1418.0 422.0 L1402.0 438.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="1410.0" y="473.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="1410.0" dy="0">Eligible failure?</tspan>
+  </text>
+  <circle cx="1650.0" cy="590.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="1650.0" y="628.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1650.0" dy="0">Stale / duplicate no-op</tspan>
+  </text>
+  <polygon points="1650.0,405.0 1675.0,430.0 1650.0,455.0 1625.0,430.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M1642.0 422.0 L1658.0 438.0 M1658.0 422.0 L1642.0 438.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="1650.0" y="473.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="1650.0" dy="0">Transient and attempts</tspan>
+    <tspan x="1650.0" dy="15">left?</tspan>
+  </text>
+  <rect x="1800.0" y="390.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1890.0" y="418.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1890.0" dy="0">Close attempt; commit</tspan>
+    <tspan x="1890.0" dy="16">next PENDING + delayed</tspan>
+    <tspan x="1890.0" dy="16">outbox</tspan>
+  </text>
+  <polygon points="1816.20,402.00 1817.69,403.13 1817.36,404.22 1815.49,404.33 1814.97,404.97 1815.22,406.82 1814.22,407.36 1812.82,406.12 1812.00,406.20 1810.87,407.69 1809.78,407.36 1809.67,405.49 1809.03,404.97 1807.18,405.22 1806.64,404.22 1807.88,402.82 1807.80,402.00 1806.31,400.87 1806.64,399.78 1808.51,399.67 1809.03,399.03 1808.78,397.18 1809.78,396.64 1811.18,397.88 1812.00,397.80 1813.13,396.31 1814.22,396.64 1814.33,398.51 1814.97,399.03 1816.82,398.78 1817.36,399.78 1816.12,401.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1812.0" cy="402.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="2130.0" cy="430.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="2130.0" y="468.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="2130.0" dy="0">ACK / retry scheduled</tspan>
+  </text>
+  <rect x="1800.0" y="550.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1890.0" y="586.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1890.0" dy="0">Commit FAILED +</tspan>
+    <tspan x="1890.0" dy="16">terminal outbox</tspan>
+  </text>
+  <polygon points="1816.20,562.00 1817.69,563.13 1817.36,564.22 1815.49,564.33 1814.97,564.97 1815.22,566.82 1814.22,567.36 1812.82,566.12 1812.00,566.20 1810.87,567.69 1809.78,567.36 1809.67,565.49 1809.03,564.97 1807.18,565.22 1806.64,564.22 1807.88,562.82 1807.80,562.00 1806.31,560.87 1806.64,559.78 1808.51,559.67 1809.03,559.03 1808.78,557.18 1809.78,556.64 1811.18,557.88 1812.00,557.80 1813.13,556.31 1814.22,556.64 1814.33,558.51 1814.97,559.03 1816.82,558.78 1817.36,559.78 1816.12,561.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1812.0" cy="562.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="2130.0" cy="590.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="2130.0" y="628.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="2130.0" dy="0">ACK / terminal failure</tspan>
+  </text>
+  <circle cx="210.0" cy="750.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <circle cx="210.0" cy="750.0" r="12" fill="none" stroke="#334155" stroke-width="1.4"/>
+  <path d="M210.0 741.0 V750.0 L217.0 755.0" stroke="#334155" stroke-width="1.6" fill="none"/>
+  <text x="210.0" y="788.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="210.0" dy="0">Outbox poll</tspan>
+  </text>
+  <polygon points="450.0,725.0 475.0,750.0 450.0,775.0 425.0,750.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M442.0 742.0 L458.0 758.0 M458.0 742.0 L442.0 758.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="450.0" y="793.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="450.0" dy="0">Eligible record due?</tspan>
+  </text>
+  <circle cx="690.0" cy="910.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="690.0" y="948.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="690.0" dy="0">No work</tspan>
+  </text>
+  <rect x="600.0" y="710.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="690.0" y="746.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="690.0" dy="0">Publish command /</tspan>
+    <tspan x="690.0" dy="16">terminal event; confirm</tspan>
+  </text>
+  <polygon points="616.20,722.00 617.69,723.13 617.36,724.22 615.49,724.33 614.97,724.97 615.22,726.82 614.22,727.36 612.82,726.12 612.00,726.20 610.87,727.69 609.78,727.36 609.67,725.49 609.03,724.97 607.18,725.22 606.64,724.22 607.88,722.82 607.80,722.00 606.31,720.87 606.64,719.78 608.51,719.67 609.03,719.03 608.78,717.18 609.78,716.64 611.18,717.88 612.00,717.80 613.13,716.31 614.22,716.64 614.33,718.51 614.97,719.03 616.82,718.78 617.36,719.78 616.12,721.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="612.0" cy="722.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <polygon points="930.0,725.0 955.0,750.0 930.0,775.0 905.0,750.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M922.0 742.0 L938.0 758.0 M938.0 742.0 L922.0 758.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="930.0" y="793.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="930.0" dy="0">Routable confirm?</tspan>
+  </text>
+  <rect x="1080.0" y="710.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1170.0" y="754.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1170.0" dy="0">Mark published</tspan>
+  </text>
+  <polygon points="1096.20,722.00 1097.69,723.13 1097.36,724.22 1095.49,724.33 1094.97,724.97 1095.22,726.82 1094.22,727.36 1092.82,726.12 1092.00,726.20 1090.87,727.69 1089.78,727.36 1089.67,725.49 1089.03,724.97 1087.18,725.22 1086.64,724.22 1087.88,722.82 1087.80,722.00 1086.31,720.87 1086.64,719.78 1088.51,719.67 1089.03,719.03 1088.78,717.18 1089.78,716.64 1091.18,717.88 1092.00,717.80 1093.13,716.31 1094.22,716.64 1094.33,718.51 1094.97,719.03 1096.82,718.78 1097.36,719.78 1096.12,721.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1092.0" cy="722.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1170.0" cy="910.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="1170.0" y="948.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1170.0" dy="0">Retain; retry later</tspan>
+  </text>
+  <circle cx="1410.0" cy="750.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="1410.0" y="788.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1410.0" dy="0">Published</tspan>
+  </text>
+  <circle cx="210.0" cy="1070.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="200.0" y="1063.0" width="20" height="14" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+  <path d="M200.0 1063.0 L210.0 1071.0 L220.0 1063.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="210.0" y="1108.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="210.0" dy="0">Manual retry request</tspan>
+  </text>
+  <rect x="360.0" y="1030.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="450.0" y="1058.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="450.0" dy="0">Check owner; FAILED;</tspan>
+    <tspan x="450.0" dy="16">retryable; pinned model</tspan>
+    <tspan x="450.0" dy="16">available</tspan>
+  </text>
+  <polygon points="376.20,1042.00 377.69,1043.13 377.36,1044.22 375.49,1044.33 374.97,1044.97 375.22,1046.82 374.22,1047.36 372.82,1046.12 372.00,1046.20 370.87,1047.69 369.78,1047.36 369.67,1045.49 369.03,1044.97 367.18,1045.22 366.64,1044.22 367.88,1042.82 367.80,1042.00 366.31,1040.87 366.64,1039.78 368.51,1039.67 369.03,1039.03 368.78,1037.18 369.78,1036.64 371.18,1037.88 372.00,1037.80 373.13,1036.31 374.22,1036.64 374.33,1038.51 374.97,1039.03 376.82,1038.78 377.36,1039.78 376.12,1041.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="372.0" cy="1042.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <rect x="600.0" y="1030.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="690.0" y="1066.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="690.0" dy="0">Check source and</tspan>
+    <tspan x="690.0" dy="16">reserve with new job ID</tspan>
+  </text>
+  <polygon points="616.20,1042.00 617.69,1043.13 617.36,1044.22 615.49,1044.33 614.97,1044.97 615.22,1046.82 614.22,1047.36 612.82,1046.12 612.00,1046.20 610.87,1047.69 609.78,1047.36 609.67,1045.49 609.03,1044.97 607.18,1045.22 606.64,1044.22 607.88,1042.82 607.80,1042.00 606.31,1040.87 606.64,1039.78 608.51,1039.67 609.03,1039.03 608.78,1037.18 609.78,1036.64 611.18,1037.88 612.00,1037.80 613.13,1036.31 614.22,1036.64 614.33,1038.51 614.97,1039.03 616.82,1038.78 617.36,1039.78 616.12,1041.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="612.0" cy="1042.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <polygon points="930.0,1045.0 955.0,1070.0 930.0,1095.0 905.0,1070.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M922.0 1062.0 L938.0 1078.0 M938.0 1062.0 L922.0 1078.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="930.0" y="1113.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="930.0" dy="0">Eligible + reserved?</tspan>
+  </text>
+  <circle cx="2130.0" cy="1070.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <rect x="2120.0" y="1063.0" width="20" height="14" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+  <path d="M2120.0 1063.0 L2130.0 1071.0 L2140.0 1063.0" fill="none" stroke="#fff" stroke-width="1.3"/>
+  <text x="2130.0" y="1108.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="2130.0" dy="0">Reject request</tspan>
+  </text>
+  <rect x="1080.0" y="1030.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1170.0" y="1058.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1170.0" dy="0">Commit new job +</tspan>
+    <tspan x="1170.0" dy="16">attempt 1 + outbox;</tspan>
+    <tspan x="1170.0" dy="16">parent unchanged</tspan>
+  </text>
+  <polygon points="1096.20,1042.00 1097.69,1043.13 1097.36,1044.22 1095.49,1044.33 1094.97,1044.97 1095.22,1046.82 1094.22,1047.36 1092.82,1046.12 1092.00,1046.20 1090.87,1047.69 1089.78,1047.36 1089.67,1045.49 1089.03,1044.97 1087.18,1045.22 1086.64,1044.22 1087.88,1042.82 1087.80,1042.00 1086.31,1040.87 1086.64,1039.78 1088.51,1039.67 1089.03,1039.03 1088.78,1037.18 1089.78,1036.64 1091.18,1037.88 1092.00,1037.80 1093.13,1036.31 1094.22,1036.64 1094.33,1038.51 1094.97,1039.03 1096.82,1038.78 1097.36,1039.78 1096.12,1041.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1092.0" cy="1042.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <polygon points="1410.0,1045.0 1435.0,1070.0 1410.0,1095.0 1385.0,1070.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M1402.0 1062.0 L1418.0 1078.0 M1418.0 1062.0 L1402.0 1078.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="1410.0" y="1113.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="1410.0" dy="0">Commit confirmed?</tspan>
+  </text>
+  <circle cx="1650.0" cy="1070.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <rect x="1640.0" y="1063.0" width="20" height="14" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+  <path d="M1640.0 1063.0 L1650.0 1071.0 L1660.0 1063.0" fill="none" stroke="#fff" stroke-width="1.3"/>
+  <text x="1650.0" y="1108.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1650.0" dy="0">202 + Location</tspan>
+  </text>
+  <rect x="1560.0" y="870.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1650.0" y="898.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1650.0" dy="0">Release only confirmed</tspan>
+    <tspan x="1650.0" dy="16">rollback; otherwise</tspan>
+    <tspan x="1650.0" dy="16">reconcile</tspan>
+  </text>
+  <polygon points="1576.20,882.00 1577.69,883.13 1577.36,884.22 1575.49,884.33 1574.97,884.97 1575.22,886.82 1574.22,887.36 1572.82,886.12 1572.00,886.20 1570.87,887.69 1569.78,887.36 1569.67,885.49 1569.03,884.97 1567.18,885.22 1566.64,884.22 1567.88,882.82 1567.80,882.00 1566.31,880.87 1566.64,879.78 1568.51,879.67 1569.03,879.03 1568.78,877.18 1569.78,876.64 1571.18,877.88 1572.00,877.80 1573.13,876.31 1574.22,876.64 1574.33,878.51 1574.97,879.03 1576.82,878.78 1577.36,879.78 1576.12,881.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1572.0" cy="882.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1890.0" cy="910.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <rect x="1880.0" y="903.0" width="20" height="14" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+  <path d="M1880.0 903.0 L1890.0 911.0 L1900.0 903.0" fill="none" stroke="#fff" stroke-width="1.3"/>
+  <text x="1890.0" y="948.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1890.0" dy="0">Error / ambiguous commit</tspan>
+  </text>
+  <circle cx="210.0" cy="1480.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="200.0" y="1473.0" width="20" height="14" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+  <path d="M200.0 1473.0 L210.0 1481.0 L220.0 1473.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="210.0" y="1518.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="210.0" dy="0">Source / reservation</tspan>
+    <tspan x="210.0" dy="15">request</tspan>
+  </text>
+  <rect x="360.0" y="1440.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="450.0" y="1468.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="450.0" dy="0">Check ownership,</tspan>
+    <tspan x="450.0" dy="16">availability; lock</tspan>
+    <tspan x="450.0" dy="16">source; reserve</tspan>
+  </text>
+  <polygon points="376.20,1452.00 377.69,1453.13 377.36,1454.22 375.49,1454.33 374.97,1454.97 375.22,1456.82 374.22,1457.36 372.82,1456.12 372.00,1456.20 370.87,1457.69 369.78,1457.36 369.67,1455.49 369.03,1454.97 367.18,1455.22 366.64,1454.22 367.88,1452.82 367.80,1452.00 366.31,1450.87 366.64,1449.78 368.51,1449.67 369.03,1449.03 368.78,1447.18 369.78,1446.64 371.18,1447.88 372.00,1447.80 373.13,1446.31 374.22,1446.64 374.33,1448.51 374.97,1449.03 376.82,1448.78 377.36,1449.78 376.12,1451.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="372.0" cy="1452.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="690.0" cy="1480.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <rect x="680.0" y="1473.0" width="20" height="14" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+  <path d="M680.0 1473.0 L690.0 1481.0 L700.0 1473.0" fill="none" stroke="#fff" stroke-width="1.3"/>
+  <text x="690.0" y="1518.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="690.0" dy="0">Metadata / reservation /</tspan>
+    <tspan x="690.0" dy="15">error</tspan>
+  </text>
+  <circle cx="1170.0" cy="1480.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="1160.0" y="1473.0" width="20" height="14" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+  <path d="M1160.0 1473.0 L1170.0 1481.0 L1180.0 1473.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="1170.0" y="1518.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1170.0" dy="0">Confirmed rollback</tspan>
+    <tspan x="1170.0" dy="15">release</tspan>
+  </text>
+  <rect x="1320.0" y="1440.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="1410.0" y="1484.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="1410.0" dy="0">Release reservation</tspan>
+  </text>
+  <polygon points="1336.20,1452.00 1337.69,1453.13 1337.36,1454.22 1335.49,1454.33 1334.97,1454.97 1335.22,1456.82 1334.22,1457.36 1332.82,1456.12 1332.00,1456.20 1330.87,1457.69 1329.78,1457.36 1329.67,1455.49 1329.03,1454.97 1327.18,1455.22 1326.64,1454.22 1327.88,1452.82 1327.80,1452.00 1326.31,1450.87 1326.64,1449.78 1328.51,1449.67 1329.03,1449.03 1328.78,1447.18 1329.78,1446.64 1331.18,1447.88 1332.00,1447.80 1333.13,1446.31 1334.22,1446.64 1334.33,1448.51 1334.97,1449.03 1336.82,1448.78 1337.36,1449.78 1336.12,1451.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1332.0" cy="1452.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="1650.0" cy="1480.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <rect x="1640.0" y="1473.0" width="20" height="14" fill="#334155" stroke="#334155" stroke-width="1.3"/>
+  <path d="M1640.0 1473.0 L1650.0 1481.0 L1660.0 1473.0" fill="none" stroke="#fff" stroke-width="1.3"/>
+  <text x="1650.0" y="1518.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1650.0" dy="0">Release response</tspan>
+  </text>
+  <circle cx="1890.0" cy="1640.0" r="19" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <rect x="1880.0" y="1633.0" width="20" height="14" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+  <path d="M1880.0 1633.0 L1890.0 1641.0 L1900.0 1633.0" fill="none" stroke="#334155" stroke-width="1.3"/>
+  <text x="1890.0" y="1678.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1890.0" dy="0">restoration.failed</tspan>
+  </text>
+  <rect x="2040.0" y="1600.0" width="180" height="80" rx="10" fill="#fff" stroke="#334155" stroke-width="1.8"/>
+  <text x="2130.0" y="1636.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="2130.0" dy="0">Release once; extend</tspan>
+    <tspan x="2130.0" dy="16">expiry per BP-06</tspan>
+  </text>
+  <polygon points="2056.20,1612.00 2057.69,1613.13 2057.36,1614.22 2055.49,1614.33 2054.97,1614.97 2055.22,1616.82 2054.22,1617.36 2052.82,1616.12 2052.00,1616.20 2050.87,1617.69 2049.78,1617.36 2049.67,1615.49 2049.03,1614.97 2047.18,1615.22 2046.64,1614.22 2047.88,1612.82 2047.80,1612.00 2046.31,1610.87 2046.64,1609.78 2048.51,1609.67 2049.03,1609.03 2048.78,1607.18 2049.78,1606.64 2051.18,1607.88 2052.00,1607.80 2053.13,1606.31 2054.22,1606.64 2054.33,1608.51 2054.97,1609.03 2056.82,1608.78 2057.36,1609.78 2056.12,1611.18" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="2052.0" cy="1612.0" r="1.8" fill="none" stroke="#64748b" stroke-width="1"/>
+  <circle cx="2370.0" cy="1640.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="2370.0" y="1678.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="2370.0" dy="0">ACK</tspan>
+  </text>
+  <polygon points="450.0,885.0 475.0,910.0 450.0,935.0 425.0,910.0" fill="#fff4dc" stroke="#92400e" stroke-width="1.7"/>
+  <path d="M442.0 902.0 L458.0 918.0 M458.0 902.0 L442.0 918.0" stroke="#92400e" stroke-width="3" fill="none"/>
+  <text x="450.0" y="953.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="600" fill="#172b4d">
+    <tspan x="450.0" dy="0">Failed job eligible?</tspan>
+  </text>
+  <circle cx="1410.0" cy="590.0" r="19" fill="#fff" stroke="#334155" stroke-width="4"/>
+  <text x="1410.0" y="628.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#172b4d">
+    <tspan x="1410.0" dy="0">Malformed → DLQ</tspan>
+  </text>
+  <rect x="780.0" y="566.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="812.5" y="579.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="812.5" dy="0">No</tspan>
+  </text>
+  <rect x="790.0" y="406.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="822.5" y="419.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="822.5" dy="0">Yes</tspan>
+  </text>
+  <rect x="1558.0" y="500.5" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1590.5" y="513.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1590.5" dy="0">No</tspan>
+  </text>
+  <rect x="1497.5" y="396.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1530.0" y="409.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1530.0" dy="0">Yes</tspan>
+  </text>
+  <rect x="1680.0" y="406.0" width="115" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1737.5" y="419.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1737.5" dy="0">Yes: +5s / +15s</tspan>
+  </text>
+  <rect x="1788.0" y="510.5" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1820.5" y="523.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1820.5" dy="0">No</tspan>
+  </text>
+  <rect x="598.0" y="820.5" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="630.5" y="833.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="630.5" dy="0">No</tspan>
+  </text>
+  <rect x="507.5" y="736.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="540.0" y="749.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="540.0" dy="0">Yes</tspan>
+  </text>
+  <rect x="985.0" y="726.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1017.5" y="739.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1017.5" dy="0">Yes</tspan>
+  </text>
+  <rect x="1078.0" y="830.5" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1110.5" y="843.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1110.5" dy="0">No</tspan>
+  </text>
+  <rect x="1502.5" y="996.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1535.0" y="1009.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1535.0" dy="0">No</tspan>
+  </text>
+  <rect x="985.0" y="1046.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1017.5" y="1059.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1017.5" dy="0">Yes</tspan>
+  </text>
+  <rect x="1500.0" y="1046.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1532.5" y="1059.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1532.5" dy="0">Yes</tspan>
+  </text>
+  <rect x="1344.0" y="980.5" width="108" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1398.0" y="993.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1398.0" dy="0">No / ambiguous</tspan>
+  </text>
+  <rect x="588.0" y="980.5" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="620.5" y="993.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="620.5" dy="0">Yes</tspan>
+  </text>
+  <rect x="1322.5" y="1015.0" width="65" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1355.0" y="1028.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1355.0" dy="0">No</tspan>
+  </text>
+  <rect x="1409.0" y="490.5" width="73" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1445.5" y="503.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569">
+    <tspan x="1445.5" dy="0">Malformed</tspan>
+  </text>
+  <rect x="1458.0" y="175.5" width="108" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1512.0" y="188.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1512.0" dy="0">Public request</tspan>
+  </text>
+  <rect x="1638.0" y="175.5" width="101" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1688.5" y="188.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1688.5" dy="0">HTTP response</tspan>
+  </text>
+  <rect x="128.0" y="830.5" width="192" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="224.0" y="843.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="224.0" dy="0">RabbitMQ: inference.failed</tspan>
+  </text>
+  <rect x="798.0" y="947.0" width="157" height="34" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="876.5" y="960.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="876.5" dy="0">RabbitMQ:</tspan>
+    <tspan x="876.5" dy="15">restoration.requested</tspan>
+  </text>
+  <rect x="1262.0" y="1576.0" width="206" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1365.0" y="1589.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1365.0" dy="0">RabbitMQ: restoration.failed</tspan>
+  </text>
+  <rect x="298.0" y="655.5" width="164" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="380.0" y="668.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="380.0" dy="0">Authorized API request</tspan>
+  </text>
+  <rect x="1548.0" y="655.5" width="101" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1598.5" y="668.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1598.5" dy="0">HTTP response</tspan>
+  </text>
+  <rect x="2238.0" y="655.5" width="80" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="2278.0" y="668.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="2278.0" dy="0">HTTP error</tspan>
+  </text>
+  <rect x="1702.0" y="575.5" width="80" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1742.0" y="588.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1742.0" dy="0">HTTP error</tspan>
+  </text>
+  <rect x="343.5" y="1135.0" width="213" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="450.0" y="1148.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="450.0" dy="0">GET source + POST reservation</tspan>
+  </text>
+  <rect x="698.0" y="1275.5" width="220" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="808.0" y="1288.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="808.0" dy="0">Metadata / reservation / error</tspan>
+  </text>
+  <rect x="1278.0" y="1188.0" width="213" height="34" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1384.5" y="1201.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1384.5" dy="0">DELETE reservation (confirmed</tspan>
+    <tspan x="1384.5" dy="15">rollback)</tspan>
+  </text>
+  <rect x="1728.0" y="1195.5" width="87" height="19" rx="3" fill="#fff" fill-opacity="0.94"/>
+  <text x="1771.5" y="1208.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="400" fill="#176b87">
+    <tspan x="1771.5" dy="0">204 / error</tspan>
+  </text>
+  <rect x="30" y="1860" width="3020" height="98" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="44" y="1880" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="600" fill="#172b4d">
+    <tspan x="44" dy="0">Design notes • approved baseline / open clarifications</tspan>
+  </text>
+  <text x="44" y="1900" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#172b4d">
+    <tspan x="44" dy="0">Gateway is black-box context here: validates JWT and calls Identity for active session on protected routes, rejects unauthorized/unavailable requests before forwarding (BP-01). Service independently enforces JWT, role and ownership as applicable.</tspan>
+    <tspan x="44" dy="16">Maximum three total business attempts; next attempt eligible after 5s then 15s, stored via available_at. Deadline starts on eligible InferenceStarted; queue wait excluded; no processing lease or claim. Recovery scan closes only still-current expired attempt. Broker delivery retries do not increment business attempts. Unknown/malformed messages go to explicit error/DLQ</tspan>
+    <tspan x="44" dy="16">handling per contract; well-formed stale events are ACK no-ops. Stuck PENDING, orphan reservation and orphan object require operator reconciliation; no blind replay. Exact deadline boundary EC-02 and broker count EC-07 pending.</tspan>
+  </text>
+</svg>

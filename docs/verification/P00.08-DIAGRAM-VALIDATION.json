@@ -1,0 +1,222 @@
+{
+  "diagrams": [
+    {
+      "diagram": "UC-00-global",
+      "nodes": 26,
+      "png_dimensions": [
+        847,
+        2611
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "UC-01-identity",
+      "nodes": 14,
+      "png_dimensions": [
+        852,
+        926
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "UC-02-assets",
+      "nodes": 18,
+      "png_dimensions": [
+        997,
+        1423
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "UC-03-restoration",
+      "nodes": 18,
+      "png_dimensions": [
+        889,
+        1482
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "UC-04-inference",
+      "nodes": 10,
+      "png_dimensions": [
+        1207,
+        778
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "DB-identity",
+      "nodes": 6,
+      "png_dimensions": [
+        1439,
+        559
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "CD-identity",
+      "nodes": 6,
+      "png_dimensions": [
+        1475,
+        588
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "DB-asset",
+      "nodes": 4,
+      "png_dimensions": [
+        1014,
+        995
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "CD-asset",
+      "nodes": 4,
+      "png_dimensions": [
+        1039,
+        1040
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "DB-restoration",
+      "nodes": 5,
+      "png_dimensions": [
+        1555,
+        840
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "CD-restoration",
+      "nodes": 5,
+      "png_dimensions": [
+        1524,
+        855
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "CD-inference",
+      "nodes": 12,
+      "png_dimensions": [
+        1658,
+        666
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "IA-identity",
+      "nodes": 21,
+      "png_dimensions": [
+        1644,
+        1052
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "IA-asset",
+      "nodes": 22,
+      "png_dimensions": [
+        1920,
+        923
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "IA-restoration",
+      "nodes": 24,
+      "png_dimensions": [
+        2116,
+        1339
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "IA-inference",
+      "nodes": 14,
+      "png_dimensions": [
+        1712,
+        1063
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    },
+    {
+      "diagram": "communication",
+      "nodes": 11,
+      "png_dimensions": [
+        956,
+        1020
+      ],
+      "dot_render": "PASS",
+      "svg_xml": "PASS",
+      "png_integrity": "PASS",
+      "source_export_byte_match": "PASS"
+    }
+  ],
+  "table_count": 12,
+  "field_count": 78,
+  "numbered_use_cases": 63,
+  "routing_keys": [
+    "asset.deleted",
+    "asset.expired",
+    "inference.failed",
+    "inference.started",
+    "inference.succeeded",
+    "restoration.completed",
+    "restoration.failed",
+    "restoration.requested"
+  ],
+  "status": "PASS"
+}

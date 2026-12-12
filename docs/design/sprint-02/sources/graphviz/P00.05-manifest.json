@@ -1,0 +1,203 @@
+[
+  {
+    "name": "UC-00-global",
+    "category": "use-cases",
+    "source": "sources/uml/UC-00-global.dot",
+    "svg": "diagrams/use-cases/UC-00-global.svg",
+    "png": "diagrams/use-cases/UC-00-global.png",
+    "checks": [
+      "23 original UC IDs",
+      "explicit system boundary",
+      "independent roles; no admin image access"
+    ]
+  },
+  {
+    "name": "UC-01-identity",
+    "category": "use-cases",
+    "source": "sources/uml/UC-01-identity.dot",
+    "svg": "diagrams/use-cases/UC-01-identity.svg",
+    "png": "diagrams/use-cases/UC-01-identity.png",
+    "checks": [
+      "10 original service UC IDs preserved",
+      "scope-aligned supporting actions"
+    ]
+  },
+  {
+    "name": "UC-02-assets",
+    "category": "use-cases",
+    "source": "sources/uml/UC-02-assets.dot",
+    "svg": "diagrams/use-cases/UC-02-assets.svg",
+    "png": "diagrams/use-cases/UC-02-assets.png",
+    "checks": [
+      "12 original service UC IDs preserved",
+      "scope-aligned supporting actions"
+    ]
+  },
+  {
+    "name": "UC-03-restoration",
+    "category": "use-cases",
+    "source": "sources/uml/UC-03-restoration.dot",
+    "svg": "diagrams/use-cases/UC-03-restoration.svg",
+    "png": "diagrams/use-cases/UC-03-restoration.png",
+    "checks": [
+      "12 original service UC IDs preserved",
+      "scope-aligned supporting actions"
+    ]
+  },
+  {
+    "name": "UC-04-inference",
+    "category": "use-cases",
+    "source": "sources/uml/UC-04-inference.dot",
+    "svg": "diagrams/use-cases/UC-04-inference.svg",
+    "png": "diagrams/use-cases/UC-04-inference.png",
+    "checks": [
+      "6 original service UC IDs preserved",
+      "scope-aligned supporting actions"
+    ]
+  },
+  {
+    "name": "DB-identity",
+    "category": "data-models",
+    "source": "sources/graphviz/DB-identity.dot",
+    "svg": "diagrams/data-models/DB-identity.svg",
+    "png": "diagrams/data-models/DB-identity.png",
+    "checks": [
+      "5 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "CD-identity",
+    "category": "classes",
+    "source": "sources/graphviz/CD-identity.dot",
+    "svg": "diagrams/classes/CD-identity.svg",
+    "png": "diagrams/classes/CD-identity.png",
+    "checks": [
+      "5 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "DB-asset",
+    "category": "data-models",
+    "source": "sources/graphviz/DB-asset.dot",
+    "svg": "diagrams/data-models/DB-asset.svg",
+    "png": "diagrams/data-models/DB-asset.png",
+    "checks": [
+      "3 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "CD-asset",
+    "category": "classes",
+    "source": "sources/graphviz/CD-asset.dot",
+    "svg": "diagrams/classes/CD-asset.svg",
+    "png": "diagrams/classes/CD-asset.png",
+    "checks": [
+      "3 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "DB-restoration",
+    "category": "data-models",
+    "source": "sources/graphviz/DB-restoration.dot",
+    "svg": "diagrams/data-models/DB-restoration.svg",
+    "png": "diagrams/data-models/DB-restoration.png",
+    "checks": [
+      "4 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "CD-restoration",
+    "category": "classes",
+    "source": "sources/graphviz/CD-restoration.dot",
+    "svg": "diagrams/classes/CD-restoration.svg",
+    "png": "diagrams/classes/CD-restoration.png",
+    "checks": [
+      "4 entities/tables; all dictionary attributes",
+      "local FK cardinalities; no cross-DB associations",
+      "approved constraints annotated"
+    ]
+  },
+  {
+    "name": "CD-inference",
+    "category": "classes",
+    "source": "sources/graphviz/CD-inference.dot",
+    "svg": "diagrams/classes/CD-inference.svg",
+    "png": "diagrams/classes/CD-inference.png",
+    "checks": [
+      "stateless model",
+      "two existing model families",
+      "typed command fields"
+    ]
+  },
+  {
+    "name": "IA-identity",
+    "category": "internal-architecture",
+    "source": "sources/graphviz/IA-identity.dot",
+    "svg": "diagrams/internal-architecture/IA-identity.svg",
+    "png": "diagrams/internal-architecture/IA-identity.png",
+    "checks": [
+      "service-specific components",
+      "transaction/adapter ownership",
+      "cross-service boundaries"
+    ]
+  },
+  {
+    "name": "IA-asset",
+    "category": "internal-architecture",
+    "source": "sources/graphviz/IA-asset.dot",
+    "svg": "diagrams/internal-architecture/IA-asset.svg",
+    "png": "diagrams/internal-architecture/IA-asset.png",
+    "checks": [
+      "service-specific components",
+      "transaction/adapter ownership",
+      "cross-service boundaries"
+    ]
+  },
+  {
+    "name": "IA-restoration",
+    "category": "internal-architecture",
+    "source": "sources/graphviz/IA-restoration.dot",
+    "svg": "diagrams/internal-architecture/IA-restoration.svg",
+    "png": "diagrams/internal-architecture/IA-restoration.png",
+    "checks": [
+      "service-specific components",
+      "transaction/adapter ownership",
+      "cross-service boundaries"
+    ]
+  },
+  {
+    "name": "IA-inference",
+    "category": "internal-architecture",
+    "source": "sources/graphviz/IA-inference.dot",
+    "svg": "diagrams/internal-architecture/IA-inference.svg",
+    "png": "diagrams/internal-architecture/IA-inference.png",
+    "checks": [
+      "service-specific components",
+      "transaction/adapter ownership",
+      "cross-service boundaries"
+    ]
+  },
+  {
+    "name": "communication",
+    "category": "communication",
+    "source": "sources/graphviz/communication.dot",
+    "svg": "diagrams/communication/communication.svg",
+    "png": "diagrams/communication/communication.png",
+    "checks": [
+      "8 approved routing keys",
+      "all 8 private endpoint purposes",
+      "20 public routes by service",
+      "exclusive S3 access"
+    ]
+  }
+]

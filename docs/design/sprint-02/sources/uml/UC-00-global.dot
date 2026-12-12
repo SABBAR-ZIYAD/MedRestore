@@ -1,0 +1,42 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad=.30, nodesep=.35, ranksep=.65, fontname="DejaVu Sans", label="MedRestore | UC-00 — Global use cases", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+node [shape=ellipse, style=filled, fillcolor="#eff6ff"];
+Visitor [shape=box,fillcolor="#e2e8f0",label="«actor»\nVisitor (unauthenticated)"];
+User [shape=box,fillcolor="#e2e8f0",label="«actor»\nROLE_USER"];
+Admin [shape=box,fillcolor="#e2e8f0",label="«actor»\nROLE_ADMIN"];
+subgraph cluster_system {label="MedRestore system boundary";color="#2563eb";style=rounded;margin=18;
+u01 [label="UC-01  Register account"];
+u02 [label="UC-02  Log in"];
+u03 [label="UC-03  Log out"];
+u04 [label="UC-04  Manage own profile"];
+u05 [label="UC-05  Upload image"];
+u06 [label="UC-06  Consult workspace"];
+u07 [label="UC-07  Preview original"];
+u08 [label="UC-08  Delete original and results"];
+u09 [label="UC-09  Submit restoration"];
+u10 [label="UC-10  Select model manually"];
+u11 [label="UC-11  Consult job status"];
+u12 [label="UC-12  Retry eligible failed job"];
+u13 [label="UC-13  Restore persistent image again"];
+u14 [label="UC-14  Preview restored image"];
+u15 [label="UC-15  Compare images"];
+u16 [label="UC-16  Download result"];
+u17 [label="UC-17  Consult persistent history"];
+u18 [label="UC-18  Consult job metadata"];
+u19 [label="UC-19  Delete result"];
+u20 [label="UC-20  List accounts"];
+u21 [label="UC-21  Manage roles"];
+u22 [label="UC-22  Reactivate account"];
+u23 [label="UC-23  Suspend account"];
+{rank=same; u01; u02; u03; u04; u05; u06; u07; u08; u09; u10; u11; u12; u13; u14; u15; u16; u17; u18; u19; u20; u21; u22; u23;}
+u01 -> u02 -> u03 -> u04 -> u05 -> u06 -> u07 -> u08 -> u09 -> u10 -> u11 -> u12 -> u13 -> u14 -> u15 -> u16 -> u17 -> u18 -> u19 -> u20 -> u21 -> u22 -> u23 [style=invis,weight=20];
+}
+Visitor -> {u01 u02} [dir=none];
+User -> {u03 u04 u05 u06 u07 u08 u09 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19} [dir=none];
+Admin -> {u03 u04 u20 u21 u22 u23} [dir=none];
+u10 -> u09 [style=dashed,arrowhead=open,label="«extend»",constraint=false];
+u13 -> u09 [style=dashed,arrowhead=open,label="«include»",constraint=false];
+u15 -> {u07 u14} [style=dashed,arrowhead=open,label="«include»",constraint=false];
+}

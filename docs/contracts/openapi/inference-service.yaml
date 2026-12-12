@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Inference Service API
+  version: 1.0.0-draft.2
+  description: P00.08 design-reconciled candidate; public /api paths via Gateway;
+    private paths direct. EC-12 rules selected; dedicated conformance and runtime
+    pending.
+servers:
+- url: http://inference-service:8000
+  description: Private Docker network only
+paths:
+  /health:
+    get:
+      operationId: getWorkerHealth
+      summary: Internal probe only, not Gateway-routed
+      description: Internal probe only, not Gateway-routed. Process responds when
+        broker down; 503 when worker not ready. No user authentication for this private
+        probe. Process health separate from worker readiness; broker/model unavailable
+        returns 503; private only.
+      tags:
+      - Inference
+      security: []
+      x-visibility: private
+      responses:
+        '200':
+          description: Worker ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: UP
+                workerReady: true
+        '503':
+          description: Worker not ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: DOWN
+                workerReady: false
+      servers:
+      - url: http://inference-service:8000
+        description: Private Docker network only
+      x-authorized-caller: internal health probe
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - UP
+          - DOWN
+        workerReady:
+          type: boolean
+      required:
+      - status
+      - workerReady
+      additionalProperties: false
+x-validation-status: P00.08 design candidate; local validation; external conformance/runtime
+  pending.

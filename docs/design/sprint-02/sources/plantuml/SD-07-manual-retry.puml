@@ -1,0 +1,65 @@
+@startuml
+title SD-07 — Manual retry
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+actor "User / React" as U
+participant "API Gateway" as G
+participant "Identity Service" as I
+participant "Restoration Service" as R
+database "restoration_db" as RD
+participant "Asset Service" as A
+database "asset_db" as AD
+U -> G : POST /api/restorations/{jobId}/retry (bearer)
+activate G
+G -> I : POST /internal/auth/session/validate
+I --> G : authorized / denied / unavailable
+alt denied
+ G --> U : 401 / 403 / 503
+else authorized
+ G -> R : POST /restorations/{jobId}/retry
+ activate R
+ R -> R : JWT + ROLE_USER; owner from principal
+ R -> RD : Read parent job and pinned model availability
+ RD --> R : parent snapshot
+ alt missing / not owned
+  R --> G : 404
+ else not FAILED / nonretryable / model unavailable
+  R --> G : 409
+ else eligible parent
+  R -> A : GET /internal/assets/{id}?ownerId=...
+  A --> R : available source / error
+  alt source unavailable
+   R --> G : 404 / 409 / 503
+  else source available
+   R -> A : POST /internal/assets/{id}/reservations (new jobId,ownerId)
+   group TX asset: acquire reservation under source lock
+    A -> AD : INSERT or return same reservation
+    AD --> A : commit / conflict
+   end
+   A --> R : 201 / 200 / error
+   alt reservation confirmed
+    group TX restoration: new job, attempt and outbox
+     R -> RD : Recheck parent/model; INSERT fresh PENDING job + retry_of_job_id
+     R -> RD : INSERT attempt 1 + restoration.requested outbox
+     RD --> R : commit / rollback / uncertain
+    end
+    alt commit confirmed
+     R --> G : 202 new jobId + Location; parent unchanged
+    else confirmed rollback; no in-flight acquire
+     R -> A : DELETE /internal/assets/{id}/reservations/{jobId} (new ID)
+     A --> R : best effort release
+     R --> G : 503
+    else ambiguous commit
+     R --> G : 503; reconcile new jobId if known; no blind release
+    end
+   else reservation not confirmed
+    R --> G : error; reconcile ambiguous reservation
+   end
+  end
+ end
+ deactivate R
+ G --> U : response; no automatic POST retry
+end
+deactivate G
+@enduml

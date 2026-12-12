@@ -1,0 +1,33 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.30, nodesep=.35, ranksep=.9, fontname="DejaVu Sans", label="Interservice communication | Approved REST and RabbitMQ paths", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+browser [label="Browser"];
+front [label="React / Nginx\nHTTPS same origin"];
+gateway [label="API Gateway"];
+identity [label="Identity"];
+asset [label="Asset"];
+restoration [label="Restoration"];
+inference [label="Inference\nstateless"];
+broker [label="RabbitMQ\nmedrestore.exchange\n3 business queues + DLQ"];
+s3 [label="SeaweedFS / S3"];
+browser -> front [label="HTTPS"];
+front -> gateway [label="/api"];
+{rank=same; identity; asset; restoration;}
+gateway -> identity [label="9 public +\nsession validation"];
+gateway -> asset [label="6 public"];
+gateway -> restoration [label="5 public"];
+restoration -> asset [constraint=false,label="metadata / reserve / release"];
+asset -> restoration [constraint=false,label="official-result authorization"];
+inference -> asset [constraint=false,label="source bytes /\nresult registration"];
+asset -> s3 [label="private S3 only"];
+restoration -> broker [style=dashed,color="#b45309",label="restoration.requested\nrestoration.completed\nrestoration.failed"];
+broker -> inference [style=dashed,color="#b45309",label="inference.jobs"];
+inference -> broker [constraint=false,style=dashed,color="#b45309",label="inference.started\ninference.succeeded\ninference.failed"];
+broker -> restoration [constraint=false,style=dashed,color="#b45309",label="restoration.events"];
+broker -> asset [constraint=false,style=dashed,color="#b45309",label="asset.events"];
+asset -> broker [style=dashed,color="#b45309",label="asset.deleted\nasset.expired"];
+probe [label="Internal health probe"]; probe -> inference [label="GET /health"];
+{rank=same; probe; inference;}
+legend [shape=note,label="Solid = synchronous; dashed = RabbitMQ.\nJava REST: Eureka; Python: Docker DNS.\nScoped tokens on private business REST. No images or secrets in messages.\nNo public Inference route. Config/discovery and DB links shown in Sprint 1."];
+}

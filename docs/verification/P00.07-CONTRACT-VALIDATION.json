@@ -1,0 +1,24 @@
+{
+  "rest_operations": 28,
+  "public": 20,
+  "private": 8,
+  "service_counts": {
+    "asset-service": 11,
+    "identity-service": 10,
+    "inference-service": 1,
+    "restoration-service": 6
+  },
+  "openapi_component_schemas": 29,
+  "asyncapi_messages": 8,
+  "asyncapi_operations": 16,
+  "json_schema_files": 9,
+  "positive_examples": 185,
+  "negative_examples": 45,
+  "local_reference_resolution": "passed",
+  "official_openapi_validator": "not run",
+  "official_asyncapi_validator": "not run",
+  "runtime": "not run",
+  "previous_files_preserved": 543,
+  "modified_previous_files": 10,
+  "historical_hash_rows": 277
+}

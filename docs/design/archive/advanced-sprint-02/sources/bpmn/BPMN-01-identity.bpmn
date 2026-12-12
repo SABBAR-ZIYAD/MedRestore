@@ -1,0 +1,339 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_BP01" targetNamespace="https://medrestore.local/bpmn/bp01">
+  <bpmn:message id="Message_Request" name="Identity request" />
+  <bpmn:message id="Message_Response" name="Identity response" />
+  <bpmn:collaboration id="Collaboration_BP01">
+    <bpmn:participant id="Participant_Actor" name="Visitor / User / Administrator" />
+    <bpmn:participant id="Participant_System" name="MedRestore" processRef="Process_BP01" />
+    <bpmn:messageFlow id="MessageFlow_Request" sourceRef="Participant_Actor" targetRef="Start" messageRef="Message_Request" name="Identity request" />
+    <bpmn:messageFlow id="MessageFlow_Response" sourceRef="End" targetRef="Participant_Actor" messageRef="Message_Response" name="Identity response" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_BP01" name="BP-01 — Identity and authentication" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_BP01">
+      <bpmn:lane id="Lane_Gateway" name="API Gateway">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Protected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AccessMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ResponseMerge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Respond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Identity" name="Identity Service">
+        <bpmn:flowNodeRef>Action</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Refresh</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Logout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Profile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ActionMerge</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Identity request received">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageDef_Start" messageRef="Message_Request" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Protected" name="Protected request?" gatewayDirection="Diverging">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Validate" name="Validate JWT and active session">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Valid" name="Authorized session?" gatewayDirection="Diverging">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="AccessMerge" gatewayDirection="Converging">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Action" name="Requested operation?" gatewayDirection="Diverging">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Register" name="Register account with USER role">
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Login" name="Verify credentials; issue session and tokens">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Refresh" name="Validate and rotate refresh token">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Logout" name="Revoke current session and refresh tokens">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Profile" name="Consult or update own profile">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="ActionMerge" gatewayDirection="Converging">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="ResponseMerge" gatewayDirection="Converging">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Respond" name="Return success or error">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End" name="Response sent">
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageDef_End" messageRef="Message_Response" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start" targetRef="Protected" />
+    <bpmn:sequenceFlow id="F02" sourceRef="Protected" targetRef="Validate" name="Yes" />
+    <bpmn:sequenceFlow id="F03" sourceRef="Protected" targetRef="AccessMerge" name="No: register / login / refresh" />
+    <bpmn:sequenceFlow id="F04" sourceRef="Validate" targetRef="Valid" />
+    <bpmn:sequenceFlow id="F05" sourceRef="Valid" targetRef="AccessMerge" name="Yes" />
+    <bpmn:sequenceFlow id="F06" sourceRef="Valid" targetRef="ResponseMerge" name="No: reject / fail closed" />
+    <bpmn:sequenceFlow id="F07" sourceRef="AccessMerge" targetRef="Action" />
+    <bpmn:sequenceFlow id="F08" sourceRef="Action" targetRef="Register" name="Register" />
+    <bpmn:sequenceFlow id="F09" sourceRef="Action" targetRef="Login" name="Login" />
+    <bpmn:sequenceFlow id="F10" sourceRef="Action" targetRef="Refresh" name="Refresh" />
+    <bpmn:sequenceFlow id="F11" sourceRef="Action" targetRef="Logout" name="Logout" />
+    <bpmn:sequenceFlow id="F12" sourceRef="Action" targetRef="Profile" name="Profile" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Register" targetRef="ActionMerge" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Login" targetRef="ActionMerge" />
+    <bpmn:sequenceFlow id="F15" sourceRef="Refresh" targetRef="ActionMerge" />
+    <bpmn:sequenceFlow id="F16" sourceRef="Logout" targetRef="ActionMerge" />
+    <bpmn:sequenceFlow id="F17" sourceRef="Profile" targetRef="ActionMerge" />
+    <bpmn:sequenceFlow id="F18" sourceRef="ActionMerge" targetRef="ResponseMerge" />
+    <bpmn:sequenceFlow id="F19" sourceRef="ResponseMerge" targetRef="Respond" />
+    <bpmn:sequenceFlow id="F20" sourceRef="Respond" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_BP01">
+    <bpmndi:BPMNPlane id="Plane_BP01" bpmnElement="Collaboration_BP01">
+      <bpmndi:BPMNShape id="Shape_Participant_Actor" bpmnElement="Participant_Actor" isHorizontal="true">
+        <dc:Bounds x="20" y="35" width="1560" height="48" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_System" bpmnElement="Participant_System" isHorizontal="true">
+        <dc:Bounds x="20" y="105" width="1560" height="680" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Gateway" bpmnElement="Lane_Gateway" isHorizontal="true">
+        <dc:Bounds x="50" y="105" width="1530" height="205" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Identity" bpmnElement="Lane_Identity" isHorizontal="true">
+        <dc:Bounds x="50" y="310" width="1530" height="475" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start">
+        <dc:Bounds x="100" y="211" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="72" y="255" width="94" height="36" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Protected" bpmnElement="Protected" isMarkerVisible="true">
+        <dc:Bounds x="220" y="205" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="191" y="263" width="108" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate" bpmnElement="Validate">
+        <dc:Bounds x="320" y="198" width="188" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Valid" bpmnElement="Valid" isMarkerVisible="true">
+        <dc:Bounds x="552" y="205" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="520" y="263" width="115" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_AccessMerge" bpmnElement="AccessMerge" isMarkerVisible="true">
+        <dc:Bounds x="675" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Action" bpmnElement="Action" isMarkerVisible="true">
+        <dc:Bounds x="675" y="515" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="570" y="562" width="120" height="38" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Register" bpmnElement="Register">
+        <dc:Bounds x="850" y="330" width="240" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Login" bpmnElement="Login">
+        <dc:Bounds x="850" y="415" width="240" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Refresh" bpmnElement="Refresh">
+        <dc:Bounds x="850" y="508" width="240" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Logout" bpmnElement="Logout">
+        <dc:Bounds x="850" y="600" width="240" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Profile" bpmnElement="Profile">
+        <dc:Bounds x="850" y="692" width="240" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ActionMerge" bpmnElement="ActionMerge" isMarkerVisible="true">
+        <dc:Bounds x="1170" y="515" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ResponseMerge" bpmnElement="ResponseMerge" isMarkerVisible="true">
+        <dc:Bounds x="1240" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Respond" bpmnElement="Respond">
+        <dc:Bounds x="1320" y="198" width="155" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="End">
+        <dc:Bounds x="1515" y="211" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1485" y="255" width="98" height="32" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_F01" bpmnElement="F01">
+        <di:waypoint x="138" y="230" />
+        <di:waypoint x="220" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F02" bpmnElement="F02">
+        <di:waypoint x="270" y="230" />
+        <di:waypoint x="320" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="204" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F03" bpmnElement="F03">
+        <di:waypoint x="245" y="205" />
+        <di:waypoint x="245" y="168" />
+        <di:waypoint x="700" y="168" />
+        <di:waypoint x="700" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="383" y="143" width="180" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F04" bpmnElement="F04">
+        <di:waypoint x="508" y="230" />
+        <di:waypoint x="552" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F05" bpmnElement="F05">
+        <di:waypoint x="602" y="230" />
+        <di:waypoint x="675" y="230" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="602" y="204" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F06" bpmnElement="F06">
+        <di:waypoint x="577" y="205" />
+        <di:waypoint x="577" y="135" />
+        <di:waypoint x="1265" y="135" />
+        <di:waypoint x="1265" y="205" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="869" y="111" width="144" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F07" bpmnElement="F07">
+        <di:waypoint x="700" y="255" />
+        <di:waypoint x="700" y="300" />
+        <di:waypoint x="600" y="300" />
+        <di:waypoint x="600" y="540" />
+        <di:waypoint x="675" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F08" bpmnElement="F08">
+        <di:waypoint x="700" y="515" />
+        <di:waypoint x="700" y="362" />
+        <di:waypoint x="850" y="362" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="748" y="335" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F09" bpmnElement="F09">
+        <di:waypoint x="725" y="540" />
+        <di:waypoint x="755" y="540" />
+        <di:waypoint x="755" y="447" />
+        <di:waypoint x="850" y="447" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="771" y="420" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F10" bpmnElement="F10">
+        <di:waypoint x="725" y="540" />
+        <di:waypoint x="850" y="540" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="758" y="515" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F11" bpmnElement="F11">
+        <di:waypoint x="725" y="540" />
+        <di:waypoint x="755" y="540" />
+        <di:waypoint x="755" y="632" />
+        <di:waypoint x="850" y="632" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="772" y="605" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F12" bpmnElement="F12">
+        <di:waypoint x="700" y="565" />
+        <di:waypoint x="700" y="724" />
+        <di:waypoint x="850" y="724" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="748" y="697" width="70" height="16" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F13" bpmnElement="F13">
+        <di:waypoint x="1090" y="362" />
+        <di:waypoint x="1195" y="362" />
+        <di:waypoint x="1195" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F14" bpmnElement="F14">
+        <di:waypoint x="1090" y="447" />
+        <di:waypoint x="1140" y="447" />
+        <di:waypoint x="1140" y="540" />
+        <di:waypoint x="1170" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F15" bpmnElement="F15">
+        <di:waypoint x="1090" y="540" />
+        <di:waypoint x="1170" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F16" bpmnElement="F16">
+        <di:waypoint x="1090" y="632" />
+        <di:waypoint x="1140" y="632" />
+        <di:waypoint x="1140" y="540" />
+        <di:waypoint x="1170" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F17" bpmnElement="F17">
+        <di:waypoint x="1090" y="724" />
+        <di:waypoint x="1195" y="724" />
+        <di:waypoint x="1195" y="565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F18" bpmnElement="F18">
+        <di:waypoint x="1220" y="540" />
+        <di:waypoint x="1300" y="540" />
+        <di:waypoint x="1300" y="282" />
+        <di:waypoint x="1265" y="282" />
+        <di:waypoint x="1265" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F19" bpmnElement="F19">
+        <di:waypoint x="1290" y="230" />
+        <di:waypoint x="1320" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_F20" bpmnElement="F20">
+        <di:waypoint x="1475" y="230" />
+        <di:waypoint x="1515" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_Request" bpmnElement="MessageFlow_Request">
+        <di:waypoint x="119" y="83" />
+        <di:waypoint x="119" y="211" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow_Response" bpmnElement="MessageFlow_Response">
+        <di:waypoint x="1534" y="211" />
+        <di:waypoint x="1534" y="83" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

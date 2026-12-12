@@ -1,0 +1,5 @@
+digraph G {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=17, labelloc=t, pad=.25, nodesep=.32, ranksep=.5]; node [shape=box,style="rounded,filled",fillcolor="#f8fafc",color="#64748b",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"]; edge [fontname="DejaVu Sans",fontsize=10,color="#475569",arrowsize=.7];
+rankdir=TB; label="T1.13 | End-to-end restoration workflow";
+a [label="1. Identity — Authenticate and issue JWT"]; b [label="2. Asset — Validate and store source image"]; c [label="3. Restoration — Verify ownership, resolve model,\npersist job + outbox; return HTTP 202"]; d [label="4. RabbitMQ — Deliver restoration command",fillcolor="#fffbeb"]; e [label="5. Inference — Retrieve source, preprocess, run model",fillcolor="#eff6ff"]; f [label="6. Asset — Idempotently register result"]; g [label="7. RabbitMQ — Deliver success event",fillcolor="#fffbeb"]; h [label="8. Restoration — Update COMPLETED; publish terminal event"]; i [label="9. Frontend — Poll status, preview and download",fillcolor="#ecfdf5"]; a->b->c; c->d->e [style=dashed,color="#b45309"]; e->f; f->g->h [style=dashed,color="#b45309"]; h->i;
+}

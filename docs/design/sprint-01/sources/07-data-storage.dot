@@ -1,0 +1,5 @@
+digraph G {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=17, labelloc=t, pad=.25, nodesep=.32, ranksep=.5]; node [shape=box,style="rounded,filled",fillcolor="#f8fafc",color="#64748b",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"]; edge [fontname="DejaVu Sans",fontsize=10,color="#475569",arrowsize=.7];
+rankdir=TB; label="T1.7 | Logical database and binary storage ownership";
+id [label="Identity Service",fillcolor="#ecfdf5"]; asset [label="Asset Service",fillcolor="#ecfdf5"]; rest [label="Restoration Service",fillcolor="#ecfdf5"]; worker [label="Inference Service",fillcolor="#eff6ff"]; subgraph cluster_pg {label="PostgreSQL 17 — one container, separate credentials"; color="#2563eb"; a [label="identity_db\n5 tables",shape=cylinder]; b [label="asset_db\n3 tables",shape=cylinder]; c [label="restoration_db\n4 tables",shape=cylinder]; {rank=same;a;b;c;}} s [label="SeaweedFS (S3-compatible)\nOriginal + restored images",shape=cylinder,fillcolor="#eff6ff"]; w [label="Versioned checkpoint mount\nRead-only",shape=note,fillcolor="#eff6ff"]; id->a; asset->b; rest->c; asset->s; worker->w; {rank=same;id;asset;rest;worker;}
+}

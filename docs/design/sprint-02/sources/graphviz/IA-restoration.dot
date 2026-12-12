@@ -1,0 +1,71 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.30, nodesep=.35, ranksep=.65, fontname="DejaVu Sans", label="IA-restoration | Restoration Service — component architecture", labelloc=t, fontsize=20, splines=polyline];
+node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#64748b", margin=".12,.08"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#475569", arrowsize=.7];
+subgraph cluster_boundary {label="HTTP boundary / cross-cutting";color="#94a3b8";style=rounded;
+security [label="JWT + RBAC / scoped token"];
+dto [label="DTOs / Mapper / Bean Validation"];
+errors [label="Problem Details"];
+cfg [label="Config Client / Actuator"];
+}
+subgraph cluster_controller {label="Public and private controllers";color="#94a3b8";style=rounded;
+RestorationController [label="RestorationController"];
+ModelController [label="ModelController"];
+InternalRestorationController [label="InternalRestorationController"];
+}
+subgraph cluster_app {label="Application / job transaction boundary";color="#94a3b8";style=rounded;
+JobService [label="JobService"];
+RetryService [label="RetryService"];
+ModelService [label="ModelService"];
+RecoveryScheduler [label="RecoveryScheduler"];
+OutcomeConsumer [label="OutcomeConsumer"];
+AssetEventConsumer [label="AssetEventConsumer"];
+OutboxPublisher [label="OutboxPublisher"];
+}
+subgraph cluster_persist {label="Repositories / owned persistence";color="#94a3b8";style=rounded;
+JobRepository [label="JobRepository"];
+AttemptRepository [label="AttemptRepository"];
+ModelRepository [label="ModelRepository"];
+OutboxRepository [label="OutboxRepository"];
+entities [label="RestorationJob · ProcessingAttempt\nModelVersion · OutboxMessage"];
+db [label="restoration_db (Flyway)"];
+}
+subgraph cluster_adapters {label="External adapters";color="#94a3b8";style=rounded;
+AssetClient [label="AssetClient"];
+asset [label="Asset / source + reservation REST"];
+broker [label="RabbitMQ"];
+}
+security -> RestorationController;
+security -> ModelController;
+security -> InternalRestorationController;
+dto -> RestorationController;
+dto -> ModelController;
+dto -> InternalRestorationController;
+RestorationController -> JobService;
+RestorationController -> RetryService;
+ModelController -> ModelService;
+InternalRestorationController -> JobService [label="official result check"];
+RetryService -> JobService [label="new manual retry / next attempt"];
+RecoveryScheduler -> RetryService [label="10s / 60s deadline"];
+OutcomeConsumer -> JobService [label="fence / state transition"];
+AssetEventConsumer -> JobService [label="availability only"];
+JobService -> JobRepository [label="job row lock"];
+JobService -> AttemptRepository;
+JobService -> ModelService [label="pinned version"];
+ModelService -> ModelRepository;
+JobService -> OutboxRepository [label="atomic job + event"];
+JobService -> AssetClient [label="reserve before commit"];
+AssetClient -> asset [label="Eureka REST"];
+OutboxPublisher -> OutboxRepository [label="eligible / 1s"];
+OutboxPublisher -> broker [label="confirmed publication"];
+broker -> OutcomeConsumer [label="inference.*"];
+broker -> AssetEventConsumer [label="asset.*"];
+JobRepository -> entities;
+AttemptRepository -> entities;
+ModelRepository -> entities;
+OutboxRepository -> entities;
+entities -> db;
+RestorationController -> errors [style=dashed,label="error mapping",constraint=false];
+cfg -> JobService [style=dashed,label="configuration / health"];
+notes [shape=note,fillcolor="#fff7ed",label="Three attempts total; backoffs 5s / 15s; PENDING queue wait excluded.\nNo lease or claim API; attempt-number fencing.\nNo remote I/O under job lock; no binary data storage.\nTerminal job immutable except availability flags; V10 model pins pending."];
+}

@@ -1,0 +1,100 @@
+# MedRestore — implementation log
+
+Append one entry per approved substep. This file is the current implementation record; `docs/verification/PROGRESS.md` is the preserved P00.09 snapshot. Never rewrite historical results to look like execution evidence.
+
+## 2026-12-07 — Handoff created (documentation only)
+
+- P00.01–P00.09 local design prepared: five locally complete, four conditional. See P00.09 report and G00; all 66 runtime verification statuses NOT RUN.
+- User clarified greenfield: old source code no longer exists. No migration/recovery tasks. DL teammate owns fresh models and real inference deliverables; frontend external. Backend-only Java/infrastructure and integration scope confirmed.
+- P02.01 proposed in chat, environment commands supplied, no terminal outputs received. No actual workspace/repo setup or code/test execution asserted. Start substep A, read-only environment audit.
+- Handoff preserves two original supplied Markdown files and all previous P00.09 documentation. Added supervised agent instructions, scope supplement, task tracker and guide. Proposed choices needing approval: package group, exact verified pins, standalone TLS edge packaging, mock fixture implementation. No new technical contract or requirement introduced.
+- G00 remains OPEN; EC-07/10/13 and dedicated diagram/spec validation pending. External ownership changes recorded in supplement; no old repo access required. Any dependent work with an unresolved applicable gate requires recorded user review/exception.
+
+## 2026-12-07 — P02.01 substeps A–B
+
+- **User approval:** explicit chat approval for P02.01A, followed by explicit approval for P02.01B.
+- **A — environment inspection:** workspace confirmed at `Z:\Projects\MedRestore Backend`; no Git repository existed. `javac` 21.0.10, Maven 3.9.14 running on Java 21.0.10, Git 2.53.0, Docker 29.6.2 and Docker Compose 5.3.1 were available; Docker daemon 29.6.2 responded. Plain `java` resolves to Java 8 because Oracle `java8path` precedes JDK 21 on PATH, while `JAVA_HOME`, `javac` and Maven resolve to JDK 21. No environment changes or installations were made.
+- **B — repository/layout:** initialized a fresh Git repository on branch `main`; preserved all imported documentation; created the approved empty backend, infrastructure, configuration, test and workflow directories; added root `.gitignore` for Maven/Java output, IDE metadata, local environment files, credentials, runtime data and local analysis output. No Java, Python, frontend, credentials or commit created.
+- **Commands/results:** environment/version commands and Docker daemon check exited successfully; `git init -b main` succeeded; 15 approved directories were created or confirmed. Repository had no commits at this point.
+- **Tests:** no application tests applicable; no application code exists. Ignore-rule and repository-status verification performed after the documentation update.
+- **Open item:** direct `java` PATH resolution should be corrected or explicitly scoped before build tooling relies on it. Exact Spring Boot/Cloud/springdoc versions remain conditional for P02.01C.
+- **Next proposed substep:** P02.01C, read-only official compatibility/resolvability research followed by recording exact approved pins; not started.
+
+## Entry template (append below)
+
+```text
+Date / task / substep:
+User approval reference:
+Status / scope:
+Files changed:
+Commands / actual exit codes:
+Tests passed / failed / skipped / not run:
+Evidence path / commit if authorized:
+Decisions / ADRs / open issues:
+Requirement IDs updated (only with actual evidence):
+Next proposed task (not started):
+```
+
+## 2026-12-11 — P02.01C version research and artifact checks
+
+- **User approval:** user directed step-by-step execution after the proposed P02.01C scope, with review before the next step.
+- **Scope:** official Boot/Cloud/springdoc compatibility, local Java/Maven state and Maven Central artifact resolution. No application code, POM, wrapper, install or global PATH change.
+- **Files changed:** `docs/decisions/VERSION-MANIFEST.md`, this log and `TASK-TRACKER.md`.
+- **Commands/results:** `java -version` = Java 8; `javac -version` = 21.0.10; `mvn -version` = 3.9.14 on Java 21.0.10. Maven `dependency:get` for Boot parent 4.1.3, Cloud BOM 2025.1.5 and springdoc WebMVC UI 3.2.1 direct artifacts: each exit 0. Transitive resolution of Boot WebMVC 4.1.3, springdoc 3.2.1, Cloud Eureka Server 5.0.4, Config 5.0.7 and Gateway WebFlux 5.0.5: each exit 0. Exploratory Eureka 5.0.5: exit 1, artifact absent; corrected against Cloud BOM's Netflix 5.0.4.
+- **Tests:** no compilation, six-module effective POM, application tests or startup: no project POM or code exists. EC-13 remains conditional; G00 open. No requirement row marked runtime verified.
+- **Evidence:** [version manifest](../decisions/VERSION-MANIFEST.md) includes official source links, selected candidates, commands and limitations. Review the installed Oracle JDK versus baseline Temurin preference when packaging.
+- **Next proposed substep:** P02.01D parent POM and Maven wrapper, after user review and separate approval. No work on D started.
+
+## 2026-12-12 — P02.01D Maven parent and wrapper
+
+- **User approval:** explicit instruction to begin coding after review of P02.01C.
+- **Scope/files:** added root `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`; updated version manifest, tracker and this log. No service source or module POM created.
+- **Decision:** `ma.medrestore:medrestore-parent:0.1.0-SNAPSHOT`, packaging `pom`, Java release 21, Boot 4.1.3 and Cloud 2025.1.5 BOM imports, managed compiler 3.14.1, Surefire 3.5.4 and Boot plugin 4.1.3. The `ma.medrestore` group is the execution guide's suggested group; review before modules. No module declarations until module POMs exist, so the parent remains valid alone.
+- **Commands/results:** initial unquoted wrapper generation split `-Dmaven=3.9.14` in PowerShell and exited 1; rerun with quoted arguments exited 0. `.\mvnw.cmd -version` exited 0, Maven 3.9.14 on Java 21.0.10. `.\mvnw.cmd -N -B -ntp help:effective-pom '-Doutput=target/effective-pom.xml'` exited 0. `.\mvnw.cmd -N -B -ntp validate` exited 0.
+- **Tests/limits:** parent-only Maven validation, no application compile/test or runtime checks. Plain `java` still resolves Java 8; wrapper uses Java 21 through `JAVA_HOME`. EC-13 and G00 remain open. No requirement runtime status changed.
+- **Next proposed substep:** P02.01E, first business module only (Identity), after user review and separate approval.
+
+## 2026-12-12 — P02.01E Identity scaffold
+
+- **User approval:** explicit “next” after P02.01D review; scope limited to first business module.
+- **Files:** added `services/identity-service/pom.xml`, `src/main/java/ma/medrestore/identity/IdentityApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/identity/IdentityApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** minimal Spring Boot 4.1.3 WebMVC application named `identity-service`, with starter test dependency and executable JAR repackaging. No auth, DB, routes, migrations or infrastructure configuration yet. The test verifies the isolated Spring application context starts without those unbuilt dependencies.
+- **Command/result:** `.\mvnw.cmd -B -ntp -pl services/identity-service -am clean verify` exited 0. Reactor parent and Identity SUCCESS; one test run, zero failures/errors/skips; JAR repackaged. Compiler used Java release 21.
+- **Limit:** Mockito/Byte Buddy emitted dynamic agent warnings during the test; no test failure. Address if future JDK/build policy requires explicit agent setup. No service HTTP startup, runtime integration or contract compliance claimed. Requirement runtime statuses unchanged.
+- **Next proposed substep:** P02.01E Asset scaffold only, after user review and separate approval.
+
+## 2026-12-12 — P02.01E Asset scaffold
+
+- **User approval:** explicit “next” after Identity scaffold review; scope limited to Asset module.
+- **Files:** added `services/asset-service/pom.xml`, `src/main/java/ma/medrestore/asset/AssetApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/asset/AssetApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** minimal Spring Boot 4.1.3 WebMVC application named `asset-service`, with starter test dependency and executable JAR repackaging. No asset routes, database, S3, AMQP or migrations yet. Test verifies the isolated Spring context starts.
+- **Command/result:** `.\mvnw.cmd -B -ntp -pl services/asset-service -am clean verify` exited 0. Parent and Asset SUCCESS; one test run, zero failures/errors/skips; executable JAR repackaged. Compiler used Java release 21.
+- **Limit:** Mockito/Byte Buddy dynamic agent warning also appeared; no test failure. Identity was not rerun by this targeted reactor command. No HTTP startup or contract/runtime verification claimed; requirement statuses unchanged.
+- **Next proposed substep:** P02.01E Restoration scaffold only, after user review and separate approval.
+
+## 2026-12-12 — P02.01E Restoration scaffold
+
+- **User approval:** explicit “next” after Asset scaffold review; scope limited to Restoration module.
+- **Files:** added `services/restoration-service/pom.xml`, `src/main/java/ma/medrestore/restoration/RestorationApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/restoration/RestorationApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** minimal Spring Boot 4.1.3 WebMVC application named `restoration-service`, with starter test dependency and executable JAR repackaging. No REST routes, database, RabbitMQ, models, job logic or migrations yet. Test verifies the isolated Spring context starts.
+- **Command/result:** `.\mvnw.cmd -B -ntp -pl services/restoration-service -am clean verify` exited 0. Parent and Restoration SUCCESS; one test run, zero failures/errors/skips; executable JAR repackaged. Compiler used Java release 21.
+- **Limit:** Mockito/Byte Buddy dynamic agent warning appeared; no test failure. Identity and Asset were not rerun by this targeted command. No HTTP startup or contract/runtime verification claimed; requirement statuses unchanged.
+- **Next proposed substep:** P02.01F Discovery Server scaffold only, after user review and separate approval.
+
+## 2026-12-12 — P02.01F Discovery Server scaffold
+
+- **User approval:** explicit “next” after Restoration scaffold review; scope limited to Discovery Server.
+- **Files:** added `infrastructure/discovery-server/pom.xml`, `src/main/java/ma/medrestore/discovery/DiscoveryServerApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/discovery/DiscoveryServerApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** Spring Cloud Netflix Eureka Server with `@EnableEurekaServer`, port 8761, local self-registration and registry fetch disabled. Test loads the Spring context and verifies an `EurekaServerContext` bean; executable JAR repackaging enabled. No client registration or network integration test yet.
+- **Commands/results:** first `.\mvnw.cmd -B -ntp -pl infrastructure/discovery-server -am clean verify` exited 1 at test compilation because the test imported `EurekaServerContext` from the wrong package. Inspected resolved Eureka JARs, corrected import to `com.netflix.eureka.EurekaServerContext`, reran the same command: exit 0, one test passed, zero failures/errors/skips; JAR repackaged.
+- **Warnings/limits:** context startup logged no Bean Validation provider, development LoadBalancer cache, and Mockito/Byte Buddy dynamic agent warning. These did not fail the scaffold test; production configuration and actual service discovery remain for P02.06. No requirement runtime status changed.
+- **Next proposed substep:** P02.01F Config Server scaffold only, after user review and separate approval.
+
+## 2026-12-12 — P02.01F Config Server scaffold
+
+- **User approval:** explicit “next” after Discovery Server scaffold review; scope limited to Config Server.
+- **Files:** added `infrastructure/config-server/pom.xml`, `src/main/java/ma/medrestore/config/ConfigServerApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/config/ConfigServerApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** Spring Cloud Config Server in native filesystem mode on port 8888, using `CONFIG_REPO_PATH` or `config-repo` relative to the process working directory. The empty repository contents and mount/runtime path are to be supplied and verified in P02.06; no secrets added. Test verifies a native `EnvironmentRepository` bean loads. Executable JAR repackaging enabled.
+- **Command/result:** `.\mvnw.cmd -B -ntp -pl infrastructure/config-server -am clean verify` exited 0. Parent and Config SUCCESS; one test run, zero failures/errors/skips; executable JAR repackaged. Compiler used Java release 21.
+- **Limits:** Mockito/Byte Buddy dynamic agent warning appeared; no failure. No actual config file retrieval, service client integration, or private-network enforcement tested. Other modules were not rerun by this targeted command; requirement statuses unchanged.
+- **Next proposed substep:** P02.01G Gateway scaffold only, after user review and separate approval.

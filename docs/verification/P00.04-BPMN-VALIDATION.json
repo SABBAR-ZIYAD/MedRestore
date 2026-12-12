@@ -1,0 +1,115 @@
+{
+  "models": [
+    {
+      "model": "BPMN-01-identity",
+      "participants": 3,
+      "lanes": 2,
+      "nodes": 23,
+      "sequence_flows": 26,
+      "message_flows": 7,
+      "timer_starts": 0,
+      "png_dimensions": [
+        2360,
+        1824
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-02-assets",
+      "participants": 3,
+      "lanes": 1,
+      "nodes": 15,
+      "sequence_flows": 19,
+      "message_flows": 4,
+      "timer_starts": 0,
+      "png_dimensions": [
+        2360,
+        1213
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-03-restoration",
+      "participants": 5,
+      "lanes": 3,
+      "nodes": 66,
+      "sequence_flows": 55,
+      "message_flows": 21,
+      "timer_starts": 2,
+      "png_dimensions": [
+        3080,
+        2611
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-04-results",
+      "participants": 4,
+      "lanes": 2,
+      "nodes": 21,
+      "sequence_flows": 22,
+      "message_flows": 10,
+      "timer_starts": 0,
+      "png_dimensions": [
+        2600,
+        1653
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-05-retry",
+      "participants": 5,
+      "lanes": 2,
+      "nodes": 43,
+      "sequence_flows": 38,
+      "message_flows": 13,
+      "timer_starts": 2,
+      "png_dimensions": [
+        3080,
+        1962
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-06-retention",
+      "participants": 4,
+      "lanes": 2,
+      "nodes": 42,
+      "sequence_flows": 37,
+      "message_flows": 9,
+      "timer_starts": 4,
+      "png_dimensions": [
+        3080,
+        1851
+      ],
+      "status": "PASS local structural/DI checks"
+    },
+    {
+      "model": "BPMN-07-admin",
+      "participants": 3,
+      "lanes": 1,
+      "nodes": 14,
+      "sequence_flows": 15,
+      "message_flows": 6,
+      "timer_starts": 0,
+      "png_dimensions": [
+        2600,
+        1053
+      ],
+      "status": "PASS local structural/DI checks"
+    }
+  ],
+  "rabbitmq_routing_keys": [
+    "asset.deleted",
+    "asset.expired",
+    "inference.failed",
+    "inference.started",
+    "inference.succeeded",
+    "restoration.completed",
+    "restoration.failed",
+    "restoration.requested"
+  ],
+  "local_validation": "PASS",
+  "bpmn_io_import": "NOT RUN",
+  "omg_xsd_validation": "NOT RUN"
+}

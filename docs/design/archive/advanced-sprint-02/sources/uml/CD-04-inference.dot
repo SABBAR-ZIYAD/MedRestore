@@ -1,0 +1,24 @@
+digraph Inference {
+ graph [rankdir=TB, bgcolor="white", pad=.25, nodesep=.35, ranksep=.65, label="CD-04 — Inference Service | Stateless class model", labelloc=t, fontsize=20, fontname="DejaVu Sans"];
+ node [shape=record, style=filled, fillcolor="#eff6ff", color="#64748b", fontname="DejaVu Sans", fontsize=10];
+ edge [color="#64748b", fontname="DejaVu Sans", fontsize=9, arrowhead=vee];
+ P [label="{«application service»\nInferenceProcessor|+ execute(command): ProcessingOutcome}"];
+ Pre [label="{ImagePreprocessor|+ prepare(binary): Tensor}"];
+ Post [label="{ImagePostprocessor|+ encode(output): bytes}"];
+ Reg [label="{ModelRegistry|− loadedModels: Map|+ resolve(ref): RestorationModel}"];
+ M [label="{«interface»\nRestorationModel|+ restore(input): Tensor}"];
+ D [label="{DnCNNAdapter|+ restore(input): Tensor}"];
+ L [label="{LightUNetAdapter|+ restore(input): Tensor}"];
+ A [label="{«interface»\nAssetClient|+ retrieve(command): bytes\l+ register(command, png): UUID\l}"];
+ O [label="{«interface»\nOutcomePublisher|+ started(command)\l+ publish(outcome)\l}"];
+ C [fillcolor="#f0fdf4", label="{«message DTO»\nProcessingCommand|jobId: UUID\lattemptNumber: int\lsourceAssetId: UUID\lmodel: ModelReference\lcorrelationId: UUID\l}"];
+ R [fillcolor="#f0fdf4", label="{«value object»\nProcessingOutcome|jobId: UUID\lattemptNumber: int\lresultAssetId: UUID [0..1]\ldurationMs: long [0..1]\lerrorCode: string [0..1]\lretryable: bool [0..1]\lcorrelationId: UUID\l}"];
+ Ref [fillcolor="#f0fdf4", label="{«value object»\nModelReference|name: string\lversion: string\l}"];
+ {rank=source; P;}
+ {rank=same; A; Pre; Reg; Post; O;}
+ P -> C [style=dashed,label="consumes"]; P -> R [style=dashed,label="produces"];
+ P -> {A Pre Reg Post O} [style=dashed];
+ C -> Ref [label="1",arrowhead=none]; Reg -> Ref [style=dashed]; Reg -> M [style=dashed,label="resolves"];
+ D -> M [style=dashed,arrowhead=empty]; L -> M [style=dashed,arrowhead=empty];
+ {rank=same; D; L;}
+}

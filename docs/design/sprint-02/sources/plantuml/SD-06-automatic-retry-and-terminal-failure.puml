@@ -1,0 +1,63 @@
+@startuml
+title SD-06 — Automatic retry and terminal failure
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+participant "Inference Service" as W
+queue "RabbitMQ" as Q
+participant "Restoration Service" as R
+database "restoration_db" as RD
+participant "Scheduler / publisher" as T
+participant "Asset Service" as A
+database "asset_db" as AD
+loop current business attempt (1 to 3 total)
+ alt worker reports failure
+  W ->> Q : inference.failed (jobId,attempt,errorCode,retryable)
+  Q --> W : positive routable confirm
+  W ->> Q : ACK original delivery
+  Q ->> R : deliver inference.failed
+ else deadline recovery
+  T -> R : Scan PROCESSING every 10s (local scheduler)
+  R -> RD : find candidates older than 60s
+  RD --> R : candidates (PENDING queue wait excluded)
+ end
+ activate R
+ group TX restoration: job lock and attempt fence
+  R -> RD : Verify current eligible attempt; classify failure independently
+  alt stale / duplicate / no longer eligible for transition
+   RD --> R : commit no-op
+  else retryable and attempt < 3
+   R -> RD : close attempt FAILED; job PENDING; next attempt + request outbox
+   RD --> R : commit; available_at = now + 5s / 15s
+  else permanent failure or exhausted attempts
+   R -> RD : close attempt; job FAILED + terminalAt + restoration.failed outbox
+   RD --> R : commit
+  end
+ end
+ opt broker-triggered transition
+  R ->> Q : ACK after commit (including no-op)
+ end
+ deactivate R
+ alt retry committed
+  T -> R : eligible outbox poll (delay reached)
+  R ->> Q : restoration.requested (same job, next attempt)
+  Q --> R : positive routable confirm
+  R -> RD : mark published (separate TX)
+  Q ->> W : next attempt delivery
+ else terminal failure committed
+  R ->> Q : restoration.failed (outbox publish)
+  Q --> R : positive routable confirm
+  R -> RD : mark published (separate TX)
+  Q ->> A : deliver restoration.failed
+  activate A
+  group TX asset: lock source and release reservation once
+   A -> AD : update temporary expiry max(existing, terminalAt+24h)
+   AD --> A : commit / duplicate no-op
+  end
+  A ->> Q : ACK after commit
+  deactivate A
+ else no-op
+  R -> R : no new attempt or terminal event
+ end
+end
+@enduml
