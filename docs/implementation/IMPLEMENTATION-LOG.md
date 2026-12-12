@@ -155,3 +155,10 @@ Next proposed task (not started):
 - **Files:** added private `storage` network, pinned SeaweedFS service/volume, ignored credential generation and idempotent private-bucket init scripts; updated tracker, manifest and [runtime evidence](../verification/runtime/P02.05-SEAWEEDFS.md).
 - **Results:** official 4.57 image pulled and started; authenticated bucket create/put/get/delete passed; wrong and anonymous reads returned 403; a different bucket creation was denied; object persisted across restart; deleted object returned 404. Compose config exit 0 and no host port published.
 - **Limits:** Java AWS SDK integration and app-level ownership remain later work. Local credentials and test files stayed ignored; no volume deleted.
+
+## 2026-12-12 — P02.06 live Discovery and Config increment
+
+- **Authorization:** user approved unattended work and separate pushes through P02.08.
+- **Files:** added five nonsecret native config files, Config/Eureka clients to four Java modules, strict imports, isolated test configs; updated tracker and [live evidence](../verification/runtime/P02.06-CLOUD.md).
+- **Results:** first reactor exit 1 correctly exposed missing Config Server in old context tests. After test isolation, full clean verify exit 0 with six passing tests. Packaged Config Server returned two property sources for all four clients; Eureka listed all four UP on ports 8080–8083. A client pointed to unavailable Config Server exited 1. Six test processes were stopped.
+- **Limits:** service secret injection and missing-key fail-fast from P02.02 remain open; Compose container networking/mounts follow in P02.07. No business endpoints or requirements claimed.
