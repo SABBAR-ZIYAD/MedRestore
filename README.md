@@ -4,6 +4,10 @@ Greenfield Java 21 backend foundation for MedRestore. This repository has six Sp
 
 ## Modules
 
+## MVP execution order
+
+This is a one-week school-project MVP. Follow the [MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md): complete Identity, then Asset, then Restoration, then Gateway, then integrate the teammate's Python worker, and add Caddy at the end. The repository's broader design documents preserve future requirements, but they do not mean that production-scale hardening is part of this week's deliverable.
+
 | Module | Role | Current state |
 |---|---|---|
 | `services/identity-service` | Identity and sessions | WebMVC context scaffold only |
@@ -43,6 +47,6 @@ Copy `.env.example` to ignored `.env` and set strong disposable lab values. See 
 docker compose -p medrestore-lab up -d --build
 ```
 
-The base profile publishes no host ports. The standalone Nginx `edge` profile requires local TLS certificate/key files and has not been runtime verified. Its intended binding is loopback `127.0.0.1:8443`; no public API routes have been configured in Gateway yet. [Compose evidence](docs/verification/runtime/P02.07-COMPOSE.md) records the current topology.
+The base profile publishes no host ports. The existing Nginx edge definition is retained as historical foundation work; the MVP edge will use lightweight Caddy after the application services and Gateway are complete. No public API routes have been configured in Gateway yet. [Compose evidence](docs/verification/runtime/P02.07-COMPOSE.md) records the current topology.
 
 Follow [AGENTS.md](AGENTS.md) for project scope and work review. Do not put real credentials, keys, model weights or patient data in this repository.

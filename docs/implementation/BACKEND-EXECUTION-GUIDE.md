@@ -1,5 +1,7 @@
 # Backend execution guide — start coding
 
+> **Active execution mode:** one-week school-project MVP. Follow [MVP-EXECUTION-PLAN.md](MVP-EXECUTION-PLAN.md). Implement one service at a time: Identity, Asset, Restoration, Gateway, Python worker integration, then Caddy and final MVP verification. The detailed original task IDs remain for traceability, but they are not permission to expand the MVP into a production system.
+
 Read [AGENTS](../../AGENTS.md) and [current scope](BACKEND-HANDOFF.md). The [task tracker](TASK-TRACKER.md) adapts all 77 stable original IDs; detailed original acceptance criteria and 28 E2E scenarios remain in the [original plan](../decisions/IMPLEMENTATION-PLAN.md). This is not a new design phase. Execute one supervised increment at a time; no autonomous backlog run.
 
 ## 1. First milestone P02.01 — greenfield monorepo
@@ -63,7 +65,7 @@ External Inference and frontend can later be integrated via team-approved packag
 
 | Phase | Sequence / exit criteria |
 |---|---|
-| 02 Foundation | P02.02 secrets/key/cert setup → .03 PostgreSQL isolation → .04 real broker topology + EC-07 delivery test → .05 private SeaweedFS → .06 real discovery/config → .07 Compose/TLS edge → .08 backend CI/version manifest → .09 optional observability. G02-backend: actual reproducible six-Java-app build, private infra, network/credential isolation, tested pins; external components tracked separately. |
+| MVP order | Finish Identity vertical slice → Asset vertical slice → Restoration vertical slice → Gateway routes/security → teammate Python worker integration → Caddy HTTPS edge → happy-path and focused failure verification. Infrastructure P02.03–08 already prepared; remaining foundation fixes are handled only when they unblock the MVP. |
 | 03 Identity | .01 schema/role seed, .02 registration/login DTOs, .03 JWT/session/refresh, .04 CSRF/cookies/logout, .05 internal session check, .06 profile/admin, .07 bootstrap/rate limits, .08 tests. G03 ten Java contracts, real DB constraints, revocation and security evidence. |
 | 04 Asset | .01 schema/S3, .02 secure upload and EXIF, .03 metadata/read/list and authority, .04 reserve/release, .05 worker binary/result routes, .06 delete lifecycle, .07 retention/terminal consumer, .08 outbox, .09 tests. G04 real DB/S3 ownership, concurrency and retention checks. |
 | 05 Restoration | .01 schema (verified model seed only), .02 model catalogue, .03 submit/outbox/reserve, .04 status/history, .05 outbox publisher, .06 outcomes/fencing, .07 timeout/retries, .08 official authorization/deletion events, .09 tests. G05 real DB/RabbitMQ/Asset plus isolated mock outcomes; no real model claim. |

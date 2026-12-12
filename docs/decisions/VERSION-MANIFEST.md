@@ -14,6 +14,7 @@
 | SeaweedFS | 4.57, image digest `sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f` | [Release](https://github.com/seaweedfs/seaweedfs/releases/tag/4.57), [S3 credentials](https://github.com/seaweedfs/seaweedfs/wiki/S3-Credentials); local authenticated private-bucket CRUD, denied access and restart persistence passed. [Evidence](../verification/runtime/P02.05-SEAWEEDFS.md). Java AWS SDK behavior remains untested. |
 | Java runtime image | `eclipse-temurin:21.0.13.1_2-jre-ubi9-minimal`, digest `sha256:8ab387409bc527261162095ad1693b463c69380684645da5119d39ee32a36e94` | [Official image](https://hub.docker.com/_/eclipse-temurin); six local images built and started in private Compose. [Evidence](../verification/runtime/P02.07-COMPOSE.md). |
 | Nginx TLS edge | `nginx:1.30.9-alpine`, digest `sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5` | [Stable release](https://nginx.org/en/download.html); image pulled, Compose profile parsed, but TLS runtime untested pending local certificates. |
+| MVP edge proxy | Caddy selected by user for the one-week MVP because it is lightweight and simpler to configure; exact image/version will be pinned when the edge step begins after Gateway. | Not implemented or runtime-tested yet. The existing Nginx pin remains historical foundation evidence and is not the active MVP choice. |
 
 ## Checks and limits
 

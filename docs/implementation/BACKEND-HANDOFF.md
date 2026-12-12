@@ -1,6 +1,10 @@
 # MedRestore — backend implementation handoff
 
-**Revision:** backend scope supplement 1.0 · 2026-12-07 · **State:** ready for supervised foundation work; G00 formally open; P02.01 not verified. This is the current execution authority, not a report of software built.
+**Revision:** backend scope supplement 1.1 · 2026-12-12 · **State:** one-week school-project MVP execution; G00 formally open. See the [MVP execution plan](MVP-EXECUTION-PLAN.md) for the active implementation order. This is the current execution authority, not a claim that the full design is implemented.
+
+## Current MVP direction
+
+The supervising user narrowed the immediate objective to a small, demonstrable school-project MVP deliverable within one week. The active coding order is Identity → Asset → Restoration → Gateway → teammate Python worker integration → Caddy → MVP verification. Complete each service's usable vertical slice before starting the next one. The larger design, contracts and security boundaries remain the reference; production-grade hardening and formal gate work are deferred unless required by the MVP happy path.
 
 ## 1. What changed after P00.09
 
