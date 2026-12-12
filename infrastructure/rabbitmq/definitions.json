@@ -1,0 +1,24 @@
+{
+  "vhosts": [{"name": "medrestore"}],
+  "exchanges": [
+    {"name": "medrestore.exchange", "vhost": "medrestore", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {}},
+    {"name": "medrestore.dlx", "vhost": "medrestore", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {}}
+  ],
+  "queues": [
+    {"name": "inference.jobs", "vhost": "medrestore", "durable": true, "auto_delete": false, "arguments": {"x-queue-type": "quorum", "x-dead-letter-exchange": "medrestore.dlx", "x-dead-letter-routing-key": "dead", "x-delivery-limit": 2}},
+    {"name": "restoration.events", "vhost": "medrestore", "durable": true, "auto_delete": false, "arguments": {"x-queue-type": "quorum", "x-dead-letter-exchange": "medrestore.dlx", "x-dead-letter-routing-key": "dead", "x-delivery-limit": 2}},
+    {"name": "asset.events", "vhost": "medrestore", "durable": true, "auto_delete": false, "arguments": {"x-queue-type": "quorum", "x-dead-letter-exchange": "medrestore.dlx", "x-dead-letter-routing-key": "dead", "x-delivery-limit": 2}},
+    {"name": "medrestore.dlq", "vhost": "medrestore", "durable": true, "auto_delete": false, "arguments": {"x-queue-type": "quorum"}}
+  ],
+  "bindings": [
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "inference.jobs", "destination_type": "queue", "routing_key": "restoration.requested", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "restoration.events", "destination_type": "queue", "routing_key": "inference.started", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "restoration.events", "destination_type": "queue", "routing_key": "inference.succeeded", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "restoration.events", "destination_type": "queue", "routing_key": "inference.failed", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "asset.events", "destination_type": "queue", "routing_key": "restoration.completed", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "asset.events", "destination_type": "queue", "routing_key": "restoration.failed", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "restoration.events", "destination_type": "queue", "routing_key": "asset.deleted", "arguments": {}},
+    {"source": "medrestore.exchange", "vhost": "medrestore", "destination": "restoration.events", "destination_type": "queue", "routing_key": "asset.expired", "arguments": {}},
+    {"source": "medrestore.dlx", "vhost": "medrestore", "destination": "medrestore.dlq", "destination_type": "queue", "routing_key": "dead", "arguments": {}}
+  ]
+}

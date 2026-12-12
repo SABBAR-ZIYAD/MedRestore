@@ -140,3 +140,11 @@ Next proposed task (not started):
 - **Files:** added `compose.yaml`, `.gitattributes`, `infrastructure/postgres/init/10-create-databases.sh`, and [runtime evidence](../verification/runtime/P02.03-POSTGRES.md); updated version manifest and tracker.
 - **Commands/results:** official `postgres:17.12` image pull exit 0, digest recorded. Compose config exit 0; fresh lab container creation/start exit 0. Three own-DB TCP connections succeeded; six cross-DB connections were denied. Restart exit 0 and all three own-DB connections succeeded after restart. No host port published.
 - **Limits:** local `.env` contains four randomly generated synthetic passwords and is ignored; no values printed/committed. Named volume retained, not reset or deleted. No Flyway or service startup evidence. G00/EC-13 application-level work remains open.
+
+## 2026-12-12 — P02.04 RabbitMQ broker lab
+
+- **Authorization:** user approved unattended work and separate pushes through P02.08.
+- **Files:** extended `compose.yaml`; added broker configuration/definitions and idempotent user setup + synthetic smoke scripts; updated version manifest, tracker and [runtime evidence](../verification/runtime/P02.04-RABBITMQ.md).
+- **Results:** official RabbitMQ 4.3.8 image pinned by digest; fresh project imported two exchanges, four queues and nine bindings. Four users were initialized from ignored lab `.env`, with queue and routing permissions. Eight persistent-message routes passed; unroutable publish reported; three rejected deliveries reached DLQ; restart retained users and topology.
+- **Correction:** observed `x-delivery-limit=3` causes DLQ after four rejects, so committed fresh definition uses `2`. Existing first lab queue keeps old argument and must not be presented as corrected.
+- **Limits:** management API was used for smoke tests; AMQP confirms, returns, manual ACK and scoped client authorization remain unverified. No volume deleted. EC-07 remains partly open.

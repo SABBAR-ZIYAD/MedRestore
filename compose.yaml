@@ -17,10 +17,32 @@ services:
       timeout: 3s
       retries: 12
     restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4.3.8-management@sha256:232bd41fe23db3dc49f27eb78b978d67e0a1dfd05375a1334a2093df44fee701
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: medrestore_admin
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_ADMIN_PASSWORD:?RABBITMQ_ADMIN_PASSWORD is required}
+      RABBITMQ_DEFAULT_VHOST: medrestore
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./infrastructure/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    networks:
+      - messaging
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
 
 networks:
   database:
     internal: true
+  messaging:
+    internal: true
 
 volumes:
   postgres-data:
+  rabbitmq-data:
