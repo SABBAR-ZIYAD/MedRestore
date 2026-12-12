@@ -4,6 +4,10 @@ spring:
   cloud:
     config:
       enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
 eureka:
   client:
     enabled: false

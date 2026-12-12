@@ -141,6 +141,15 @@ Next proposed task (not started):
 - **Checks:** local synthetic lab `.env` passed `docker compose config --quiet`; `.env.example` failed at a missing required password without printing values; preflight correctly still fails for absent JWT/TLS files.
 - **Limit:** no placeholder cryptographic material was created. JWT/TLS generation, path checks with real local files, and cryptographic application use remain open. P02.02 is not marked DONE.
 
+## 2026-12-12 — Identity MVP schema and Flyway migration
+
+- **Authorization:** user approved starting Identity Service MVP implementation.
+- **Files:** added Identity JDBC/Flyway/PostgreSQL dependencies, native datasource configuration, test exclusions for the scaffold context, and `V1__identity_mvp_schema.sql`; updated tracker and [runtime evidence](../verification/runtime/P03.01-IDENTITY-SCHEMA.md).
+- **Implementation:** five Identity tables (`users`, `roles`, `user_roles`, `sessions`, `refresh_tokens`), required uniqueness/check constraints, indexes and idempotent `ROLE_USER`/`ROLE_ADMIN` seed.
+- **Checks:** Identity focused Maven test exit 0; package exit 0; Docker image rebuilt; disposable PostgreSQL migration applied successfully; Identity container healthy; table and role queries passed.
+- **Compatibility fix:** the first runtime attempt reported Flyway `Unsupported Database: PostgreSQL 17.12`; adding `flyway-database-postgresql` resolved it. No data reset or volume deletion was used.
+- **Next single increment:** Identity User model/repository and registration flow. Authentication logic is not yet implemented.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.
