@@ -49,6 +49,11 @@ services:
     build: ./infrastructure/discovery-server
     image: medrestore/discovery-server:0.1.0
     networks: [service]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8761/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   config-server:
     build: ./infrastructure/config-server
@@ -58,6 +63,11 @@ services:
     volumes:
       - ./config-repo:/config-repo:ro
     networks: [service]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   identity-service:
     build: ./services/identity-service
@@ -67,6 +77,11 @@ services:
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
     depends_on: [discovery-server, config-server]
     networks: [service, database]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   asset-service:
     build: ./services/asset-service
@@ -76,6 +91,11 @@ services:
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
     depends_on: [discovery-server, config-server]
     networks: [service, database, messaging, storage]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   restoration-service:
     build: ./services/restoration-service
@@ -85,6 +105,11 @@ services:
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
     depends_on: [discovery-server, config-server]
     networks: [service, database, messaging]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   gateway:
     build: ./gateway
@@ -94,6 +119,11 @@ services:
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
     depends_on: [discovery-server, config-server]
     networks: [edge, service]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped
   nginx:
     profiles: [edge]

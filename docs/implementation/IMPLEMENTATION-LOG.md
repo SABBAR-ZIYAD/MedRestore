@@ -169,6 +169,7 @@ Next proposed task (not started):
 - **Files:** six separate Java Dockerfiles, five-network Compose topology, read-only native config mount and Nginx edge profile/config; updated tracker and [runtime evidence](../verification/runtime/P02.07-COMPOSE.md).
 - **Results:** pinned Temurin and Nginx image pulls succeeded. Compose config exit 0, six Java image builds exit 0, nine backend containers started. All four Java clients registered UP through container DNS and fetched mounted native config. No host ports published in base profile.
 - **Limits:** no TLS cert/key generated: automatic approval review blocked the earlier local OpenSSL test without a detailed reason. Nginx syntax/runtime and HTTPS were not tested. Java/S3 healthchecks, app credential injection and full-system integration remain open.
+- **Readiness follow-up:** added Actuator to all six Java applications and Compose readiness probes. Maven clean verify exit 0; six images rebuilt; after one expected startup-failure probe cycle, all six Java containers reported healthy, as did PostgreSQL and RabbitMQ. SeaweedFS healthcheck and Nginx TLS runtime remain open.
 
 ## 2026-12-12 — P02.08 backend CI setup
 
