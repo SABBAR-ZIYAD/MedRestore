@@ -162,3 +162,10 @@ Next proposed task (not started):
 - **Files:** added five nonsecret native config files, Config/Eureka clients to four Java modules, strict imports, isolated test configs; updated tracker and [live evidence](../verification/runtime/P02.06-CLOUD.md).
 - **Results:** first reactor exit 1 correctly exposed missing Config Server in old context tests. After test isolation, full clean verify exit 0 with six passing tests. Packaged Config Server returned two property sources for all four clients; Eureka listed all four UP on ports 8080–8083. A client pointed to unavailable Config Server exited 1. Six test processes were stopped.
 - **Limits:** service secret injection and missing-key fail-fast from P02.02 remain open; Compose container networking/mounts follow in P02.07. No business endpoints or requirements claimed.
+
+## 2026-12-12 — P02.07 private Compose runtime and Nginx definition
+
+- **Authorization:** user approved unattended work and separate pushes through P02.08, including standalone Nginx.
+- **Files:** six separate Java Dockerfiles, five-network Compose topology, read-only native config mount and Nginx edge profile/config; updated tracker and [runtime evidence](../verification/runtime/P02.07-COMPOSE.md).
+- **Results:** pinned Temurin and Nginx image pulls succeeded. Compose config exit 0, six Java image builds exit 0, nine backend containers started. All four Java clients registered UP through container DNS and fetched mounted native config. No host ports published in base profile.
+- **Limits:** no TLS cert/key generated: automatic approval review blocked the earlier local OpenSSL test without a detailed reason. Nginx syntax/runtime and HTTPS were not tested. Java/S3 healthchecks, app credential injection and full-system integration remain open.

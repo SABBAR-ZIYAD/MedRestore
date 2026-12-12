@@ -45,8 +45,74 @@ services:
     networks:
       - storage
     restart: unless-stopped
+  discovery-server:
+    build: ./infrastructure/discovery-server
+    image: medrestore/discovery-server:0.1.0
+    networks: [service]
+    restart: unless-stopped
+  config-server:
+    build: ./infrastructure/config-server
+    image: medrestore/config-server:0.1.0
+    environment:
+      CONFIG_REPO_PATH: /config-repo
+    volumes:
+      - ./config-repo:/config-repo:ro
+    networks: [service]
+    restart: unless-stopped
+  identity-service:
+    build: ./services/identity-service
+    image: medrestore/identity-service:0.1.0
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+    depends_on: [discovery-server, config-server]
+    networks: [service, database]
+    restart: unless-stopped
+  asset-service:
+    build: ./services/asset-service
+    image: medrestore/asset-service:0.1.0
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+    depends_on: [discovery-server, config-server]
+    networks: [service, database, messaging, storage]
+    restart: unless-stopped
+  restoration-service:
+    build: ./services/restoration-service
+    image: medrestore/restoration-service:0.1.0
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+    depends_on: [discovery-server, config-server]
+    networks: [service, database, messaging]
+    restart: unless-stopped
+  gateway:
+    build: ./gateway
+    image: medrestore/api-gateway:0.1.0
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
+    depends_on: [discovery-server, config-server]
+    networks: [edge, service]
+    restart: unless-stopped
+  nginx:
+    profiles: [edge]
+    image: nginx:1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_CERT_PATH:-./secrets/tls.crt}:/etc/nginx/tls/tls.crt:ro
+      - ${TLS_KEY_PATH:-./secrets/tls.key}:/etc/nginx/tls/tls.key:ro
+    depends_on: [gateway]
+    networks: [edge]
+    restart: unless-stopped
 
 networks:
+  edge:
+    internal: true
+  service:
+    internal: true
   database:
     internal: true
   messaging:
