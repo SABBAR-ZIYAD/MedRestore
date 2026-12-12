@@ -115,3 +115,12 @@ Next proposed task (not started):
 - **Commands/results:** `.\mvnw.cmd -version` exit 0 (Maven 3.9.14, Java 21.0.10); `.\mvnw.cmd -B -ntp clean verify` exit 0 (parent and all six modules SUCCESS, six tests passed, no failures/errors/skips, all six JARs packaged); `help:effective-pom` exit 0; `dependency:tree` exit 0. Gateway WebFlux and business WebMVC direct starters were confirmed from per-module trees.
 - **Warnings/limits:** Mockito/Byte Buddy agent warnings persist. All tests are isolated context checks; no service-to-service integration or requirement runtime status verified. EC-13 and G00 remain conditional/open for the larger system. Raw effective POM, dependency trees and Surefire reports are ignored build outputs; concise redacted evidence is in [H report](../verification/runtime/P02.01H-REACTOR.md).
 - **Next proposed substep:** P02.01I final setup/evidence documentation and gate review, after user review and separate approval.
+
+## 2026-12-12 — P02.01I foundation setup and evidence review
+
+- **User approval:** explicit “continue” after P02.01H review; scope limited to final P02.01 documentation and gate review.
+- **Files:** added root `README.md`; updated `docs/decisions/VERSION-MANIFEST.md`, `docs/decisions/OPEN-ISSUES.md`, `docs/implementation/TASK-TRACKER.md` and this log. No application code or contracts changed.
+- **Review:** six module POMs and source/test files remain limited to approved scaffolds. The README lists exact module roles, Java 21/PowerShell wrapper setup, build commands, evidence and limitations. The issue register now marks obsolete legacy-source access superseded and records the verified Java scaffold build without closing EC-13. P02.01 is awaiting user review, not marked DONE.
+- **Checks/results:** README local-link check found 11 links and zero missing targets, exit 0; `git diff --check` exit 0. The P02.01H full reactor test evidence remains the applicable build result; no redundant build was run for documentation-only changes. No requirement runtime status changed.
+- **Remaining limits:** G00 open, EC-07/10/13 conditional, live integration and business behavior unverified. No Docker topology, credentials, production config or teammate model evidence was created by P02.01.
+- **Next proposed substep:** after user reviews P02.01, P02.02 secret/key/certificate setup and `.env.example` planning, one approved increment at a time. Do not start P02.02 as part of this step.

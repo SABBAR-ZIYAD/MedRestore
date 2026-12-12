@@ -11,7 +11,7 @@ This register tracks task and implementation clarification status; EC-01–14 an
 | Machine-readable contracts | Local candidates checked; official conformance pending; EC-12 design selected | [P00.07 report](../verification/P00.07-REPORT.md) |
 | EC-01–EC-14 implementation clarifications | 11 design decisions selected; EC-07/10/13 conditional; runtime open | [Register](EDGE-CASE-REGISTER.md) / P01–P09 |
 | Requirement-level artifact links and verification status | Local design mapping complete; runtime evidence 0/66 | [Traceability](../design/sprint-02/traceability/REQUIREMENTS-TRACEABILITY.md) / [G00](../verification/G00-ACCEPTANCE.md) |
-| Authorized GitHub source access | Blocked at last recorded check; not retested in P00.09 | P01.01 |
-| Exact dependency pins, source model checkpoints and compatibility | Conditional V10; Java Boot/Cloud/springdoc candidates and local artifact resolution recorded in [version manifest](VERSION-MANIFEST.md); six-module build and runtime integration unverified; external model evidence pending | P02.01D–H / teammate integration |
+| Authorized legacy GitHub source access | Superseded: the current [backend handoff](../implementation/BACKEND-HANDOFF.md) abandoned legacy recovery; fresh private backend repository exists | No legacy recovery task |
+| Exact dependency pins, source model checkpoints and compatibility | Conditional V10; Java Boot/Cloud pins resolved and six-module scaffold build passed ([version manifest](VERSION-MANIFEST.md)); live integration, infrastructure pins and teammate model evidence pending | P02.03–09 / teammate integration |
 
 For every issue closure, record the evidence, owner, affected contracts and test target. No new scope decision is implied by this register.
