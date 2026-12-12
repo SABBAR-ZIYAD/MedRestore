@@ -1,6 +1,6 @@
 # MedRestore Java backend
 
-Greenfield Java 21 backend foundation for MedRestore. This repository currently has six Spring Boot application scaffolds and the project design/contracts. Business APIs, persistence, messaging, storage and deployment are later tasks; the external inference worker and frontend are owned by other workstreams.
+Greenfield Java 21 backend foundation for MedRestore. This repository has six Spring Boot application scaffolds, private local infrastructure (PostgreSQL, RabbitMQ, SeaweedFS), Eureka/Config integration, Docker Compose packaging and backend CI. Business APIs, migrations and application security are later tasks; the external inference worker and frontend are owned by other workstreams.
 
 ## Modules
 
@@ -9,8 +9,8 @@ Greenfield Java 21 backend foundation for MedRestore. This repository currently 
 | `services/identity-service` | Identity and sessions | WebMVC context scaffold only |
 | `services/asset-service` | Image assets | WebMVC context scaffold only |
 | `services/restoration-service` | Restoration jobs | WebMVC context scaffold only |
-| `infrastructure/discovery-server` | Eureka | Standalone server context scaffold |
-| `infrastructure/config-server` | Native Config Server | Server context scaffold; no configuration files served/tested yet |
+| `infrastructure/discovery-server` | Eureka | Live local and Compose registration verified |
+| `infrastructure/config-server` | Native Config Server | Native config retrieval verified locally and in Compose |
 | `gateway` | Reactive API Gateway | WebFlux context scaffold; zero routes |
 
 ## Build on Windows PowerShell
@@ -34,4 +34,15 @@ The Maven wrapper downloads pinned Maven 3.9.14 on first use. The foundation bui
 - [Open issues](docs/decisions/OPEN-ISSUES.md). G00 design validation and full runtime compatibility remain open. The six context tests are foundation evidence, not verification of business requirements or end-to-end behavior.
 - [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) explains the empty-value template and preflight check; no actual credentials are tracked.
 
-Follow [AGENTS.md](AGENTS.md) for supervised, one-step-at-a-time development. Do not put real credentials, keys, model weights or patient data in this repository.
+## Local infrastructure
+
+Copy `.env.example` to ignored `.env` and set strong disposable lab values. See [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). PostgreSQL, RabbitMQ and SeaweedFS initialization and tested limits are recorded in the [runtime reports](docs/verification/runtime/). For SeaweedFS, run `scripts/Initialize-SeaweedConfig.ps1` before starting Compose and `scripts/Initialize-SeaweedBucket.ps1` after it starts. RabbitMQ scoped users are initialized by `scripts/Initialize-RabbitMq.ps1`. The Java JARs must be built before Docker image builds.
+
+```powershell
+.\mvnw.cmd -B -ntp clean verify
+docker compose -p medrestore-lab up -d --build
+```
+
+The base profile publishes no host ports. The standalone Nginx `edge` profile requires local TLS certificate/key files and has not been runtime verified. Its intended binding is loopback `127.0.0.1:8443`; no public API routes have been configured in Gateway yet. [Compose evidence](docs/verification/runtime/P02.07-COMPOSE.md) records the current topology.
+
+Follow [AGENTS.md](AGENTS.md) for project scope and work review. Do not put real credentials, keys, model weights or patient data in this repository.
