@@ -11,6 +11,7 @@
     <modules>
         <module>services/identity-service</module>
         <module>services/asset-service</module>
+        <module>services/restoration-service</module>
     </modules>
 
     <properties>
