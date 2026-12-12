@@ -10,6 +10,7 @@
 
     <modules>
         <module>services/identity-service</module>
+        <module>services/asset-service</module>
     </modules>
 
     <properties>
