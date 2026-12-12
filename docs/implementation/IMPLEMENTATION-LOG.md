@@ -107,3 +107,11 @@ Next proposed task (not started):
 - **Commands/results:** `.\mvnw.cmd -B -ntp -pl gateway -am clean verify` exited 0; one initial context test passed and JAR repackaged. After strengthening the test to assert zero routes, `.\mvnw.cmd -B -ntp -pl gateway -am test` exited 0; one test passed, zero failures/errors/skips.
 - **Warnings/limits:** Hibernate Validator deprecation warning from Gateway route validation and Mockito/Byte Buddy dynamic agent warning appeared. No actual HTTP startup, route authorization or six-module reactor verification claimed; requirement statuses unchanged.
 - **Next proposed substep:** P02.01H full six-module reactor verification, effective BOM/dependency inspection and diff review, after user review and separate approval.
+
+## 2026-12-12 — P02.01H full reactor verification
+
+- **User approval:** explicit “continue” after Gateway scaffold review; scope limited to full foundation verification.
+- **Files:** added `docs/verification/runtime/P02.01H-REACTOR.md`; updated version manifest, tracker and this log. No Java source changed.
+- **Commands/results:** `.\mvnw.cmd -version` exit 0 (Maven 3.9.14, Java 21.0.10); `.\mvnw.cmd -B -ntp clean verify` exit 0 (parent and all six modules SUCCESS, six tests passed, no failures/errors/skips, all six JARs packaged); `help:effective-pom` exit 0; `dependency:tree` exit 0. Gateway WebFlux and business WebMVC direct starters were confirmed from per-module trees.
+- **Warnings/limits:** Mockito/Byte Buddy agent warnings persist. All tests are isolated context checks; no service-to-service integration or requirement runtime status verified. EC-13 and G00 remain conditional/open for the larger system. Raw effective POM, dependency trees and Surefire reports are ignored build outputs; concise redacted evidence is in [H report](../verification/runtime/P02.01H-REACTOR.md).
+- **Next proposed substep:** P02.01I final setup/evidence documentation and gate review, after user review and separate approval.
