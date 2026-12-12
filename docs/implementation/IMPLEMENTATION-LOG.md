@@ -177,3 +177,10 @@ Next proposed task (not started):
 - **Local checks:** six-module Maven clean verify exit 0; both custom contract validators exit 0 (22 edge cases); Compose config exit 0; six Java image builds exit 0. No formal OpenAPI/AsyncAPI validator run.
 - **Limit:** first GitHub Actions run was pending at documentation time; clean-clone CI evidence and full G00/G02 gates are not claimed.
 - **GitHub follow-up:** first run on `d8bef38` failed because `mvnw` lacked executable Git mode (exit 126). Separate commit `0dd67e8` set mode `100755`. Rerun `48912744532` succeeded across contracts, Maven/tests, Compose config and all six Java image builds. [Evidence](../verification/runtime/P02.08-CI.md). P02.08 backend CI foundation marked DONE; formal spec validation and full G00/G02 remain open.
+
+## 2026-12-12 — P02.04 real AMQP follow-up
+
+- **Authorization:** remains within user's approved unattended P02.04 scope.
+- **Files:** added isolated Pika AMQP smoke test and pinned transient test image/helper; updated [broker evidence](../verification/runtime/P02.04-RABBITMQ.md) and tracker.
+- **Results:** test image built after initial private-network pip failure; AMQP smoke exit 0. Persistent publish with confirm, mandatory unroutable return, manual ACK, three rejects to DLQ, and two scoped permission denials passed on fresh broker.
+- **Limit:** original `medrestore-lab` queues retain the older delivery limit. No queue or volume was deleted; migration remains explicit before app messaging. Java client/outbox and worker behavior remain later tasks.
