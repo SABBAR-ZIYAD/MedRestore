@@ -11,6 +11,7 @@
 | springdoc OpenAPI | 3.2.1 | [Official compatibility information](https://springdoc.org/index.html) states 3.2.1 runs on Boot 4.1. WebMVC UI starter resolved directly and with transitives, exit 0. Runtime OpenAPI generation remains untested. |
 | PostgreSQL | 17.12, official image digest `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9` | [Official release](https://www.postgresql.org/docs/17/release-17-12.html); image pull and three-database isolation/restart smoke passed on local Docker amd64. [Evidence](../verification/runtime/P02.03-POSTGRES.md). Not an application migration test. |
 | RabbitMQ | 4.3.8-management, official image digest `sha256:232bd41fe23db3dc49f27eb78b978d67e0a1dfd05375a1334a2093df44fee701` | [Release information](https://www.rabbitmq.com/release-information), [definitions import](https://www.rabbitmq.com/docs/definitions); local image pull, topology, routing and three-rejection DLQ smoke passed in a fresh lab. [Evidence](../verification/runtime/P02.04-RABBITMQ.md). AMQP publisher confirms and client authorization remain unverified. |
+| SeaweedFS | 4.57, image digest `sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f` | [Release](https://github.com/seaweedfs/seaweedfs/releases/tag/4.57), [S3 credentials](https://github.com/seaweedfs/seaweedfs/wiki/S3-Credentials); local authenticated private-bucket CRUD, denied access and restart persistence passed. [Evidence](../verification/runtime/P02.05-SEAWEEDFS.md). Java AWS SDK behavior remains untested. |
 
 ## Checks and limits
 

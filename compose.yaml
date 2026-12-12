@@ -36,13 +36,25 @@ services:
       timeout: 5s
       retries: 12
     restart: unless-stopped
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57@sha256:ac75168c58bd25cb9a01ae7e41647373c53a20894ed5696f3aa2d17f12a29e6f
+    command: ["server", "-dir=/data", "-filer", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-volume.max=1"]
+    volumes:
+      - seaweedfs-data:/data
+      - ./secrets/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+    networks:
+      - storage
+    restart: unless-stopped
 
 networks:
   database:
     internal: true
   messaging:
     internal: true
+  storage:
+    internal: true
 
 volumes:
   postgres-data:
   rabbitmq-data:
+  seaweedfs-data:

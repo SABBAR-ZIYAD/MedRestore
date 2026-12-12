@@ -148,3 +148,10 @@ Next proposed task (not started):
 - **Results:** official RabbitMQ 4.3.8 image pinned by digest; fresh project imported two exchanges, four queues and nine bindings. Four users were initialized from ignored lab `.env`, with queue and routing permissions. Eight persistent-message routes passed; unroutable publish reported; three rejected deliveries reached DLQ; restart retained users and topology.
 - **Correction:** observed `x-delivery-limit=3` causes DLQ after four rejects, so committed fresh definition uses `2`. Existing first lab queue keeps old argument and must not be presented as corrected.
 - **Limits:** management API was used for smoke tests; AMQP confirms, returns, manual ACK and scoped client authorization remain unverified. No volume deleted. EC-07 remains partly open.
+
+## 2026-12-12 — P02.05 SeaweedFS private S3 lab
+
+- **Authorization:** user's unattended approval through P02.08 includes this increment and separate push.
+- **Files:** added private `storage` network, pinned SeaweedFS service/volume, ignored credential generation and idempotent private-bucket init scripts; updated tracker, manifest and [runtime evidence](../verification/runtime/P02.05-SEAWEEDFS.md).
+- **Results:** official 4.57 image pulled and started; authenticated bucket create/put/get/delete passed; wrong and anonymous reads returned 403; a different bucket creation was denied; object persisted across restart; deleted object returned 404. Compose config exit 0 and no host port published.
+- **Limits:** Java AWS SDK integration and app-level ownership remain later work. Local credentials and test files stayed ignored; no volume deleted.
