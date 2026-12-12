@@ -14,6 +14,7 @@
         <module>services/restoration-service</module>
         <module>infrastructure/discovery-server</module>
         <module>infrastructure/config-server</module>
+        <module>gateway</module>
     </modules>
 
     <properties>

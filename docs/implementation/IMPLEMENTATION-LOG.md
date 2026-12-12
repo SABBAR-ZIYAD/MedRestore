@@ -98,3 +98,12 @@ Next proposed task (not started):
 - **Command/result:** `.\mvnw.cmd -B -ntp -pl infrastructure/config-server -am clean verify` exited 0. Parent and Config SUCCESS; one test run, zero failures/errors/skips; executable JAR repackaged. Compiler used Java release 21.
 - **Limits:** Mockito/Byte Buddy dynamic agent warning appeared; no failure. No actual config file retrieval, service client integration, or private-network enforcement tested. Other modules were not rerun by this targeted command; requirement statuses unchanged.
 - **Next proposed substep:** P02.01G Gateway scaffold only, after user review and separate approval.
+
+## 2026-12-12 — P02.01G Gateway scaffold
+
+- **User approval:** explicit “okay continue” after the five-app foundation review; scope limited to Gateway.
+- **Files:** added `gateway/pom.xml`, `src/main/java/ma/medrestore/gateway/GatewayApplication.java`, `src/main/resources/application.yml`, `src/test/java/ma/medrestore/gateway/GatewayApplicationTest.java`; registered module in root `pom.xml`; updated tracker and log.
+- **Implementation:** Boot 4.1.3 with BOM-managed Spring Cloud Gateway **WebFlux** starter; no MVC starter, routes, authentication or discovery client yet. Test loads the reactive Gateway context and asserts its route locator returns an empty route list. Executable JAR repackaging enabled.
+- **Commands/results:** `.\mvnw.cmd -B -ntp -pl gateway -am clean verify` exited 0; one initial context test passed and JAR repackaged. After strengthening the test to assert zero routes, `.\mvnw.cmd -B -ntp -pl gateway -am test` exited 0; one test passed, zero failures/errors/skips.
+- **Warnings/limits:** Hibernate Validator deprecation warning from Gateway route validation and Mockito/Byte Buddy dynamic agent warning appeared. No actual HTTP startup, route authorization or six-module reactor verification claimed; requirement statuses unchanged.
+- **Next proposed substep:** P02.01H full six-module reactor verification, effective BOM/dependency inspection and diff review, after user review and separate approval.
