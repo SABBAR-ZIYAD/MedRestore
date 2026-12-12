@@ -176,3 +176,4 @@ Next proposed task (not started):
 - **Files:** added backend GitHub Actions workflow, updated README, tracker and [local CI evidence](../verification/runtime/P02.08-CI.md).
 - **Local checks:** six-module Maven clean verify exit 0; both custom contract validators exit 0 (22 edge cases); Compose config exit 0; six Java image builds exit 0. No formal OpenAPI/AsyncAPI validator run.
 - **Limit:** first GitHub Actions run was pending at documentation time; clean-clone CI evidence and full G00/G02 gates are not claimed.
+- **GitHub follow-up:** first run on `d8bef38` failed because `mvnw` lacked executable Git mode (exit 126). Separate commit `0dd67e8` set mode `100755`. Rerun `48912744532` succeeded across contracts, Maven/tests, Compose config and all six Java image builds. [Evidence](../verification/runtime/P02.08-CI.md). P02.08 backend CI foundation marked DONE; formal spec validation and full G00/G02 remain open.
