@@ -9,6 +9,7 @@
 | Spring Boot | 4.1.3 | [Official release](https://spring.io/blog/2026/11/20/spring-boot-4-1-3-available-now/); [Boot 4.1 requirements](https://docs.spring.io/spring-boot/4.1/system-requirements.html). Parent POM resolved from Maven Central, exit 0; `spring-boot-starter-webmvc:4.1.3` plus transitives resolved, exit 0. |
 | Spring Cloud | 2025.1.5 | [Official release](https://spring.io/blog/2026/11/20/spring-cloud-2025-1-5-has-been-released/) states compatibility with Boot 4.0.x and 4.1.x. BOM resolved, exit 0. Locally resolved BOM manages Netflix 5.0.4, Config 5.0.7 and Gateway 5.0.5. Their relevant starters plus transitives resolved, exit 0. Use BOM-managed starter versions rather than hardcoding them. |
 | springdoc OpenAPI | 3.2.1 | [Official compatibility information](https://springdoc.org/index.html) states 3.2.1 runs on Boot 4.1. WebMVC UI starter resolved directly and with transitives, exit 0. Runtime OpenAPI generation remains untested. |
+| PostgreSQL | 17.12, official image digest `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9` | [Official release](https://www.postgresql.org/docs/17/release-17-12.html); image pull and three-database isolation/restart smoke passed on local Docker amd64. [Evidence](../verification/runtime/P02.03-POSTGRES.md). Not an application migration test. |
 
 ## Checks and limits
 

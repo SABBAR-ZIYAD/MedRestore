@@ -133,3 +133,10 @@ Next proposed task (not started):
 - **Checks/results:** empty example rejected with exit 1 and 23 missing names; temporary synthetic config accepted with exit 0 and removed; `.env` and sample key paths ignored by Git. First synthetic run inherited exit 1 despite a pass message; fixed script to explicitly exit 0 and reran. See [evidence](../verification/runtime/P02.02-LOCAL-CONFIG.md).
 - **Limits:** OpenSSL unavailable from shell; generation commands, certificate chain/SAN, entropy and app fail-fast tests not run. Current app scaffolds do not consume these variables. P02.02 remains IN PROGRESS pending user review and later service-specific injection/runtime validation. No requirement row marked verified.
 - **Next proposed increment:** review this template/preflight, then scope the next P02.02 service configuration validation increment separately. No P02.03 infrastructure changes started.
+
+## 2026-12-12 — P02.03 PostgreSQL lab isolation
+
+- **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.
+- **Files:** added `compose.yaml`, `.gitattributes`, `infrastructure/postgres/init/10-create-databases.sh`, and [runtime evidence](../verification/runtime/P02.03-POSTGRES.md); updated version manifest and tracker.
+- **Commands/results:** official `postgres:17.12` image pull exit 0, digest recorded. Compose config exit 0; fresh lab container creation/start exit 0. Three own-DB TCP connections succeeded; six cross-DB connections were denied. Restart exit 0 and all three own-DB connections succeeded after restart. No host port published.
+- **Limits:** local `.env` contains four randomly generated synthetic passwords and is ignored; no values printed/committed. Named volume retained, not reset or deleted. No Flyway or service startup evidence. G00/EC-13 application-level work remains open.
