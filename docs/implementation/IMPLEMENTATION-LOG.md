@@ -184,6 +184,14 @@ Next proposed task (not started):
 - **Limit:** JWT signature/session validation at the Gateway and canonical Problem Details remain.
 - **Next single increment:** Identity authoritative session validation endpoint, after user review.
 
+## 2026-12-13 — Identity private session validation
+
+- **Authorization:** user said “next”; scope was the private Gateway session-validation endpoint.
+- **Files:** added `POST /internal/auth/session/validate`, active-session/role lookup, scoped `X-Service-Token` validation, Compose injection and runtime evidence/tracker updates.
+- **Checks:** Maven package/test exit 0; Identity image rebuilt and healthy; valid bearer plus Gateway token returned HTTP 200 with user/session/roles/expiry; wrong service token returned HTTP 403.
+- **Limit:** full JWT signature/issuer/audience validation and canonical Problem Details remain before Gateway integration.
+- **Next single increment:** complete JWT verification and error handling, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

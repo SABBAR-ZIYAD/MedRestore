@@ -87,6 +87,16 @@ public class UserRepository {
         return jdbc.update("DELETE FROM refresh_tokens WHERE session_id=?", sessionId);
     }
 
+    public SessionValidationResponse findActiveSession(UUID sessionId) {
+        return jdbc.query("SELECT s.user_id, s.id, s.expires_at, ARRAY_AGG(r.name ORDER BY r.name) roles "
+                        + "FROM sessions s JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id "
+                        + "JOIN roles r ON r.id=ur.role_id WHERE s.id=? AND s.revoked_at IS NULL "
+                        + "AND s.expires_at>CURRENT_TIMESTAMP AND u.status='ACTIVE' GROUP BY s.user_id,s.id,s.expires_at",
+                (rs, n) -> new SessionValidationResponse(rs.getObject("user_id", UUID.class),
+                        rs.getObject("id", UUID.class), java.util.Arrays.asList((String[]) rs.getArray("roles").getArray()),
+                        rs.getTimestamp("expires_at").toInstant()), sessionId).stream().findFirst().orElse(null);
+    }
+
     public record RefreshSession(UUID sessionId, UUID userId, java.time.Instant expiresAt,
                                  String status, java.util.List<String> roles) {}
 
