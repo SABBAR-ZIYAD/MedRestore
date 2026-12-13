@@ -97,6 +97,19 @@ public class UserRepository {
                         rs.getTimestamp("expires_at").toInstant()), sessionId).stream().findFirst().orElse(null);
     }
 
+    public Map<String, Object> findProfile(UUID userId) {
+        return jdbc.queryForObject("SELECT id,email,full_name,status,created_at FROM users WHERE id=? AND status='ACTIVE'",
+                (rs, n) -> Map.of("id", rs.getObject("id", UUID.class), "email", rs.getString("email"),
+                        "fullName", rs.getString("full_name"), "status", rs.getString("status"),
+                        "createdAt", rs.getTimestamp("created_at").toInstant()), userId);
+    }
+
+    @Transactional
+    public void updateFullName(UUID userId, String fullName) {
+        if (fullName == null || fullName.isBlank()) throw new IllegalArgumentException("fullName is required");
+        jdbc.update("UPDATE users SET full_name=? WHERE id=? AND status='ACTIVE'", fullName, userId);
+    }
+
     public record RefreshSession(UUID sessionId, UUID userId, java.time.Instant expiresAt,
                                  String status, java.util.List<String> roles) {}
 
