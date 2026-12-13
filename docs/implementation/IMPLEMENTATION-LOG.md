@@ -176,6 +176,14 @@ Next proposed task (not started):
 - **Limit:** logout, active-session validation, rate limiting and canonical Problem Details remain.
 - **Next single increment:** logout and session revocation, after user review.
 
+## 2026-12-13 — Identity MVP logout and session revocation
+
+- **Authorization:** user said “go”; scope was logout and session revocation.
+- **Files:** added `POST /api/auth/logout`, session revocation and refresh-token deletion, cookie clearing, and runtime evidence/tracker updates.
+- **Checks:** Maven package/test exit 0; Identity image rebuilt and healthy; logout returned HTTP 204; replaying the refresh token after logout returned HTTP 401.
+- **Limit:** JWT signature/session validation at the Gateway and canonical Problem Details remain.
+- **Next single increment:** Identity authoritative session validation endpoint, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

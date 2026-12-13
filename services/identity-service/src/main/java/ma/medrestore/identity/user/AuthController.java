@@ -63,6 +63,21 @@ public class AuthController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result.token());
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@org.springframework.web.bind.annotation.RequestHeader(value = "Authorization", required = false) String authorization,
+                                       @org.springframework.web.bind.annotation.CookieValue(value = "medrestore_csrf", required = false) String csrfCookie,
+                                       @org.springframework.web.bind.annotation.RequestHeader(value = "X-CSRF-Token", required = false) String csrfHeader,
+                                       @org.springframework.web.bind.annotation.RequestHeader(value = "Origin", required = false) String origin,
+                                       HttpServletResponse response) {
+        if (trustedOrigin.isBlank() || !trustedOrigin.equals(origin)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Untrusted origin");
+        }
+        refreshTokens.logout(authorization, csrfCookie, csrfHeader);
+        Cookie refresh = new Cookie("medrestore_refresh", ""); refresh.setHttpOnly(true); refresh.setSecure(true); refresh.setPath("/api/auth"); refresh.setMaxAge(0); response.addCookie(refresh);
+        Cookie csrf = new Cookie("medrestore_csrf", ""); csrf.setSecure(true); csrf.setPath("/"); csrf.setMaxAge(0); response.addCookie(csrf);
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+    }
+
     private void addCookies(HttpServletResponse response, AuthResult result) {
         Cookie refresh = new Cookie("medrestore_refresh", result.refreshToken()); refresh.setHttpOnly(true); refresh.setSecure(true); refresh.setPath("/api/auth"); refresh.setMaxAge(7 * 24 * 3600); response.addCookie(refresh);
         Cookie csrf = new Cookie("medrestore_csrf", result.csrfToken()); csrf.setHttpOnly(false); csrf.setSecure(true); csrf.setPath("/"); csrf.setMaxAge(7 * 24 * 3600); response.addCookie(csrf);

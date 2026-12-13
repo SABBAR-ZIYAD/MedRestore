@@ -60,6 +60,23 @@ public class RefreshTokenService {
                 "Bearer", expiry.getEpochSecond() - now.getEpochSecond()), next, csrf(session.sessionId(), next));
     }
 
+    public void logout(String bearer, String csrfCookie, String csrfHeader) {
+        if (bearer == null || !bearer.startsWith("Bearer ") || csrfCookie == null || csrfHeader == null
+                || !MessageDigest.isEqual(csrfCookie.getBytes(StandardCharsets.UTF_8), csrfHeader.getBytes(StandardCharsets.UTF_8))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid logout credentials");
+        }
+        try {
+            String payload = bearer.substring(7).split("\\.")[1];
+            String json = new String(Base64.getUrlDecoder().decode(payload), StandardCharsets.UTF_8);
+            String session = json.replaceAll(".*\\\"sid\\\":\\\"([^\\\"]+)\\\".*", "$1");
+            UUID sessionId = UUID.fromString(session);
+            if (users.revokeSession(sessionId) == 0) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session");
+            }
+        } catch (ResponseStatusException exception) { throw exception;
+        } catch (Exception exception) { throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session"); }
+    }
+
     private String csrf(UUID session, String refresh) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256"); mac.init(new SecretKeySpec(csrfSecret, "HmacSHA256"));

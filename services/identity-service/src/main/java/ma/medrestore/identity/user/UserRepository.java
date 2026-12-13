@@ -81,6 +81,12 @@ public class UserRepository {
                 tokenHash, java.sql.Timestamp.from(expiresAt), sessionId);
     }
 
+    @Transactional
+    public int revokeSession(UUID sessionId) {
+        jdbc.update("UPDATE sessions SET revoked_at=CURRENT_TIMESTAMP WHERE id=? AND revoked_at IS NULL", sessionId);
+        return jdbc.update("DELETE FROM refresh_tokens WHERE session_id=?", sessionId);
+    }
+
     public record RefreshSession(UUID sessionId, UUID userId, java.time.Instant expiresAt,
                                  String status, java.util.List<String> roles) {}
 
