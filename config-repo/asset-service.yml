@@ -1,2 +1,9 @@
 server:
   port: 8082
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:5432/asset_db
+    username: asset_user
+    password: ${ASSET_DB_PASSWORD}
+  flyway:
+    enabled: true
