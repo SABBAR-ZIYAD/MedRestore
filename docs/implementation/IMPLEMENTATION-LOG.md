@@ -192,6 +192,13 @@ Next proposed task (not started):
 - **Limit:** full JWT signature/issuer/audience validation and canonical Problem Details remain before Gateway integration.
 - **Next single increment:** complete JWT verification and error handling, after user review.
 
+## 2026-12-13 — Identity MVP scope closed
+
+- **Decision:** Identity is complete for the one-week school-project MVP.
+- **Included:** registration, login/JWT, refresh rotation, CSRF cookies, logout/session revocation, private Gateway session validation, JWT verification, profile read/update and standardized errors.
+- **Deferred:** admin management, first-admin bootstrap, rate limiting and extensive production hardening.
+- **Next service:** Asset Service, because Restoration depends on asset ownership, metadata and storage lifecycle.
+
 ## 2026-12-13 — Identity JWT verification
 
 - **Authorization:** user said “go”; scope was real JWT verification for session validation.

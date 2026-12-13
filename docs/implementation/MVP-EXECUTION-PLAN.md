@@ -16,13 +16,15 @@ This is an academic MVP. It is not a production platform, a clinical product, or
 
 Work on one service at a time and finish its smallest usable vertical slice before moving forward:
 
-1. **Identity Service:** users, password hashing, login, RS256 access JWT, refresh sessions, session validation and logout.
+1. **Identity Service — MVP complete:** users, password hashing, login, RS256 access JWT, refresh sessions, session validation, logout, profile and standardized errors.
 2. **Asset Service:** image upload validation, ownership, metadata, private SeaweedFS storage, source reservation, source retrieval for the worker and result registration.
 3. **Restoration Service:** job submission, model selection, RabbitMQ command publishing, status polling, success/failure handling and the essential retry path.
 4. **API Gateway:** explicit public routes, JWT/session checks, forwarding to the three business services and `/api` path handling.
 5. **Python worker integration:** connect the teammate's existing worker to the agreed RabbitMQ, Asset and Restoration contracts; use a mock only when the real artifact is unavailable and label it clearly.
 6. **Caddy edge:** add the lightweight reverse proxy and local HTTPS after the application services and Gateway work.
 7. **MVP demonstration and verification:** run the happy path plus a small set of failure cases and record actual evidence.
+
+Identity MVP scope is intentionally closed. Admin management, first-admin bootstrap, rate limiting and extensive production hardening are deferred because they are not required for the one-week school demonstration. Asset Service is next because Restoration depends on asset ownership, metadata and storage lifecycle.
 
 ## MVP acceptance
 
