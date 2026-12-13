@@ -26,6 +26,8 @@ jobs:
       ADMIN_PASSWORD: ci-synthetic-admin
       ADMIN_FULL_NAME: CI Admin
       TRUSTED_ORIGIN: http://localhost:3000
+      JWT_PRIVATE_KEY_PATH: ./secrets/jwt-private.pem
+      JWT_PUBLIC_KEY_PATH: ./secrets/jwt-public.pem
       GATEWAY_SERVICE_TOKEN: ci-synthetic-gateway-token
       RESTORATION_SERVICE_TOKEN: ci-synthetic-restoration-token
       ASSET_SERVICE_TOKEN: ci-synthetic-asset-token
