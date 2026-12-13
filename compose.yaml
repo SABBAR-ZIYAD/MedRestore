@@ -81,6 +81,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
       ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:?ADMIN_FULL_NAME is required}
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
+      TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:?TRUSTED_ORIGIN is required}
     volumes:
       - ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH is required}:/run/secrets/jwt-private.pem:ro
     depends_on: [discovery-server, config-server]

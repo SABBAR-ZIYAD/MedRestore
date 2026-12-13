@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import ma.medrestore.identity.user.UserRepository;
 import ma.medrestore.identity.user.JwtSigner;
+import ma.medrestore.identity.user.RefreshTokenService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +21,9 @@ class IdentityApplicationTest {
 
     @MockitoBean
     private JwtSigner jwtSigner;
+
+    @MockitoBean
+    private RefreshTokenService refreshTokenService;
 
     @Test
     void startsMinimalApplicationContext() {

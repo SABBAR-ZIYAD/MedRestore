@@ -12,14 +12,16 @@ import java.time.Instant;
 public class LoginService {
     private final UserRepository users;
     private final JwtSigner jwtSigner;
+    private final RefreshTokenService refreshTokens;
     private final Argon2PasswordEncoder passwordEncoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
 
-    public LoginService(UserRepository users, JwtSigner jwtSigner) {
+    public LoginService(UserRepository users, JwtSigner jwtSigner, RefreshTokenService refreshTokens) {
         this.users = users;
         this.jwtSigner = jwtSigner;
+        this.refreshTokens = refreshTokens;
     }
 
-    public TokenResponse login(LoginRequest request) {
+    public AuthResult login(LoginRequest request) {
         String email = request.email() == null ? "" : request.email().trim().toLowerCase(java.util.Locale.ROOT);
         if (email.isBlank() || request.password() == null || request.password().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Validation failed");
@@ -29,11 +31,6 @@ public class LoginService {
                 || !"ACTIVE".equals(credentials.status())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
-        Instant issuedAt = Instant.now();
-        Instant sessionExpiry = issuedAt.plus(Duration.ofDays(7));
-        Instant tokenExpiry = issuedAt.plusSeconds(900);
-        var sessionId = users.createSession(credentials.id(), sessionExpiry);
-        return new TokenResponse(jwtSigner.sign(credentials.id(), sessionId, credentials.roles(), issuedAt, tokenExpiry),
-                "Bearer", 900);
+        return refreshTokens.issue(credentials);
     }
 }

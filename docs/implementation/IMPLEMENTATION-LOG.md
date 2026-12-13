@@ -168,6 +168,14 @@ Next proposed task (not started):
 - **Limit:** refresh/CSRF cookies, refresh rotation, logout, active-session validation and canonical Problem Details are not implemented yet. No token value was recorded in documentation.
 - **Next single increment:** refresh-token and CSRF-cookie flow, after user review.
 
+## 2026-12-13 — Identity MVP refresh rotation and CSRF cookies
+
+- **Authorization:** user said “okay go”; scope was refresh rotation and its required login cookies.
+- **Files:** added session-bound opaque refresh issuance/rotation and HMAC CSRF service, wired `/api/auth/refresh`, added secure refresh/CSRF cookies and trusted-Origin enforcement, and updated Identity evidence/tracker.
+- **Checks:** Maven package/test exit 0; Compose config exit 0; Identity image rebuilt and healthy; login returned both cookies; refresh with matching cookie/header and configured Origin returned 200; untrusted Origin returned 403. Token values were not recorded.
+- **Limit:** logout, active-session validation, rate limiting and canonical Problem Details remain.
+- **Next single increment:** logout and session revocation, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

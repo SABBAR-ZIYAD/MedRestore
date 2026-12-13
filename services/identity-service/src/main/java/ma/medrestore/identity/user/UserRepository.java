@@ -59,5 +59,30 @@ public class UserRepository {
         return sessionId;
     }
 
+    public void storeRefreshToken(UUID sessionId, String tokenHash, java.time.Instant expiresAt) {
+        jdbc.update("INSERT INTO refresh_tokens (session_id, token_hash, expires_at) VALUES (?, ?, ?)",
+                sessionId, tokenHash, java.sql.Timestamp.from(expiresAt));
+    }
+
+    public RefreshSession findRefreshSession(String tokenHash) {
+        return jdbc.query("SELECT s.id session_id, s.user_id, s.expires_at, u.status, ARRAY_AGG(r.name ORDER BY r.name) roles "
+                        + "FROM refresh_tokens t JOIN sessions s ON s.id=t.session_id JOIN users u ON u.id=s.user_id "
+                        + "JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id "
+                        + "WHERE t.token_hash=? GROUP BY s.id,s.user_id,s.expires_at,u.status",
+                (rs, n) -> new RefreshSession(rs.getObject("session_id", UUID.class), rs.getObject("user_id", UUID.class),
+                        rs.getTimestamp("expires_at").toInstant(), rs.getString("status"),
+                        java.util.Arrays.asList((String[]) rs.getArray("roles").getArray())), tokenHash)
+                .stream().findFirst().orElse(null);
+    }
+
+    @Transactional
+    public void rotateRefreshToken(UUID sessionId, String tokenHash, java.time.Instant expiresAt) {
+        jdbc.update("UPDATE refresh_tokens SET token_hash=?, expires_at=? WHERE session_id=?",
+                tokenHash, java.sql.Timestamp.from(expiresAt), sessionId);
+    }
+
+    public record RefreshSession(UUID sessionId, UUID userId, java.time.Instant expiresAt,
+                                 String status, java.util.List<String> roles) {}
+
     public record UserCredentials(UUID id, String passwordHash, String status, List<String> roles) {}
 }

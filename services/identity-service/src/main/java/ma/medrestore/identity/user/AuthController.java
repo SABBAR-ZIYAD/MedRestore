@@ -11,16 +11,26 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final RegistrationService registration;
     private final LoginService login;
+    private final RefreshTokenService refreshTokens;
+    private final String trustedOrigin;
 
-    public AuthController(RegistrationService registration, LoginService login) {
+    public AuthController(RegistrationService registration, LoginService login, RefreshTokenService refreshTokens,
+                          @Value("${TRUSTED_ORIGIN:}") String trustedOrigin) {
         this.registration = registration;
         this.login = login;
+        this.refreshTokens = refreshTokens;
+        this.trustedOrigin = trustedOrigin;
     }
 
     @PostMapping("/register")
@@ -33,7 +43,28 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(login.login(request));
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
+        AuthResult result = login.login(request);
+        addCookies(response, result);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result.token());
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(@org.springframework.web.bind.annotation.CookieValue(value = "medrestore_refresh", required = false) String refresh,
+                                                  @org.springframework.web.bind.annotation.CookieValue(value = "medrestore_csrf", required = false) String csrfCookie,
+                                                  @org.springframework.web.bind.annotation.RequestHeader(value = "X-CSRF-Token", required = false) String csrfHeader,
+                                                  @org.springframework.web.bind.annotation.RequestHeader(value = "Origin", required = false) String origin,
+                                                  HttpServletResponse response) {
+        if (trustedOrigin.isBlank() || !trustedOrigin.equals(origin)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Untrusted origin");
+        }
+        AuthResult result = refreshTokens.refresh(refresh, csrfCookie, csrfHeader);
+        addCookies(response, result);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result.token());
+    }
+
+    private void addCookies(HttpServletResponse response, AuthResult result) {
+        Cookie refresh = new Cookie("medrestore_refresh", result.refreshToken()); refresh.setHttpOnly(true); refresh.setSecure(true); refresh.setPath("/api/auth"); refresh.setMaxAge(7 * 24 * 3600); response.addCookie(refresh);
+        Cookie csrf = new Cookie("medrestore_csrf", result.csrfToken()); csrf.setHttpOnly(false); csrf.setSecure(true); csrf.setPath("/"); csrf.setMaxAge(7 * 24 * 3600); response.addCookie(csrf);
     }
 }
