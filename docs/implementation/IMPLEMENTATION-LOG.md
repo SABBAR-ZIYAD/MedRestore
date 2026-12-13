@@ -192,6 +192,14 @@ Next proposed task (not started):
 - **Limit:** full JWT signature/issuer/audience validation and canonical Problem Details remain before Gateway integration.
 - **Next single increment:** complete JWT verification and error handling, after user review.
 
+## 2026-12-13 — Identity JWT verification
+
+- **Authorization:** user said “go”; scope was real JWT verification for session validation.
+- **Files:** added RSA public-key loading and JWT verification, mounted the public key into Identity, and updated session validation, tests and evidence.
+- **Checks:** Maven package/test exit 0; Identity image rebuilt and healthy; valid RS256 JWT returned HTTP 200; a tampered JWT returned HTTP 401.
+- **Limit:** canonical Problem Details and Gateway-side validation remain.
+- **Next single increment:** standardized Identity Problem Details responses, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

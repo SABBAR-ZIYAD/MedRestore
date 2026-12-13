@@ -9,6 +9,7 @@ import ma.medrestore.identity.user.UserRepository;
 import ma.medrestore.identity.user.JwtSigner;
 import ma.medrestore.identity.user.RefreshTokenService;
 import ma.medrestore.identity.user.SessionValidationService;
+import ma.medrestore.identity.user.JwtVerifier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,6 +29,9 @@ class IdentityApplicationTest {
 
     @MockitoBean
     private SessionValidationService sessionValidationService;
+
+    @MockitoBean
+    private JwtVerifier jwtVerifier;
 
     @Test
     void startsMinimalApplicationContext() {

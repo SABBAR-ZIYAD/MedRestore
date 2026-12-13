@@ -14,9 +14,11 @@ import java.util.UUID;
 public class SessionValidationService {
     private final UserRepository users;
     private final String gatewayToken;
+    private final JwtVerifier verifier;
 
-    public SessionValidationService(UserRepository users, @Value("${GATEWAY_SERVICE_TOKEN}") String gatewayToken) {
-        this.users = users; this.gatewayToken = gatewayToken;
+    public SessionValidationService(UserRepository users, @Value("${GATEWAY_SERVICE_TOKEN}") String gatewayToken,
+                                    JwtVerifier verifier) {
+        this.users = users; this.gatewayToken = gatewayToken; this.verifier = verifier;
     }
 
     public SessionValidationResponse validate(String authorization, String serviceToken) {
@@ -24,11 +26,11 @@ public class SessionValidationService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid service scope");
         }
         try {
-            String[] parts = authorization.substring(7).split("\\.");
-            String json = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-            UUID sessionId = UUID.fromString(json.replaceAll(".*\\\"sid\\\":\\\"([^\\\"]+)\\\".*", "$1"));
+            JwtVerifier.Claims claims = verifier.verify(authorization);
+            UUID sessionId = claims.sessionId();
             SessionValidationResponse result = users.findActiveSession(sessionId);
             if (result == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session");
+            if (!result.userId().equals(claims.userId())) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session");
             return result;
         } catch (ResponseStatusException e) { throw e;
         } catch (Exception e) { throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid session"); }

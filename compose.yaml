@@ -81,10 +81,12 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
       ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:?ADMIN_FULL_NAME is required}
       JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
+      JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
       TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:?TRUSTED_ORIGIN is required}
       GATEWAY_SERVICE_TOKEN: ${GATEWAY_SERVICE_TOKEN:?GATEWAY_SERVICE_TOKEN is required}
     volumes:
       - ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH is required}:/run/secrets/jwt-private.pem:ro
+      - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
     depends_on: [discovery-server, config-server]
     networks: [service, database]
     healthcheck:
