@@ -159,6 +159,15 @@ Next proposed task (not started):
 - **Limit:** default Spring error JSON is still used for malformed requests; login, JWT/session/refresh/logout, and the remaining problem-details contract are not implemented.
 - **Next single increment:** Identity login with JWT issuance, after user review.
 
+## 2026-12-13 — Identity MVP login and access token
+
+- **Authorization:** user said “continue”; scope was the next single Identity login increment.
+- **Files:** added login request/response types, credential lookup and session creation, an RS256 signer using the injected private key, login service/controller wiring, private-key Compose mount and Identity configuration; updated the focused test, tracker and runtime evidence.
+- **Implementation:** normalizes the login email, checks Argon2id credentials and `ACTIVE` status, creates a seven-day session, and issues a 15-minute RS256 JWT containing issuer, audience, subject, session, roles, issued-at, expiry and JTI claims.
+- **Checks:** Maven package/test exit 0; Compose config exit 0; Identity image rebuilt; PostgreSQL was restored as a stopped lab dependency without volume reset; Identity became healthy; valid login returned HTTP 200 with `Cache-Control: no-store` and `expiresIn: 900`.
+- **Limit:** refresh/CSRF cookies, refresh rotation, logout, active-session validation and canonical Problem Details are not implemented yet. No token value was recorded in documentation.
+- **Next single increment:** refresh-token and CSRF-cookie flow, after user review.
+
 ## 2026-12-12 — P02.03 PostgreSQL lab isolation
 
 - **Authorization:** user approved unattended P02.02–P02.05 work and separate pushes, with synthetic disposable lab credentials. P02.02 runtime service injection remains open; PostgreSQL work is independent of it.

@@ -80,6 +80,9 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
       ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:?ADMIN_FULL_NAME is required}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt-private.pem
+    volumes:
+      - ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH is required}:/run/secrets/jwt-private.pem:ro
     depends_on: [discovery-server, config-server]
     networks: [service, database]
     healthcheck:

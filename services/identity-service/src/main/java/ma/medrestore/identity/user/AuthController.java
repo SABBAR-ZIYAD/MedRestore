@@ -16,9 +16,11 @@ import java.util.concurrent.TimeUnit;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final RegistrationService registration;
+    private final LoginService login;
 
-    public AuthController(RegistrationService registration) {
+    public AuthController(RegistrationService registration, LoginService login) {
         this.registration = registration;
+        this.login = login;
     }
 
     @PostMapping("/register")
@@ -28,5 +30,10 @@ public class AuthController {
                 .cacheControl(CacheControl.maxAge(0, TimeUnit.SECONDS).mustRevalidate())
                 .body(Map.of("id", user.id(), "email", user.email(), "fullName", user.fullName(),
                         "status", user.status(), "roles", user.roles(), "createdAt", user.createdAt()));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(login.login(request));
     }
 }

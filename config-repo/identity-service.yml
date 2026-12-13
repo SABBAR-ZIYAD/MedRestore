@@ -7,3 +7,4 @@ spring:
     password: ${IDENTITY_DB_PASSWORD}
   flyway:
     enabled: true
+JWT_PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH}
