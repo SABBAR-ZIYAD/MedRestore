@@ -50,6 +50,7 @@ These remain documented requirements or later hardening work, but they do not de
 - Complete formal BPMN, PlantUML, OpenAPI and AsyncAPI gate closure.
 - Frontend implementation in this repository.
 - Real model training, provenance and benchmark ownership held by the teammate.
+- Tests requiring the teammate's Python/deep-learning worker or real model artifacts. Backend-owned storage, ownership, reservation and contract tests remain in scope using synthetic files.
 - Nginx. The approved edge choice is now Caddy; it comes after the application services.
 
 Deferred items must not be described as completed. Existing contracts, ownership boundaries, authentication checks and private storage rules still apply to the MVP.

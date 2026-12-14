@@ -199,6 +199,12 @@ Next proposed task (not started):
 - **Deferred:** admin management, first-admin bootstrap, rate limiting and extensive production hardening.
 - **Next service:** Asset Service, because Restoration depends on asset ownership, metadata and storage lifecycle.
 
+## 2026-12-15 — ML-dependent test scope deferred
+
+- **Decision:** skip tests that require the teammate's Python/deep-learning worker or real model artifacts for now.
+- **In scope:** backend-owned Asset database, SeaweedFS storage, ownership, reservations, HTTP contracts and synthetic-file tests.
+- **Deferred:** worker/model execution and end-to-end inference/result verification until the teammate's artifact is available.
+
 ## 2026-12-13 — Identity JWT verification
 
 - **Authorization:** user said “go”; scope was real JWT verification for session validation.
