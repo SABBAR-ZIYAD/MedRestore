@@ -4,6 +4,7 @@ import ma.medrestore.asset.security.JwtOwner; import ma.medrestore.asset.storage
 import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import org.springframework.web.multipart.MultipartFile;
 import javax.imageio.ImageIO; import java.time.Instant; import java.util.UUID;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.core.io.InputStreamResource;
 
 @RestController @RequestMapping("/api/assets")
 public class AssetController {
@@ -18,4 +19,8 @@ public class AssetController {
   return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore()).body(result);
  }
  @GetMapping("/{id}") public ResponseEntity<?> get(@RequestHeader("Authorization") String auth,@PathVariable UUID id){return ResponseEntity.ok(repo.find(id,jwt.owner(auth)));}
+ @GetMapping public ResponseEntity<?> list(@RequestHeader("Authorization") String auth){return ResponseEntity.ok(repo.list(jwt.owner(auth)));}
+ @GetMapping("/{id}/download") public ResponseEntity<InputStreamResource> download(@RequestHeader("Authorization") String auth,@PathVariable UUID id)throws Exception{return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).cacheControl(CacheControl.noStore()).body(new InputStreamResource(storage.get(repo.key(id,jwt.owner(auth)))));}
+ @GetMapping("/{id}/preview") public ResponseEntity<InputStreamResource> preview(@RequestHeader("Authorization") String auth,@PathVariable UUID id)throws Exception{return download(auth,id);}
+ @DeleteMapping("/{id}") public ResponseEntity<Void> delete(@RequestHeader("Authorization") String auth,@PathVariable UUID id){repo.delete(id,jwt.owner(auth));return ResponseEntity.accepted().build();}
 }
