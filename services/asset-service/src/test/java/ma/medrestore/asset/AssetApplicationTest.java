@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import ma.medrestore.asset.asset.AssetRepository;
 import ma.medrestore.asset.storage.StorageClient;
+import ma.medrestore.asset.security.JwtOwner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,6 +18,7 @@ class AssetApplicationTest {
 
     @MockitoBean AssetRepository repository;
     @MockitoBean StorageClient storage;
+    @MockitoBean JwtOwner jwtOwner;
 
     @Test
     void startsMinimalApplicationContext() {

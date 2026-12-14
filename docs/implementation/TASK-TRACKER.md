@@ -56,10 +56,10 @@ All 77 stable original task IDs retained. Statuses reflect the handoff, not appl
 
 | Task | Current status | Work / scope | Acceptance / evidence |
 |---|---|---|---|
-| P04.01 | TODO | Flyway 3 tables, JPA entities, repositories, checks/indexes, S3 client, scoped auth | Schema validated; no cross-DB FK; real S3 smoke test |
+| P04.01 | IN PROGRESS — runtime migration applied | Flyway Asset schema applied to PostgreSQL 17.12; Asset started and registered with Eureka. S3 upload/read smoke test remains. | Schema validated; no cross-DB FK; real S3 smoke test |
 | P04.02 | TODO | Secure upload multipart cap, signature+decode, dimensions/pixels, single frame/color validation, orientation/metadata sanitization, immutable original storage | Valid PNG/JPEG, 400 corrupt, 413 size/dimensions, 415 unsupported; EXIF orientation and metadata test; no overwrite |
-| P04.03 | TODO | Asset DTO/list persistent originals/metadata/preview/download; owner + lifecycle checks; generated filename/no-store; official-result client | Cross-user 404, admin-only 403, temporary direct ID, unofficial result denied, REST timeout mapping |
-| P04.04 | TODO | Internal source metadata and reservation acquire/release; lock original; idempotent acquire and ownership/source binding | Multiple jobs reserve same original; deletion race and conflict 409; no unsafe release |
+| P04.03 | IN PROGRESS — auth and listing checked | Asset verifies RS256 bearer signature/issuer/audience/expiry and ROLE_USER; synthetic Identity login listed assets with 200; forged bearer returned 401. Metadata nullable expiry fixed. Binary and official-result checks remain. | Cross-user 404, admin-only 403, temporary direct ID, unofficial result denied, REST timeout mapping |
+| P04.04 | IN PROGRESS — reserve guard added | Reservation now locks and verifies available, unexpired original and owner before insert. Race/idempotency/scoped caller tests remain. | Multiple jobs reserve same original; deletion race and conflict 409; no unsafe release |
 | P04.05 | TODO | Internal worker binary retrieval + result upload; active reservation, 64×64 PNG, source owner/mode inheritance, per-attempt immutable result | Duplicate register returns same ID/object; wrong source/job/attempt rejected |
 | P04.06 | TODO | Deletion state machine, original→associated results, result-only deletion, durable DELETING + S3 absence confirmation + outbox | Failed deletion retries; no SQL cascade; source retained on result delete |
 | P04.07 | TODO | Terminal event consumer and retention scheduler every 5min; terminalAt+24h, monotonic original retention, duplicate no-op, active reservation protects | Injected-clock tests, multiple reservations, delayed terminal events, effective expiry, persistent no expiry |
