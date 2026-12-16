@@ -12,3 +12,9 @@ eureka:
   client:
     enabled: false
 ASSET_SERVICE_TOKEN: test-token
+GATEWAY_SERVICE_TOKEN: test-gateway-token
+RESTORATION_SERVICE_TOKEN: test-restoration-token
+INFERENCE_SERVICE_TOKEN: test-inference-token
+asset:
+  messaging:
+    enabled: false
