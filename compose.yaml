@@ -153,7 +153,9 @@ services:
       EUREKA_DEFAULT_ZONE: http://discovery-server:8761/eureka/
       GATEWAY_SERVICE_TOKEN: ${GATEWAY_SERVICE_TOKEN:?GATEWAY_SERVICE_TOKEN is required}
       TRUSTED_ORIGIN: ${TRUSTED_ORIGIN:?TRUSTED_ORIGIN is required}
-      JWT_PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH:-}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
+    volumes:
+      - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
     depends_on: [discovery-server, config-server]
     networks: [edge, service]
     healthcheck:
