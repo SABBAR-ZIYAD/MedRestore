@@ -132,6 +132,11 @@ services:
       RABBITMQ_RESTORATION_PASSWORD: ${RABBITMQ_RESTORATION_PASSWORD:?RABBITMQ_RESTORATION_PASSWORD is required}
       RESTORATION_SERVICE_TOKEN: ${RESTORATION_SERVICE_TOKEN:?RESTORATION_SERVICE_TOKEN is required}
       INFERENCE_SERVICE_TOKEN: ${INFERENCE_SERVICE_TOKEN:?INFERENCE_SERVICE_TOKEN is required}
+      ASSET_SERVICE_TOKEN: ${ASSET_SERVICE_TOKEN:?ASSET_SERVICE_TOKEN is required}
+      GATEWAY_SERVICE_TOKEN: ${GATEWAY_SERVICE_TOKEN:?GATEWAY_SERVICE_TOKEN is required}
+      JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
+    volumes:
+      - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
     depends_on: [discovery-server, config-server]
     networks: [service, database, messaging]
     healthcheck:

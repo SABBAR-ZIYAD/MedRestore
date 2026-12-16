@@ -1,2 +1,12 @@
 server:
   port: 8083
+eureka:
+  instance:
+    hostname: restoration-service
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:5432/restoration_db
+    username: restoration_user
+    password: ${RESTORATION_DB_PASSWORD}
+  flyway:
+    enabled: true
