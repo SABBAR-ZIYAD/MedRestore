@@ -1,0 +1,4 @@
+import '../layout.js';import{login,restoreSession}from'../auth.js';import{showError}from'../layout.js';
+if(new URLSearchParams(location.search).has('registered')){const message=document.querySelector('#page-message');message.textContent='Account created. Sign in to continue.';message.className='notice success'}
+restoreSession().then(ok=>{if(ok)location.replace('/workspace')}).catch(()=>{});
+const form=document.querySelector('#login-form'),message=document.querySelector('#page-message');form.addEventListener('submit',async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;button.textContent='Signing in…';message.textContent='';try{await login(form.email.value.trim(),form.password.value);location.replace('/workspace')}catch(error){showError(message,error)}finally{button.disabled=false;button.textContent='Sign in'}});
