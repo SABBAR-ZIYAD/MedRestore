@@ -72,15 +72,17 @@ public class ImageProcessor {
             ImageReader reader = readers.next();
             try {
                 reader.setInput(stream);
-                if (!"png".equalsIgnoreCase(reader.getFormatName()) || reader.getWidth(0) != 64
-                        || reader.getHeight(0) != 64 || reader.getNumImages(true) != 1)
-                    throw error(HttpStatus.BAD_REQUEST, "Result must be 64x64 PNG");
+                if (!"png".equalsIgnoreCase(reader.getFormatName()) || reader.getNumImages(true) != 1)
+                    throw error(HttpStatus.BAD_REQUEST, "Result must be a single PNG");
+                int width = reader.getWidth(0), height = reader.getHeight(0);
+                if (width > 4096 || height > 4096 || (long) width * height > 16_000_000)
+                    throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Result dimensions too large");
                 BufferedImage image = reader.read(0);
                 if (image.getColorModel().getNumColorComponents() != 1 || image.getColorModel().hasAlpha())
                     throw error(HttpStatus.BAD_REQUEST, "Result must be grayscale");
                 try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                     ImageIO.write(image, "png", output);
-                    return new CleanImage(output.toByteArray(), "image/png", 64, 64);
+                    return new CleanImage(output.toByteArray(), "image/png", width, height);
                 }
             } finally {
                 reader.dispose();

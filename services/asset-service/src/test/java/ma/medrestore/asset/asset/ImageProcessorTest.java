@@ -42,9 +42,13 @@ class ImageProcessorTest {
     }
 
     @Test
-    void acceptsOnlyGrayscale64PixelResult() throws Exception {
+    void acceptsGrayscaleResultsAtModelDimensions() throws Exception {
         var gray = new MockMultipartFile("file", "result.png", "image/png", image("png", 64, 64, BufferedImage.TYPE_BYTE_GRAY));
         assertEquals(64, processor.result(gray).width());
+        var large = new MockMultipartFile("file", "result.png", "image/png", image("png", 224, 224, BufferedImage.TYPE_BYTE_GRAY));
+        var result = processor.result(large);
+        assertEquals(224, result.width());
+        assertEquals(224, result.height());
         var rgb = new MockMultipartFile("file", "result.png", "image/png", image("png", 64, 64, BufferedImage.TYPE_INT_RGB));
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
                 () -> processor.result(rgb)).getStatusCode());

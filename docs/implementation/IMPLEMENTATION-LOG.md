@@ -290,3 +290,23 @@ Next proposed task (not started):
 - **Lab fixes:** adjusted ignored local trusted origin to the HTTPS frontend origin; increased SeaweedFS volume capacity without deleting data; restored RabbitMQ scoped users through the existing initialization script using ignored local credentials. No secret values were printed or committed.
 - **Evidence:** [P07 Gateway MVP](../verification/runtime/P07-GATEWAY-MVP.md). Gateway Maven package/tests and Compose config passed; 18 synthetic HTTPS checks passed, including register/login, all three service read paths, temporary PNG upload, private image access, refresh, logout and revoked-session rejection.
 - **Limits:** no verified available model or Python worker. Full restoration result flow and broader Gateway failure matrix remain open; current lab contains prior synthetic inference commands that must not be given to the real worker.
+
+
+## 2026-12-20 — Model-sized inference results
+
+- **Scope:** use each selected checkpoint's recorded image size for worker preprocessing and output, and permit Asset to store model-sized grayscale PNG results. Callers do not provide image dimensions.
+- **Changes:** checkpoint metadata validation, REST and worker preprocessing and output checks, Asset image validation and actual dimension persistence, V4 constraint migration, and the Asset API contract. Existing image limits remain in force.
+- **Evidence:** Python inference-service tests passed 13; the Asset Maven reactor passed 5 tests with Java 21; 23 contract schema checks passed. Real DnCNN and LightUNet 224-pixel checkpoints produced 224×224 grayscale PNGs. All 74 checkpoint files had supported size metadata. In a disposable PostgreSQL 16 container, migrations V1–V4 applied and a 224×224 result row was accepted. A RabbitMQ 3.13 smoke test ran a real 224×224 DnCNN checkpoint and registered its result with a simulated Asset endpoint.
+- **Limits:** no end-to-end execution against the full backend; broker and checkpoint selection need production-like verification. These tests do not establish which checkpoints are universally best.
+
+## 2026-12-20 — Default model clarification
+
+- **Decision:** use DnCNN as the automatic default and allow a user to choose DnCNN or LightUNet in manual mode. Existing Restoration controller and model lookup implement this policy.
+- **Limit:** a verified DnCNN version still needs to be registered as available and default in Restoration, and matching versions must be configured in the worker manifest. No runtime model seeding or full integration was performed in this clarification.
+
+## 2026-12-20 — Inference model configuration and isolated integration
+
+- **Scope:** example 224×224 DnCNN default and manual LightUNet, verified manifest, repeatable registration SQL and private Compose overlay. The weights remain outside Git and the image.
+- **Selection:** fixed learning rate, 100 epochs, PneumoniaMNIST; DnCNN seed 2 and LightUNet seed 1 have the lowest validation loss among their architecture's three seeds in that study. This is a dataset-specific starting configuration, not a universal winner.
+- **Evidence:** manifest verified against both local checkpoints and their hashes; CPU-only inference image built; base plus inference Compose configuration validated. Registry SQL tested against disposable PostgreSQL 16 for idempotence and refusal of conflicting available versions. In a disposable lab, synthetic image upload and restoration completed with both automatic DnCNN and manual LightUNet; each official result downloaded as 224×224 grayscale PNG. The lab used the real Asset, Restoration, model worker, RabbitMQ 3.13 and SeaweedFS with temporary storage. Gateway and Identity were bypassed with a lab-signed token.
+- **Limits:** no user deployment or production database registration was performed; local secrets and infrastructure must be configured. RabbitMQ 4.3 delivery-limit behavior, full authentication/Gateway flow and long-running reliability remain unverified.
