@@ -12,6 +12,6 @@ import ma.medrestore.asset.storage.StorageClient; import org.springframework.bea
   repo.requireReservation(sourceAssetId,jobId);
   String key="results/"+jobId+"/"+attemptNumber+"/"+UUID.randomUUID();
   storage.put(key,new ByteArrayInputStream(image.bytes()),image.bytes().length,"image/png");
-  try {var created=repo.createResult(sourceAssetId,jobId,attemptNumber,key,image.bytes().length);boolean inserted=key.equals(repo.keyForResult((UUID)created.get("resultAssetId")));if(!inserted)storage.delete(key);return ResponseEntity.status(inserted?HttpStatus.CREATED:HttpStatus.OK).body(created);}catch(Exception e){storage.delete(key);throw e;}
+  try {var created=repo.createResult(sourceAssetId,jobId,attemptNumber,key,image.bytes().length,image.width(),image.height());boolean inserted=key.equals(repo.keyForResult((UUID)created.get("resultAssetId")));if(!inserted)storage.delete(key);return ResponseEntity.status(inserted?HttpStatus.CREATED:HttpStatus.OK).body(created);}catch(Exception e){storage.delete(key);throw e;}
  }
 }

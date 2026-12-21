@@ -1,0 +1,28 @@
+services:
+  inference-service:
+    build:
+      context: ./services/inference-service
+    image: medrestore/inference-service:0.1.0
+    command: ["python", "-m", "inference_service.app.worker"]
+    environment:
+      MEDRESTORE_MODEL_ROOT: /models
+      MEDRESTORE_MODEL_MANIFEST: /config/manifest.json
+      MEDRESTORE_DEVICE: ${MEDRESTORE_DEVICE:-cpu}
+      OMP_NUM_THREADS: ${MEDRESTORE_CPU_THREADS:-1}
+      ASSET_SERVICE_URL: http://asset-service:8082
+      INFERENCE_SERVICE_TOKEN: ${INFERENCE_SERVICE_TOKEN:?INFERENCE_SERVICE_TOKEN is required}
+      RABBITMQ_INFERENCE_USER: inference_user
+      RABBITMQ_INFERENCE_PASSWORD: ${RABBITMQ_INFERENCE_PASSWORD:?RABBITMQ_INFERENCE_PASSWORD is required}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_VHOST: medrestore
+    volumes:
+      - ${MEDRESTORE_MODEL_ROOT:?Set MEDRESTORE_MODEL_ROOT to your extracted weights}:/models:ro
+      - ${MEDRESTORE_MODEL_MANIFEST:?Set MEDRESTORE_MODEL_MANIFEST to your manifest file}:/config/manifest.json:ro
+    depends_on: [rabbitmq, asset-service]
+    networks: [service, messaging]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped

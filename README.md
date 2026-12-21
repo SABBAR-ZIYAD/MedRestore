@@ -1,6 +1,6 @@
 # MedRestore Java backend
 
-Greenfield Java 21 backend foundation for MedRestore. This repository has six Spring Boot application scaffolds, private local infrastructure (PostgreSQL, RabbitMQ, SeaweedFS), Eureka/Config integration, Docker Compose packaging and backend CI. Business APIs, migrations and application security are later tasks; the external inference worker and frontend are owned by other workstreams.
+Greenfield Java 21 backend foundation for MedRestore. This repository has six Spring Boot application scaffolds, private local infrastructure (PostgreSQL, RabbitMQ, SeaweedFS), Eureka/Config integration, Docker Compose packaging and backend CI. The repository also contains an inference worker and a separately developed frontend. See the execution log for the implemented MVP slices and their verification limits.
 
 ## Modules
 
@@ -10,12 +10,12 @@ This is a one-week school-project MVP. Follow the [MVP execution plan](docs/impl
 
 | Module | Role | Current state |
 |---|---|---|
-| `services/identity-service` | Identity and sessions | WebMVC context scaffold only |
-| `services/asset-service` | Image assets | WebMVC context scaffold only |
-| `services/restoration-service` | Restoration jobs | WebMVC context scaffold only |
+| `services/identity-service` | Identity and sessions | MVP implementation |
+| `services/asset-service` | Image assets | MVP implementation |
+| `services/restoration-service` | Restoration jobs | MVP implementation |
 | `infrastructure/discovery-server` | Eureka | Live local and Compose registration verified |
 | `infrastructure/config-server` | Native Config Server | Native config retrieval verified locally and in Compose |
-| `gateway` | Reactive API Gateway | WebFlux context scaffold; zero routes |
+| `gateway` | Reactive API Gateway | MVP routes and authentication |
 
 ## Build on Windows PowerShell
 
@@ -50,3 +50,7 @@ docker compose -p medrestore-lab up -d --build
 The base profile publishes no host ports. The existing Nginx edge definition is retained as historical foundation work; the MVP edge will use lightweight Caddy after the application services and Gateway are complete. No public API routes have been configured in Gateway yet. [Compose evidence](docs/verification/runtime/P02.07-COMPOSE.md) records the current topology.
 
 Follow [AGENTS.md](AGENTS.md) for project scope and work review. Do not put real credentials, keys, model weights or patient data in this repository.
+
+## Inference worker
+
+The Python [inference service](services/inference-service/README.md) integrates with the Restoration and Asset services through RabbitMQ and internal HTTP. The example configuration uses DnCNN for automatic requests and offers LightUNet for manual requests. The chosen checkpoint determines the processing dimensions; callers do not provide an image size. Checkpoints are supplied separately and are not included in Git or the image.

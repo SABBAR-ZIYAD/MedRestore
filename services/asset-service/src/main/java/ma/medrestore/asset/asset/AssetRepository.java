@@ -91,12 +91,12 @@ public class AssetRepository {
         if(count==null||count==0)throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Active reservation required");
     }
     @org.springframework.transaction.annotation.Transactional
-    public Map<String,Object> createResult(UUID source,UUID job,int attempt,String key,long size){
+    public Map<String,Object> createResult(UUID source,UUID job,int attempt,String key,long size,int width,int height){
         var sourceRows=jdbc.query("SELECT id FROM assets WHERE id=? AND asset_type='ORIGINAL' AND status='AVAILABLE' AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) FOR UPDATE",(r,n)->r.getObject(1,UUID.class),source);
         if(sourceRows.isEmpty())throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Source unavailable");
         requireReservation(source,job);
         UUID id=UUID.randomUUID();
-        int inserted=jdbc.update("INSERT INTO assets(id,owner_id,asset_type,storage_mode,content_type,byte_size,width,height,storage_key,source_asset_id,job_id,attempt_number,expires_at) SELECT ?,owner_id,'RESTORED',storage_mode,'image/png',?,64,64,?,id,?,?,expires_at FROM assets WHERE id=? AND status='AVAILABLE' ON CONFLICT DO NOTHING",id,size,key,job,attempt,source);
+        int inserted=jdbc.update("INSERT INTO assets(id,owner_id,asset_type,storage_mode,content_type,byte_size,width,height,storage_key,source_asset_id,job_id,attempt_number,expires_at) SELECT ?,owner_id,'RESTORED',storage_mode,'image/png',?,?,?,?,id,?,?,expires_at FROM assets WHERE id=? AND status='AVAILABLE' ON CONFLICT DO NOTHING",id,size,width,height,key,job,attempt,source);
         if(inserted==0){Map<String,Object> existing=existingResult(job,attempt);if(existing!=null&&source.equals(existing.get("sourceAssetId")))return existing;throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Result conflict");}
         return Map.of("resultAssetId",id,"sourceAssetId",source,"jobId",job,"attemptNumber",attempt);
     }

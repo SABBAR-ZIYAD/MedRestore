@@ -2344,8 +2344,8 @@ paths:
   /internal/assets/results:
     post:
       operationId: registerResult
-      summary: Inference only; valid active reservation, 64x64 grayscale PNG
-      description: Inference only; valid active reservation, 64x64 grayscale PNG.
+      summary: Inference only; valid active reservation, grayscale PNG at model dimensions
+      description: Inference only; valid active reservation, grayscale PNG at model dimensions.
         Immutable result per job/attempt; 200 same existing result; never overwrite.
         Ambiguous outcome not blindly retried. Fresh key per candidate; only matching
         AVAILABLE existing result may replay 200; recheck reservation under source
@@ -2778,10 +2778,6 @@ components:
             jobId:
               type: string
               format: uuid
-            width:
-              const: 64
-            height:
-              const: 64
             contentType:
               const: image/png
         else:
@@ -2950,7 +2946,7 @@ components:
         file:
           type: string
           format: binary
-          description: Valid 64x64 grayscale PNG; actual dimensions and image contents
+          description: Valid grayscale PNG within Asset image limits; actual dimensions and image contents
             validated.
         sourceAssetId:
           type: string
@@ -3082,10 +3078,6 @@ components:
             jobId:
               type: string
               format: uuid
-            width:
-              const: 64
-            height:
-              const: 64
             contentType:
               const: image/png
         else:
