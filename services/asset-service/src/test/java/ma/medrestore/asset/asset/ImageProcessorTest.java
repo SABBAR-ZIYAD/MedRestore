@@ -42,16 +42,26 @@ class ImageProcessorTest {
     }
 
     @Test
-    void acceptsGrayscaleResultsAtModelDimensions() throws Exception {
-        var gray = new MockMultipartFile("file", "result.png", "image/png", image("png", 64, 64, BufferedImage.TYPE_BYTE_GRAY));
-        assertEquals(64, processor.result(gray).width());
-        var large = new MockMultipartFile("file", "result.png", "image/png", image("png", 224, 224, BufferedImage.TYPE_BYTE_GRAY));
-        var result = processor.result(large);
-        assertEquals(224, result.width());
-        assertEquals(224, result.height());
+    void acceptsGrayscaleResultsAtDifferentDimensions() throws Exception {
+        for (int[] dimensions : new int[][] {{64, 64}, {224, 224}, {320, 192}, {512, 512}}) {
+            var file = new MockMultipartFile("file", "result.png", "image/png",
+                    image("png", dimensions[0], dimensions[1], BufferedImage.TYPE_BYTE_GRAY));
+            var result = processor.result(file);
+            assertEquals(dimensions[0], result.width());
+            assertEquals(dimensions[1], result.height());
+            assertEquals("image/png", result.contentType());
+        }
+    }
+
+    @Test
+    void rejectsInvalidResultColorAndDimensions() throws Exception {
         var rgb = new MockMultipartFile("file", "result.png", "image/png", image("png", 64, 64, BufferedImage.TYPE_INT_RGB));
         assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
                 () -> processor.result(rgb)).getStatusCode());
+        var tooWide = new MockMultipartFile("file", "result.png", "image/png",
+                image("png", 4097, 1, BufferedImage.TYPE_BYTE_GRAY));
+        assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, assertThrows(ResponseStatusException.class,
+                () -> processor.result(tooWide)).getStatusCode());
     }
 
     private byte[] image(String format, int width, int height, int type) throws Exception {

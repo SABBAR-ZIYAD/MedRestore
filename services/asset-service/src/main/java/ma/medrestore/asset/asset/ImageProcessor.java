@@ -16,11 +16,15 @@ import java.util.Iterator;
 
 @Component
 public class ImageProcessor {
+    private static final long MAX_IMAGE_BYTES = 10_000_000;
+    private static final int MAX_SIDE = 4096;
+    private static final long MAX_PIXELS = 16_000_000;
+
     public record CleanImage(byte[] bytes, String contentType, int width, int height) {}
 
     public CleanImage original(MultipartFile file) throws Exception {
         if (file.isEmpty()) throw error(HttpStatus.BAD_REQUEST, "Empty image");
-        if (file.getSize() > 10_000_000) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Image too large");
+        if (file.getSize() > MAX_IMAGE_BYTES) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Image too large");
         String mime = file.getContentType();
         if (!"image/png".equals(mime) && !"image/jpeg".equals(mime)) throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported image");
         byte[] input = file.getBytes();
@@ -34,7 +38,7 @@ public class ImageProcessor {
                 if (!("image/png".equals(mime) ? "png".equalsIgnoreCase(format) : "jpeg".equalsIgnoreCase(format)))
                     throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Image format mismatch");
                 int width = reader.getWidth(0), height = reader.getHeight(0);
-                if (width > 4096 || height > 4096 || (long) width * height > 16_000_000)
+                if (width > MAX_SIDE || height > MAX_SIDE || (long) width * height > MAX_PIXELS)
                     throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Image dimensions too large");
                 if (reader.getNumImages(true) != 1) throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Multiple frames unsupported");
                 BufferedImage decoded = reader.read(0);
@@ -48,7 +52,7 @@ public class ImageProcessor {
                     if (!ImageIO.write(clean, "image/png".equals(mime) ? "png" : "jpeg", output))
                         throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Cannot encode image");
                     byte[] bytes = output.toByteArray();
-                    if (bytes.length > 10_000_000) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Clean image too large");
+                    if (bytes.length > MAX_IMAGE_BYTES) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Clean image too large");
                     return new CleanImage(bytes, mime, clean.getWidth(), clean.getHeight());
                 }
             } finally {
@@ -63,7 +67,7 @@ public class ImageProcessor {
 
     public CleanImage result(MultipartFile file) throws Exception {
         if (file.isEmpty()) throw error(HttpStatus.BAD_REQUEST, "Empty result");
-        if (file.getSize() > 10_000_000) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Result too large");
+        if (file.getSize() > MAX_IMAGE_BYTES) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Result too large");
         if (!"image/png".equals(file.getContentType())) throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Result must be PNG");
         byte[] input = file.getBytes();
         try (ImageInputStream stream = ImageIO.createImageInputStream(new ByteArrayInputStream(input))) {
@@ -75,14 +79,17 @@ public class ImageProcessor {
                 if (!"png".equalsIgnoreCase(reader.getFormatName()) || reader.getNumImages(true) != 1)
                     throw error(HttpStatus.BAD_REQUEST, "Result must be a single PNG");
                 int width = reader.getWidth(0), height = reader.getHeight(0);
-                if (width > 4096 || height > 4096 || (long) width * height > 16_000_000)
+                if (width > MAX_SIDE || height > MAX_SIDE || (long) width * height > MAX_PIXELS)
                     throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Result dimensions too large");
                 BufferedImage image = reader.read(0);
                 if (image.getColorModel().getNumColorComponents() != 1 || image.getColorModel().hasAlpha())
                     throw error(HttpStatus.BAD_REQUEST, "Result must be grayscale");
                 try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                    ImageIO.write(image, "png", output);
-                    return new CleanImage(output.toByteArray(), "image/png", width, height);
+                    if (!ImageIO.write(image, "png", output))
+                        throw error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Cannot encode result");
+                    byte[] bytes = output.toByteArray();
+                    if (bytes.length > MAX_IMAGE_BYTES) throw error(HttpStatus.PAYLOAD_TOO_LARGE, "Clean result too large");
+                    return new CleanImage(bytes, "image/png", width, height);
                 }
             } finally {
                 reader.dispose();
