@@ -40,7 +40,7 @@ jobs:
                   scm {
                       git {
                           remote {
-                              url('git@github.com:SABBAR-ZIYAD/MedRestore-backend.git')
+                              url('ssh://git@ssh.github.com:443/SABBAR-ZIYAD/MedRestore-backend.git')
                               credentials('medrestore-github-readonly')
                           }
                           branch('*/main')

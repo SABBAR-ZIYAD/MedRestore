@@ -13,6 +13,7 @@ The same Dockerized Jenkins controller runs with Docker Desktop's Debian WSL int
 The administrator account is configured from the local `ci/.env` through Jenkins Configuration as Code. Do not add that file to Git. Jenkins is bound to loopback; the Docker socket grants the CI container substantial host control, so do not expose this Jenkins endpoint publicly.
 
 Jenkins polls GitHub every two minutes and builds when it detects a new revision. Multiple rapid pushes between polls may be grouped. A separate webhook requires a reachable Jenkins URL.
+The Jenkins job uses GitHub's SSH endpoint on port 443 to fetch this private repository with the read-only deploy key.
 
 ## Pipeline checks
 
