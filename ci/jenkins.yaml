@@ -10,3 +10,22 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
+
+jobs:
+  - script: |
+      pipelineJob('MedRestore') {
+          description('Builds and tests MedRestore from the public repository.')
+          definition {
+              cpsScm {
+                  scm {
+                      git {
+                          remote {
+                              url('https://github.com/SABBAR-ZIYAD/MedRestore-backend.git')
+                          }
+                          branch('*/main')
+                      }
+                  }
+                  scriptPath('Jenkinsfile')
+              }
+          }
+      }

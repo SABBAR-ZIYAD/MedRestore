@@ -13,4 +13,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 USER jenkins
-RUN jenkins-plugin-cli --plugins configuration-as-code workflow-aggregator git junit
+RUN jenkins-plugin-cli --plugins configuration-as-code job-dsl workflow-aggregator git junit
