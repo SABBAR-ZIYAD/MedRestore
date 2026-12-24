@@ -104,27 +104,14 @@ For Docker, run the same image with command `python -m inference_service.app.wor
 
 The separate `compose.inference.yaml` overlay adds the private worker without changing the base backend startup. First complete the backend's local secrets, RabbitMQ scoped-user and SeaweedFS initialization. Start the backend and ensure the Restoration database migration has completed. Do not connect a real worker to an existing lab queue until old synthetic or stale jobs have been inspected.
 
-The checked-in `config/manifest.example.json` provides a reproducible starting selection, using two 224×224 PneumoniaMNIST checkpoints from the 100-epoch fixed-learning-rate study: DnCNN seed 2 and LightUNet seed 1. Each had the lowest validation loss among the three fixed-rate seeds for its architecture on that dataset. Training and validation used synthetic noise, and performance varies by dataset and noise level; these are not universally best models. The example contains only paths and hashes, not weights. To use different versions, make a private manifest and update both entries, their paths, version strings, and checksums.
+The checked-in `config/manifest.example.json` is a template only. It contains no usable checkpoint selection or trained parameters. Create a private manifest with paths and checksums for checkpoints that you are authorized to run. Set `MEDRESTORE_MODEL_ROOT` to the private checkpoint directory and `MEDRESTORE_MODEL_MANIFEST` to the manifest path. These variables are local configuration and must not be committed.
 
-After downloading and extracting the restricted ZIP, set `MEDRESTORE_MODEL_ROOT` to the extracted `medrestore-weights` directory and `MEDRESTORE_MODEL_MANIFEST` to the absolute path of the example or your private manifest. These values can be set in the ignored local `.env`; `MEDRESTORE_DEVICE` defaults to `cpu` and `MEDRESTORE_CPU_THREADS` defaults to `1`. The mount paths must be accessible to the Docker daemon.
+The published Compose application starts the Java services and browser without the worker. To add real inference on a machine that has private checkpoints, use the separate Compose inference overlay and register the matching versions in Restoration. Validate the manifest before registration:
 
-From the repository root, with the Python inference requirements installed locally, set the two non-secret paths in your shell and validate the manifest first:
-
-```bash
-export MEDRESTORE_MODEL_ROOT=/absolute/path/to/medrestore-weights
-export MEDRESTORE_MODEL_MANIFEST="$PWD/services/inference-service/config/manifest.example.json"
-python services/inference-service/scripts/register_models.py \
-  --model-root "$MEDRESTORE_MODEL_ROOT" --manifest "$MEDRESTORE_MODEL_MANIFEST" --check
+```powershell
+python services/inference-service/scripts/register_models.py --model-root $env:MEDRESTORE_MODEL_ROOT --manifest $env:MEDRESTORE_MODEL_MANIFEST --check
+python services/inference-service/scripts/register_models.py --model-root $env:MEDRESTORE_MODEL_ROOT --manifest $env:MEDRESTORE_MODEL_MANIFEST
+docker compose -f compose.yaml -f compose.inference.yaml up -d --build inference-service
 ```
 
-The following command validates again and registers the matching versions in the local Restoration database. It uses the Compose PostgreSQL administrator through `docker compose exec`; use `--project` if the project name differs from `medrestore-lab`. It refuses to replace different available versions or another default, and re-running it with the same versions is safe. Do not use it against a production database without reviewing the changes.
-
-```bash
-python services/inference-service/scripts/register_models.py \
-  --model-root "$MEDRESTORE_MODEL_ROOT" --manifest "$MEDRESTORE_MODEL_MANIFEST"
-
-docker compose -p medrestore-lab -f compose.yaml -f compose.inference.yaml \
-  up -d --build inference-service
-```
-
-With the example manifest, automatic requests use DnCNN; manual requests can choose DnCNN or LightUNet. The caller does not supply image dimensions. Each job's version is pinned when submitted, and the worker derives the image size from its validated checkpoint. If the selected version is unavailable, the worker reports failure instead of silently using another model.
+Automatic requests use the registered default DnCNN version; manual requests may use registered DnCNN or LightUNet versions. Without valid checkpoints, no real inference result is available.

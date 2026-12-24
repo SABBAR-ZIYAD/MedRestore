@@ -46,7 +46,9 @@ services:
       - storage
     restart: unless-stopped
   discovery-server:
-    build: ./infrastructure/discovery-server
+    build:
+      context: .
+      dockerfile: infrastructure/discovery-server/Dockerfile
     image: medrestore/discovery-server:0.1.0
     networks: [service]
     healthcheck:
@@ -56,7 +58,9 @@ services:
       retries: 12
     restart: unless-stopped
   config-server:
-    build: ./infrastructure/config-server
+    build:
+      context: .
+      dockerfile: infrastructure/config-server/Dockerfile
     image: medrestore/config-server:0.1.0
     environment:
       CONFIG_REPO_PATH: /config-repo
@@ -70,7 +74,9 @@ services:
       retries: 12
     restart: unless-stopped
   identity-service:
-    build: ./services/identity-service
+    build:
+      context: .
+      dockerfile: services/identity-service/Dockerfile
     image: medrestore/identity-service:0.1.0
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
@@ -96,7 +102,9 @@ services:
       retries: 12
     restart: unless-stopped
   asset-service:
-    build: ./services/asset-service
+    build:
+      context: .
+      dockerfile: services/asset-service/Dockerfile
     image: medrestore/asset-service:0.1.0
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
@@ -123,7 +131,9 @@ services:
       retries: 12
     restart: unless-stopped
   restoration-service:
-    build: ./services/restoration-service
+    build:
+      context: .
+      dockerfile: services/restoration-service/Dockerfile
     image: medrestore/restoration-service:0.1.0
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
@@ -146,7 +156,9 @@ services:
       retries: 12
     restart: unless-stopped
   gateway:
-    build: ./gateway
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
     image: medrestore/api-gateway:0.1.0
     environment:
       CONFIG_SERVER_URL: http://config-server:8888
@@ -165,7 +177,6 @@ services:
       retries: 12
     restart: unless-stopped
   nginx:
-    profiles: [edge]
     build: ./frontend
     image: medrestore/frontend:0.1.0
     ports:

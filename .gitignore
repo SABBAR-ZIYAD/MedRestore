@@ -37,6 +37,15 @@ Desktop.ini
 *.crt
 *.csr
 secrets/
+*weights*/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+compose.local.yaml
 
 # Test and coverage output
 coverage/
@@ -56,3 +65,5 @@ temp/
 
 # Local tool output
 graphify-out/
+.ci-venv/
+ci/.env

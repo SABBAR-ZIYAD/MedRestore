@@ -1,14 +1,14 @@
 [
   {
     "model": "DNCNN",
-    "version": "pneumoniamnist-224-fixed100-seed2",
-    "checkpoint": "kaggle_lr224_pneumonia_seed2/runs/lr224/none/pneumoniamnist_DnCNN_baseline_seed2/best_model.pt",
-    "sha256": "8dfb609cd9745fe8973d6801b7319583aa81f80b5c63aca0097d9d46253ed34c"
+    "version": "your-dncnn-version",
+    "checkpoint": "relative/path/to/dncnn-checkpoint.pt",
+    "sha256": "replace-with-the-checkpoint-sha256"
   },
   {
     "model": "LIGHT_UNET",
-    "version": "pneumoniamnist-224-fixed100-seed1",
-    "checkpoint": "kaggle_lr224_pneumonia_seed1/runs/lr224/none/pneumoniamnist_LightUNet_baseline_seed1/best_model.pt",
-    "sha256": "2bf31fd70b0a938cfea3f7a592dbb652358a58ea455661cefeefa8a0135c53a3"
+    "version": "your-lightunet-version",
+    "checkpoint": "relative/path/to/lightunet-checkpoint.pt",
+    "sha256": "replace-with-the-checkpoint-sha256"
   }
 ]

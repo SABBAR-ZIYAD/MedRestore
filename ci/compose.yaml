@@ -1,0 +1,20 @@
+services:
+  jenkins:
+    build: .
+    image: medrestore/jenkins:2.580.3
+    env_file: .env
+    environment:
+      CASC_JENKINS_CONFIG: /var/jenkins_config/jenkins.yaml
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+    ports:
+      - "127.0.0.1:18081:8080"
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - ./jenkins.yaml:/var/jenkins_config/jenkins.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID:-0}"
+    restart: unless-stopped
+
+volumes:
+  jenkins-home:

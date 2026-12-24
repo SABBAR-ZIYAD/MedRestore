@@ -1,56 +1,61 @@
-# MedRestore Java backend
+# MedRestore
 
-Greenfield Java 21 backend foundation for MedRestore. This repository has six Spring Boot application scaffolds, private local infrastructure (PostgreSQL, RabbitMQ, SeaweedFS), Eureka/Config integration, Docker Compose packaging and backend CI. The repository also contains an inference worker and a separately developed frontend. See the execution log for the implemented MVP slices and their verification limits.
+MedRestore is an academic image restoration application built as a small microservice system. It combines a Java 21/Spring Boot backend, a browser frontend, private object storage, asynchronous messaging, and a Python inference worker. The project demonstrates how independently deployed services can cooperate around an image-processing job.
 
-## Modules
+## Architecture
 
-## MVP execution order
-
-This is a one-week school-project MVP. Follow the [MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md): complete Identity, then Asset, then Restoration, then Gateway, then integrate the teammate's Python worker, and add Caddy at the end. The repository's broader design documents preserve future requirements, but they do not mean that production-scale hardening is part of this week's deliverable.
-
-| Module | Role | Current state |
-|---|---|---|
-| `services/identity-service` | Identity and sessions | MVP implementation |
-| `services/asset-service` | Image assets | MVP implementation |
-| `services/restoration-service` | Restoration jobs | MVP implementation |
-| `infrastructure/discovery-server` | Eureka | Live local and Compose registration verified |
-| `infrastructure/config-server` | Native Config Server | Native config retrieval verified locally and in Compose |
-| `gateway` | Reactive API Gateway | MVP routes and authentication |
-
-## Build on Windows PowerShell
-
-Use a JDK 21 installation. Check `java -version`, `javac -version`, and `.\mvnw.cmd -version` before building; each must use Java 21. On the development machine used for [P02.01H](docs/verification/runtime/P02.01H-REACTOR.md), Maven and `javac` used Java 21 while plain `java` resolved to Java 8. If needed, set `JAVA_HOME` to the JDK 21 directory and prepend its `bin` directory to `PATH` **in the current PowerShell session** before running Java commands. No machine-wide PATH change is required.
-
-From the repository root:
-
-```powershell
-.\mvnw.cmd -version
-.\mvnw.cmd -B -ntp clean verify
-.\mvnw.cmd -B -ntp -pl services/identity-service -am test
+```text
+Browser → Nginx (HTTPS) → API Gateway
+                           ├── Identity → identity_db
+                           ├── Asset → asset_db → SeaweedFS (private images)
+                           └── Restoration → restoration_db
+                                      │
+                                      └── RabbitMQ ↔ Python inference worker
 ```
 
-The Maven wrapper downloads pinned Maven 3.9.14 on first use. The foundation build uses the Boot 4.1.3 and Cloud 2025.1.5 BOMs. It requires Maven Central access for uncached artifacts but does not need Docker or live infrastructure for its current context tests. On non-Windows systems, use `./mvnw`.
+| Component | Responsibility |
+| --- | --- |
+| Frontend and Nginx | Serve the browser UI and forward same-origin `/api` requests. |
+| API Gateway | Expose approved public routes, verify signed access tokens, and check active sessions with Identity. |
+| Identity Service | Manage accounts, passwords, sessions, refresh tokens, and roles. |
+| Asset Service | Validate uploads, enforce ownership, and store source and result images privately. |
+| Restoration Service | Manage model selection, jobs, attempts, retries, and final result state. |
+| Inference worker | Consume jobs, load a separately supplied checkpoint, process an image, and publish a result event. |
+| Discovery and Config Servers | Provide Eureka registration and native Spring configuration. |
+| PostgreSQL | Host three separate logical databases, with credentials scoped to their owning services. |
+| RabbitMQ | Carry restoration commands and inference and asset events. |
+| SeaweedFS | Provide a private S3-compatible image store owned by Asset. |
 
-## Project guidance and evidence
+## A restoration request
 
-- [Current backend scope](docs/implementation/BACKEND-HANDOFF.md), [execution guide](docs/implementation/BACKEND-EXECUTION-GUIDE.md), [task tracker](docs/implementation/TASK-TRACKER.md), and [implementation log](docs/implementation/IMPLEMENTATION-LOG.md).
-- [Version manifest](docs/decisions/VERSION-MANIFEST.md), [six-module build evidence](docs/verification/runtime/P02.01H-REACTOR.md), [implementation baseline](docs/decisions/IMPLEMENTATION-BASELINE.md), and [active contracts](docs/contracts/README.md).
-- [Open issues](docs/decisions/OPEN-ISSUES.md). G00 design validation and full runtime compatibility remain open. The six context tests are foundation evidence, not verification of business requirements or end-to-end behavior.
-- [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) explains the empty-value template and preflight check; no actual credentials are tracked.
+1. A user signs in through Identity. The Gateway checks the signed token and active session on protected requests.
+2. Asset accepts a source image, stores its metadata in its own database and its bytes in SeaweedFS.
+3. Restoration verifies access to the source, creates a job, and records a command in a transactional outbox.
+4. RabbitMQ delivers that command to the Python worker. With an available checkpoint, the worker obtains the source from Asset, runs inference, registers the result with Asset, and publishes a success or failure event.
+5. Restoration updates the job state. The browser polls the job and the owner can preview or download the result.
 
-## Local infrastructure
+The services keep their own data boundaries; the browser has no direct access to PostgreSQL, RabbitMQ, SeaweedFS, or private worker routes. See [the MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md), [API contracts](docs/contracts/README.md), and [runtime evidence](docs/verification/runtime/) for implementation details and verification limits.
 
-Copy `.env.example` to ignored `.env` and set strong disposable lab values. See [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). PostgreSQL, RabbitMQ and SeaweedFS initialization and tested limits are recorded in the [runtime reports](docs/verification/runtime/). For SeaweedFS, run `scripts/Initialize-SeaweedConfig.ps1` before starting Compose and `scripts/Initialize-SeaweedBucket.ps1` after it starts. RabbitMQ scoped users are initialized by `scripts/Initialize-RabbitMq.ps1`. The Java JARs must be built before Docker image builds.
+## Running the application
+
+Install Docker with Compose. Copy `.env.example` to an ignored `.env`, set disposable local credentials and paths, and create local JWT and HTTPS keys as described in [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). Generate the ignored SeaweedFS S3 configuration with `scripts/Initialize-SeaweedConfig.ps1` before the first startup. The published configuration starts the frontend and Java services with their infrastructure:
 
 ```powershell
-.\mvnw.cmd -B -ntp clean verify
-docker compose -p medrestore-lab up -d --build
+docker compose up -d --build
 ```
 
-The base profile publishes no host ports. The existing Nginx edge definition is retained as historical foundation work; the MVP edge will use lightweight Caddy after the application services and Gateway are complete. No public API routes have been configured in Gateway yet. [Compose evidence](docs/verification/runtime/P02.07-COMPOSE.md) records the current topology.
+On first startup, initialize scoped RabbitMQ users with `scripts/Initialize-RabbitMq.ps1` and the private S3 bucket with `scripts/Initialize-SeaweedBucket.ps1`, then confirm service health with `docker compose ps`. Open `https://localhost:8443/login`. Java images build their JARs inside Docker. The private model checkpoint is not included in this repository. The [inference service](services/inference-service/README.md) contains the model and worker code, but actual restoration requires a compatible checkpoint and a matching model catalogue; no result is simulated when these are absent.
 
-Follow [AGENTS.md](AGENTS.md) for project scope and work review. Do not put real credentials, keys, model weights or patient data in this repository.
+The project is an educational prototype. It is not a clinical device or a claim of medical diagnostic performance. The current verification record distinguishes isolated backend and inference tests from a full live browser-to-model test.
 
-## Inference worker
+## Jenkins continuous integration
 
-The Python [inference service](services/inference-service/README.md) integrates with the Restoration and Asset services through RabbitMQ and internal HTTP. The example configuration uses DnCNN for automatic requests and offers LightUNet for manual requests. The chosen checkpoint determines the processing dimensions; callers do not provide an image size. Checkpoints are supplied separately and are not included in Git or the image.
+The root [Jenkinsfile](Jenkinsfile) checks that private checkpoint and secret files are not tracked, validates the contracts, runs the six-module Java test build and the Python inference tests with generated test checkpoints, checks browser JavaScript syntax and API behavior, validates Compose, and builds the public container images. It does not deploy or require private model weights.
+
+Follow the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to run the separate `ci/` Compose stack in Debian WSL or Linux and create a Pipeline from SCM job. The administrator account comes from an ignored local `ci/.env`. The pipeline polls GitHub every two minutes and runs when it detects a new revision; rapid pushes between polls may be grouped. It reports Maven JUnit results without needing private checkpoints. Jenkins must remain running for polling to detect changes.
+
+The frontend now has JavaScript syntax and API unit tests, plus an earlier synthetic Gateway/API smoke test. There is no automated browser interaction suite. The pipeline does not claim end-to-end frontend or real-model coverage until those tests and a disposable Compose lab are added.
+
+## Project and license
+
+Developed by the MedRestore project team in a school context. Source code in this repository is released under the [MIT License](LICENSE). Preserve its copyright and license notice when reusing it. Third-party assets and dependencies retain their own licenses; see [frontend notices](frontend/THIRD-PARTY-NOTICES.md).

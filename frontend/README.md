@@ -4,11 +4,10 @@ Six static HTML pages, native CSS and JavaScript modules. No package manager or 
 
 ## Start
 
-The existing `nginx` Compose service now builds `frontend/Dockerfile` and serves the UI plus the `/api` reverse proxy. Supply the existing TLS files and backend environment as described in `docs/runbooks/LOCAL-SECRETS-SETUP.md`, then run:
+The default `nginx` Compose service builds `frontend/Dockerfile` and serves the UI plus the `/api` reverse proxy. Supply the TLS files and backend environment as described in `docs/runbooks/LOCAL-SECRETS-SETUP.md` and the root README, then run:
 
 ```powershell
-docker compose --profile edge build nginx
-docker compose --profile edge up -d
+docker compose -p medrestore-lab up -d --build
 ```
 
 Open `https://localhost:8443/login`. Gateway routes and active-session checks are now implemented; see `../docs/verification/runtime/P07-GATEWAY-MVP.md`. The real Python worker and verified model catalogue are external dependencies. A catalogue with no available models intentionally disables restoration.
