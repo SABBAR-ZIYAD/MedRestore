@@ -92,7 +92,8 @@ pipeline {
                 sh '''
                     set -eu
                     docker compose config --quiet
-                    docker compose build
+                    docker compose --parallel 1 build
+                    docker build -t medrestore/inference-service:0.1.0 services/inference-service
                 '''
             }
         }

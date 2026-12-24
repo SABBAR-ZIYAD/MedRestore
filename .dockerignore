@@ -9,6 +9,8 @@ compose.local.yaml
 **/__pycache__/
 **/.pytest_cache/
 **/.venv/
+**/.ci-venv/
+.ci-venv/
 frontend/
 docs/
 tests/

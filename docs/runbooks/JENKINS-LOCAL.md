@@ -21,6 +21,6 @@ Jenkins polls GitHub every two minutes and builds when it detects a new revision
 - Maven `clean verify` across all six Java applications, with JUnit reports.
 - Python inference tests with generated test checkpoints.
 - Frontend JavaScript syntax and API unit tests.
-- Compose configuration and public image builds.
+- Compose configuration, application image builds, and the inference worker image build (without private weights).
 
 The pipeline does not deploy the application or claim a browser-to-real-model test. Those require an isolated running lab and private checkpoints.
