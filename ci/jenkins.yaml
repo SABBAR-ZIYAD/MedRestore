@@ -11,25 +11,10 @@ jenkins:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
 
-security:
-  gitHostKeyVerificationConfiguration:
-    sshHostKeyVerificationStrategy: "acceptFirstConnectionStrategy"
-
-credentials:
-  system:
-    domainCredentials:
-      - credentials:
-          - usernamePassword:
-              scope: GLOBAL
-              id: medrestore-github-https
-              username: x-access-token
-              description: "Local GitHub credential for the MedRestore repository"
-              password: "${readFile:/run/secrets/jenkins-github-token}"
-
 jobs:
   - script: |
       pipelineJob('MedRestore') {
-          description('Builds and tests MedRestore from the private GitHub repository.')
+          description('Builds and tests MedRestore from GitHub.')
           triggers {
               scm('H/2 * * * *')
           }
@@ -38,8 +23,7 @@ jobs:
                   scm {
                       git {
                           remote {
-                              url('https://github.com/SABBAR-ZIYAD/MedRestore-backend.git')
-                              credentials('medrestore-github-https')
+                              url('https://github.com/SABBAR-ZIYAD/MedRestore.git')
                           }
                           branch('*/main')
                       }
