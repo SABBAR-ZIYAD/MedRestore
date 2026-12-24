@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     options {
-        timestamps()
         disableConcurrentBuilds()
         timeout(time: 60, unit: 'MINUTES')
     }

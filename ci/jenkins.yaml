@@ -11,6 +11,23 @@ jenkins:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
 
+security:
+  gitHostKeyVerificationConfiguration:
+    sshHostKeyVerificationStrategy: "acceptFirstConnectionStrategy"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              scope: GLOBAL
+              id: medrestore-github-readonly
+              username: git
+              description: "Read-only deploy key for the MedRestore repository"
+              privateKeySource:
+                directEntry:
+                  privateKey: "${readFile:/run/secrets/jenkins-github-key}"
+
 jobs:
   - script: |
       pipelineJob('MedRestore') {
@@ -20,7 +37,8 @@ jobs:
                   scm {
                       git {
                           remote {
-                              url('https://github.com/SABBAR-ZIYAD/MedRestore-backend.git')
+                              url('git@github.com:SABBAR-ZIYAD/MedRestore-backend.git')
+                              credentials('medrestore-github-readonly')
                           }
                           branch('*/main')
                       }
