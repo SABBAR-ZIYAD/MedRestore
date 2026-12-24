@@ -4,14 +4,8 @@ MedRestore is an academic image restoration application built as a small microse
 
 ## Architecture
 
-```text
-Browser → Nginx (HTTPS) → API Gateway
-                           ├── Identity → identity_db
-                           ├── Asset → asset_db → SeaweedFS (private images)
-                           └── Restoration → restoration_db
-                                      │
-                                      └── RabbitMQ ↔ Python inference worker
-```
+<img width="1002" height="882" alt="image" src="https://github.com/user-attachments/assets/4242b473-2273-426b-905b-8e8f8da80a29" />
+
 
 | Component | Responsibility |
 | --- | --- |
