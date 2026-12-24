@@ -11,7 +11,7 @@ services:
     volumes:
       - jenkins-home:/var/jenkins_home
       - ./jenkins.yaml:/var/jenkins_config/jenkins.yaml:ro
-      - ./secrets/jenkins-github-key:/run/secrets/jenkins-github-key:ro
+      - ./secrets/jenkins-github-token:/run/secrets/jenkins-github-token:ro
       - /var/run/docker.sock:/var/run/docker.sock
     group_add:
       - "${DOCKER_GID:-0}"

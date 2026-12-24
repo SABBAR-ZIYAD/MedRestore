@@ -19,14 +19,12 @@ credentials:
   system:
     domainCredentials:
       - credentials:
-          - basicSSHUserPrivateKey:
+          - usernamePassword:
               scope: GLOBAL
-              id: medrestore-github-readonly
-              username: git
-              description: "Read-only deploy key for the MedRestore repository"
-              privateKeySource:
-                directEntry:
-                  privateKey: "${readFile:/run/secrets/jenkins-github-key}"
+              id: medrestore-github-https
+              username: x-access-token
+              description: "Local GitHub credential for the MedRestore repository"
+              password: "${readFile:/run/secrets/jenkins-github-token}"
 
 jobs:
   - script: |
@@ -40,8 +38,8 @@ jobs:
                   scm {
                       git {
                           remote {
-                              url('ssh://git@ssh.github.com:443/SABBAR-ZIYAD/MedRestore-backend.git')
-                              credentials('medrestore-github-readonly')
+                              url('https://github.com/SABBAR-ZIYAD/MedRestore-backend.git')
+                              credentials('medrestore-github-https')
                           }
                           branch('*/main')
                       }
