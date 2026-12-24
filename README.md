@@ -50,6 +50,6 @@ Follow the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to run
 
 The frontend now has JavaScript syntax and API unit tests, plus an earlier synthetic Gateway/API smoke test. There is no automated browser interaction suite. The pipeline does not claim end-to-end frontend or real-model coverage until those tests and a disposable Compose lab are added.
 
-## Project and license
+## Project and rights
 
-Developed by the MedRestore project team in a school context. Source code in this repository is released under the [MIT License](LICENSE). Preserve its copyright and license notice when reusing it. Third-party assets and dependencies retain their own licenses; see [frontend notices](frontend/THIRD-PARTY-NOTICES.md).
+MedRestore was developed by students as a school project. This repository is public to allow academic evaluation and grading. The original student-authored materials are all rights reserved; public visibility does not itself authorize reuse for other purposes, subject to applicable law, GitHub's terms, and permissions previously granted. Third-party assets and dependencies retain their own licenses; see [frontend notices](frontend/THIRD-PARTY-NOTICES.md).
