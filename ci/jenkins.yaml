@@ -31,7 +31,10 @@ credentials:
 jobs:
   - script: |
       pipelineJob('MedRestore') {
-          description('Builds and tests MedRestore from the public repository.')
+          description('Builds and tests MedRestore from the private GitHub repository.')
+          triggers {
+              scm('H/2 * * * *')
+          }
           definition {
               cpsScm {
                   scm {
