@@ -67,3 +67,8 @@ temp/
 graphify-out/
 .ci-venv/
 ci/.env
+
+# Local agent instructions and handoff prompts
+/AGENTS.md
+/CODEX-FIRST-PROMPT.md
+/START-HERE.md
