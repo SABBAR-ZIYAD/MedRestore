@@ -106,19 +106,21 @@ Local contract checks do not by themselves establish complete runtime or externa
 
 ### Screenshots
 
-Screenshots will be added after capture from the project UI.
+#### Sign up
 
-#### Login and registration
+![MedRestore sign-up screen](screenshots/SignUp.png)
 
-_Screenshot placeholder — `docs/media/screenshots/login.png`_
+#### Workspace
 
-#### Workspace and image upload
+![MedRestore workspace](screenshots/WorkSpace.png)
 
-_Screenshot placeholder — `docs/media/screenshots/workspace.png`_
+#### New restoration
 
-#### Restoration status and result
+![New restoration screen](screenshots/NewRestoration.png)
 
-_Screenshot placeholder — `docs/media/screenshots/restoration-result.png`_
+#### Restoration showcase
+
+![Restoration showcase](screenshots/RestorationShowCase.png)
 
 ### Demo video
 
