@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Inference Service HTTP API
+  version: 1.0.0
+  description: >
+    Interface santé du worker AMQP actif (/health via worker.py) et endpoints
+    de l'API FastAPI autonome optionnelle (main.py).
+servers:
+  - url: http://inference-service:8000
+    description: Worker AMQP / Sonde HTTP Compose
+paths:
+  /health:
+    get:
+      summary: Sonde de disponibilité du worker AMQP (ThreadingHTTPServer)
+      responses:
+        '200':
+          description: Worker connecté à RabbitMQ et manifeste chargé
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, workerReady]
+                properties:
+                  status:
+                    type: string
+                    enum: [UP]
+                  workerReady:
+                    type: boolean
+        '503':
+          description: Worker non prêt
+  /health/live:
+    get:
+      summary: Sonde liveness (API FastAPI autonome uniquement)
+      responses:
+        '200':
+          description: OK
+  /health/ready:
+    get:
+      summary: Sonde readiness (API FastAPI autonome uniquement)
+      responses:
+        '200':
+          description: Checkpoints trouvés
+        '503':
+          description: Répertoire ou checkpoints absents
+  /models:
+    get:
+      summary: Lister les checkpoints découverts (API FastAPI autonome uniquement)
+      responses:
+        '200':
+          description: Liste des modèles Catalog
+  /restore:
+    post:
+      summary: Inférence synchrone directe (API FastAPI autonome uniquement)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [model_id, image]
+              properties:
+                model_id:
+                  type: string
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Image PNG 8 bits niveaux de gris restaurée
+          content:
+            image/png: {}
+        '404':
+          description: Modèle introuvable
+        '413':
+          description: Dépassement taille ou pixels max
+        '422':
+          description: Image non niveaux de gris ou invalide
+        '500':
+          description: Échec d'inférence

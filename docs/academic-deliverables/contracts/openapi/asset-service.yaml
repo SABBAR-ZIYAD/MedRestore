@@ -1,0 +1,375 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Asset Service API
+  version: 1.0.0
+  description: >
+    Contrat REST reconstruit depuis AssetController, InternalAssetController
+    et ResultController.
+servers:
+  - url: https://localhost
+    description: Nginx / API Gateway (/api/assets/**)
+  - url: http://asset-service:8082
+    description: Réseau Docker interne (/internal/assets/**)
+paths:
+  /api/assets:
+    post:
+      summary: Téléverser une image PNG/JPEG nettoyée EXIF vers SeaweedFS S3
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                storageMode:
+                  type: string
+                  enum: [TEMPORARY, PERSISTENT]
+                  default: TEMPORARY
+      responses:
+        '201':
+          description: Actif créé et persisté (TEMPORARY expire à +24h)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMetadata'
+        '400':
+          description: Mode invalide ou fichier absent
+        '413':
+          description: Taille > 10 Mo
+        '415':
+          description: Format image non supporté (hors PNG/JPEG valide)
+    get:
+      summary: Lister les actifs disponibles de l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Page d'actifs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetPage'
+  /api/assets/{id}:
+    get:
+      summary: Consulter les métadonnées d'un actif (autorisation officielle si RESTORED)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Métadonnées de l'actif
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetMetadata'
+        '403':
+          description: Résultat non autorisé (fail-closed)
+        '404':
+          description: Actif introuvable ou indisponible
+    delete:
+      summary: Supprimer un actif (corps de réponse vide)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Suppression acceptée (actif marqué DELETING pour purge async)
+        '204':
+          description: Actif déjà purgé (DELETED)
+        '409':
+          description: Actif verrouillé par une réservation active
+  /api/assets/{id}/preview:
+    get:
+      summary: Prévisualiser l'image binaire (Content-Disposition inline, no-store)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Flux PNG ou JPEG
+          content:
+            image/png: {}
+            image/jpeg: {}
+        '403':
+          description: Résultat non autorisé
+        '503':
+          description: Autorisation officielle injoignable (fail-closed)
+  /api/assets/{id}/download:
+    get:
+      summary: Télécharger l'image binaire (Content-Disposition attachment, no-store)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Flux binaire en pièce jointe
+          content:
+            image/png: {}
+            image/jpeg: {}
+  /internal/assets/{id}:
+    get:
+      summary: Lire les métadonnées source pour orchestration interne
+      security:
+        - serviceToken: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: ownerId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Métadonnées source
+        '404':
+          description: Actif source indisponible
+  /internal/assets/{id}/reservations:
+    post:
+      summary: Réserver un actif source pour un job de restauration
+      security:
+        - serviceToken: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jobId, ownerId]
+              properties:
+                jobId:
+                  type: string
+                  format: uuid
+                ownerId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Réservation déjà présente (idempotence)
+        '201':
+          description: Réservation créée
+        '409':
+          description: Actif en cours de suppression / indisponible
+  /internal/assets/{id}/reservations/{jobId}:
+    delete:
+      summary: Libérer une réservation par compensation
+      security:
+        - serviceToken: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Réservation supprimée
+  /internal/assets/{id}/content:
+    get:
+      summary: Lire le contenu binaire d'un actif sous réservation active
+      security:
+        - serviceToken: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: jobId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Flux binaire source
+        '404':
+          description: Source introuvable
+        '409':
+          description: Réservation absente
+  /internal/assets/results:
+    post:
+      summary: Déposer le résultat PNG officiel émis par Inference Worker
+      security:
+        - serviceToken: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, sourceAssetId, jobId, attemptNumber]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                sourceAssetId:
+                  type: string
+                  format: uuid
+                jobId:
+                  type: string
+                  format: uuid
+                attemptNumber:
+                  type: integer
+                  minimum: 1
+                  maximum: 3
+      responses:
+        '200':
+          description: Résultat déjà enregistré pour (jobId, attemptNumber)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRegistrationResponse'
+        '201':
+          description: Résultat enregistré dans S3 et asset_db
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultRegistrationResponse'
+        '409':
+          description: Réservation ou source perdue
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+  schemas:
+    AssetMetadata:
+      type: object
+      required: [id, assetType, storageMode, contentType, byteSize, width, height, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        assetType:
+          type: string
+          enum: [ORIGINAL, RESTORED]
+        storageMode:
+          type: string
+          enum: [TEMPORARY, PERSISTENT]
+        contentType:
+          type: string
+          enum: [image/png, image/jpeg]
+        byteSize:
+          type: integer
+          format: int64
+        width:
+          type: integer
+        height:
+          type: integer
+        status:
+          type: string
+          enum: [AVAILABLE, DELETING, DELETED]
+        sourceAssetId:
+          type: string
+          format: uuid
+          nullable: true
+        jobId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    AssetPage:
+      type: object
+      required: [items, page, size, totalElements]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssetMetadata'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+    ResultRegistrationResponse:
+      type: object
+      required: [resultAssetId, sourceAssetId, jobId, attemptNumber]
+      properties:
+        resultAssetId:
+          type: string
+          format: uuid
+        sourceAssetId:
+          type: string
+          format: uuid
+        jobId:
+          type: string
+          format: uuid
+        attemptNumber:
+          type: integer

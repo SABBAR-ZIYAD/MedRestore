@@ -1,0 +1,288 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Identity Service API
+  version: 1.0.0
+  description: >
+    Contrat REST reconstruit depuis AuthController, ProfileController,
+    InternalAuthController et ProblemDetailsHandler.
+servers:
+  - url: https://localhost
+    description: Nginx / API Gateway (routes publiques /api/**)
+  - url: http://identity-service:8081
+    description: Réseau Docker interne (/internal/** et /actuator/**)
+paths:
+  /api/auth/register:
+    post:
+      summary: Créer un compte utilisateur (ROLE_USER)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+      responses:
+        '201':
+          description: Utilisateur créé (ACTIVE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRecord'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '409':
+          $ref: '#/components/responses/ProblemError'
+  /api/auth/login:
+    post:
+      summary: Authentifier un utilisateur et ouvrir une session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: JWT RS256 délivré et cookies refresh_token / XSRF-TOKEN positionnés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+  /api/auth/refresh:
+    post:
+      summary: Rotation atomique du refresh token (Origin + double-submit CSRF HMAC requis)
+      parameters:
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+        - in: header
+          name: X-XSRF-TOKEN
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Nouveau JWT RS256 et cookies rafraîchis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+  /api/auth/logout:
+    post:
+      summary: Révoquer la session active et purger les cookies
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: header
+          name: Origin
+          required: false
+          schema:
+            type: string
+        - in: header
+          name: X-XSRF-TOKEN
+          required: false
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Session révoquée et cookies expirés
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+  /api/users/me:
+    get:
+      summary: Lire le profil de l'utilisateur courant
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRecord'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+    patch:
+      summary: Mettre à jour le nom complet de l'utilisateur courant
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRecord'
+        '400':
+          $ref: '#/components/responses/ProblemError'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+  /internal/auth/session/validate:
+    post:
+      summary: Valider la signature JWT et l'état actif de session (appelé par GatewayAccessFilter)
+      security:
+        - serviceToken: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Session active validée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionValidationResponse'
+        '401':
+          $ref: '#/components/responses/ProblemError'
+        '403':
+          $ref: '#/components/responses/ProblemError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+  schemas:
+    RegistrationRequest:
+      type: object
+      required: [email, password, fullName]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    ProfileUpdateRequest:
+      type: object
+      required: [fullName]
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 150
+    TokenResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresIn:
+          type: integer
+          format: int64
+    UserRecord:
+      type: object
+      required: [id, email, fullName, status, roles, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        fullName:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, DISABLED]
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [ROLE_USER, ROLE_ADMIN]
+        createdAt:
+          type: string
+          format: date-time
+    SessionValidationResponse:
+      type: object
+      required: [userId, sessionId, roles, expiresAt]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        roles:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+  responses:
+    ProblemError:
+      description: Erreur RFC 7807 ProblemDetails
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

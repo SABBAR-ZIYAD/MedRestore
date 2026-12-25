@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ css_uri }}">
+</head>
+<body>
+
+<section class="cover-page">
+  <div>
+    <span class="cover-badge">{{ badge }}</span>
+    <h1 class="cover-title">{{ title }}</h1>
+    <p class="cover-subtitle">{{ subtitle }}</p>
+    <div class="cover-divider"></div>
+
+    <div class="cover-meta-box">
+      <table>
+        <tr><th>Projet</th><td>MedRestore — Plateforme microservices de restauration d'images médicales</td></tr>
+        <tr><th>Périmètre documentaire</th><td>{{ scope_label }}</td></tr>
+        <tr><th>Référentiel académique</th><td><code>Taches Projet MS.pdf</code> ({{ requirements_count }})</td></tr>
+        <tr><th>Branche Git &amp; révision</th><td><code>{{ git_branch }}</code> @ <code>{{ git_sha }}</code></td></tr>
+        <tr><th>Auteur(s)</th><td>[À compléter : Nom(s) de l'étudiant(e) / Équipe]</td></tr>
+        <tr><th>Encadrant(e)</th><td>[À compléter : Nom du professeur / encadrant(e)]</td></tr>
+        <tr><th>Établissement / Filière</th><td>[À compléter : Établissement, département et année universitaire]</td></tr>
+        <tr><th>Date de génération</th><td>{{ generated_date }}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Documentation reconstruite intégralement depuis le code source vérifié</span>
+    <span>{{ report_code }}</span>
+  </div>
+</section>
+
+<section class="toc-page">
+  <h2 class="toc-heading">Table des matières</h2>
+  <ul class="toc-list">
+    {% for item in toc_entries %}
+    <li class="{{ item.css_class }}">
+      <span>{{ item.label | safe }}</span>
+      <span>{{ item.ref }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if figure_index %}
+  <h2 class="toc-heading" style="margin-top:14px;">Index des figures ({{ figure_index | length }})</h2>
+  <ul class="toc-list">
+    {% for fig in figure_index %}
+    <li class="toc-sub">
+      <span><strong>Figure {{ fig.num }}</strong> — {{ fig.caption_html | safe }}</span>
+      <span><code>{{ fig.diag_id }}</code></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if table_index %}
+  <h2 class="toc-heading" style="margin-top:14px;">Index des tableaux ({{ table_index | length }})</h2>
+  <ul class="toc-list">
+    {% for tbl in table_index %}
+    <li class="toc-sub">
+      <span><strong>Tableau {{ tbl.num }}</strong> — {{ tbl.caption_html | safe }}</span>
+      <span><code>{{ tbl.chapter }}</code></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+{% for block in blocks %}
+  {% if block.kind == 'chapter' %}
+    <div class="{{ 'landscape-section' if block.landscape else ('chapter-break' if block.page_break else '') }}">
+      <h1 class="chapter-title">{{ block.title }}</h1>
+      {{ block.html | safe }}
+    </div>
+  {% elif block.kind == 'landscape_figure' %}
+    <div class="landscape-section">
+      {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+      <div class="figure-card">
+        <img src="{{ block.svg_uri }}" alt="Figure {{ block.num }}">
+        <div class="figure-caption">Figure {{ block.num }} — {{ block.caption | safe }} (<code>{{ block.diag_id }}</code>)</div>
+      </div>
+      {% if block.notes %}<p style="font-size:8.6pt;color:#475569;margin-top:4px;">{{ block.notes | safe }}</p>{% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+</body>
+</html>

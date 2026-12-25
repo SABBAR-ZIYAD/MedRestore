@@ -1,0 +1,55 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Architecture Interne — Inference Service Python (IA-04)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="880" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_io" value="Couche Transport AMQP, Santé &amp; I/O Inter-Services" style="swimlane;startSize=26;fillColor=#FFF7ED;strokeColor=#EA580C;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="880" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="ci1" value="&lt;b&gt;Worker (Pika BlockingConnection)&lt;/b&gt;&lt;br&gt;&lt;small&gt;inference.jobs (QoS=1) · basic_ack · confirms&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="c_io">
+      <mxGeometry x="20" y="36" width="275" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="ci2" value="&lt;b&gt;serve_health (HTTP :8000)&lt;/b&gt;&lt;br&gt;&lt;small&gt;GET /health → 200 UP / 503 DOWN&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="c_io">
+      <mxGeometry x="315" y="36" width="205" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="ci3" value="&lt;b&gt;AssetClient (httpx.Client)&lt;/b&gt;&lt;br&gt;&lt;small&gt;GET source content · POST results (30s)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="c_io">
+      <mxGeometry x="540" y="36" width="225" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="ci4" value="&lt;b&gt;FastAPI (main.py)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Standalone /restore&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;dashed=1;fontSize=11;" vertex="1" parent="c_io">
+      <mxGeometry x="780" y="36" width="85" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_iso" value="Orchestration Parallèle &amp; Sécurité Modèles" style="swimlane;startSize=26;fillColor=#ECFDF5;strokeColor=#059669;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="185" width="880" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs1" value="&lt;b&gt;validate_command &amp; event_for&lt;/b&gt;&lt;br&gt;&lt;small&gt;Schéma strict v1 · UUIDv5 déterministe&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;" vertex="1" parent="c_iso">
+      <mxGeometry x="20" y="36" width="250" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs2" value="&lt;b&gt;process_image (spawn CPU)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Sous-processus isolé · deadline 60s · kill&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;" vertex="1" parent="c_iso">
+      <mxGeometry x="290" y="36" width="275" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs3" value="&lt;b&gt;ModelManifest &amp; Catalog&lt;/b&gt;&lt;br&gt;&lt;small&gt;Vérification SHA-256 · weights_only=True&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;" vertex="1" parent="c_iso">
+      <mxGeometry x="585" y="36" width="280" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ml" value="Moteur PyTorch &amp; Pré/Post-traitement Image (sans BDD)" style="swimlane;startSize=26;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="315" width="880" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cm1" value="&lt;b&gt;Pillow / NumPy Preprocessing&lt;/b&gt;&lt;br&gt;&lt;small&gt;Compositing RGBA→fond noir · L · resize image_size&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="c_ml">
+      <mxGeometry x="20" y="36" width="295" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cm2" value="&lt;b&gt;medrestore.models (DnCNN, LightUNet, ResidualLightUNet)&lt;/b&gt;&lt;br&gt;&lt;small&gt;medrestore.predict.restore() · torch.inference_mode()&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="c_ml">
+      <mxGeometry x="335" y="36" width="350" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cm3" value="&lt;b&gt;Volume Checkpoints (RO)&lt;/b&gt;&lt;br&gt;&lt;small&gt;/models (best_model.pt + manifest.json)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;fontSize=11;" vertex="1" parent="c_ml">
+      <mxGeometry x="705" y="36" width="160" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.35;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ci1" target="cs1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="136" y="170"/><mxPoint x="165" y="170"/></Array></mxGeometry></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ci1" target="cs2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="232" y="170"/><mxPoint x="447" y="170"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.85;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="ci1" target="ci3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="274" y="170"/><mxPoint x="672" y="170"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.3;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cs2" target="cm1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="392" y="302"/><mxPoint x="187" y="302"/></Array></mxGeometry></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cs2" target="cm2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="502" y="302"/><mxPoint x="530" y="302"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cs3" target="cm3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="745" y="302"/><mxPoint x="805" y="302"/></Array></mxGeometry></mxCell>
+    <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="ci4" target="cs3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="842" y="170"/><mxPoint x="815" y="170"/></Array></mxGeometry></mxCell>
+  </root>
+</mxGraphModel>

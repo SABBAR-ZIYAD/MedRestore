@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_BPMN05"
+                  targetNamespace="http://medrestore.ma/bpmn/05">
+  <bpmn:collaboration id="Collab_BPMN05">
+    <bpmn:participant id="Pool_INF05" name="Inference Worker (Deadline 60s)" processRef="Proc_INF05"/>
+    <bpmn:participant id="Pool_RS05" name="Restoration Service (RecoveryWorker &amp; JobStateMachine)" processRef="Proc_RS05"/>
+    <bpmn:participant id="Pool_AS05" name="Asset Service (asset_db)" processRef="Proc_AS05"/>
+    <bpmn:messageFlow id="MF_FailEvent" name="inference.failed (errorCode, retryable)" sourceRef="Task_PubFail" targetRef="Start_RS05"/>
+    <bpmn:messageFlow id="MF_RetryCmd" name="restoration.requested (attempt+1)" sourceRef="Task_NextAttempt" targetRef="Pool_INF05"/>
+    <bpmn:messageFlow id="MF_TermFail" name="restoration.failed" sourceRef="Task_MarkFailed" targetRef="Task_ReleaseRes"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proc_INF05" isExecutable="false">
+    <bpmn:startEvent id="Start_INF05" name="Erreur exécution ou timeout 60s"/>
+    <bpmn:task id="Task_KillChild" name="Terminer sous-processus spawn &amp; classifier"/>
+    <bpmn:task id="Task_PubFail" name="Publier inference.failed &amp; ACK"/>
+    <bpmn:endEvent id="End_INF05" name="Échec signalé"/>
+    <bpmn:sequenceFlow id="SF_5I1" sourceRef="Start_INF05" targetRef="Task_KillChild"/>
+    <bpmn:sequenceFlow id="SF_5I2" sourceRef="Task_KillChild" targetRef="Task_PubFail"/>
+    <bpmn:sequenceFlow id="SF_5I3" sourceRef="Task_PubFail" targetRef="End_INF05"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_RS05" isExecutable="false">
+    <bpmn:startEvent id="Start_RS05" name="inference.failed OU RecoveryWorker (10s, &gt;60s)"/>
+    <bpmn:task id="Task_LockJob" name="Verrouiller job (FOR UPDATE OF j) &amp; valider tentative"/>
+    <bpmn:exclusiveGateway id="GW_RetryAuto" name="Retryable et attempt &lt; 3 ?"/>
+    <bpmn:task id="Task_NextAttempt" name="Planifier tentative suivante (+5s / +15s) &amp; outbox"/>
+    <bpmn:task id="Task_MarkFailed" name="Clôturer FAILED + outbox restoration.failed"/>
+    <bpmn:exclusiveGateway id="GW_ManualRetry" name="POST /retry par utilisateur ?"/>
+    <bpmn:task id="Task_NewJob" name="Créer nouveau job (retryOfJobId) + attempt 1"/>
+    <bpmn:endEvent id="End_RS05" name="Retry planifié ou clos"/>
+    <bpmn:sequenceFlow id="SF_5R1" sourceRef="Start_RS05" targetRef="Task_LockJob"/>
+    <bpmn:sequenceFlow id="SF_5R2" sourceRef="Task_LockJob" targetRef="GW_RetryAuto"/>
+    <bpmn:sequenceFlow id="SF_5R3" name="Oui" sourceRef="GW_RetryAuto" targetRef="Task_NextAttempt"/>
+    <bpmn:sequenceFlow id="SF_5R4" sourceRef="Task_NextAttempt" targetRef="End_RS05"/>
+    <bpmn:sequenceFlow id="SF_5R5" name="Non" sourceRef="GW_RetryAuto" targetRef="Task_MarkFailed"/>
+    <bpmn:sequenceFlow id="SF_5R6" sourceRef="Task_MarkFailed" targetRef="GW_ManualRetry"/>
+    <bpmn:sequenceFlow id="SF_5R7" name="Oui (si transitoire)" sourceRef="GW_ManualRetry" targetRef="Task_NewJob"/>
+    <bpmn:sequenceFlow id="SF_5R8" name="Non" sourceRef="GW_ManualRetry" targetRef="End_RS05"/>
+    <bpmn:sequenceFlow id="SF_5R9" sourceRef="Task_NewJob" targetRef="End_RS05"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_AS05" isExecutable="false">
+    <bpmn:task id="Task_ReleaseRes" name="Libérer réservation &amp; prolonger TTL +24h"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_BPMN05">
+    <bpmndi:BPMNPlane id="Plane_BPMN05" bpmnElement="Collab_BPMN05">
+      <bpmndi:BPMNShape id="Shape_Pool_INF05" bpmnElement="Pool_INF05" isHorizontal="true"><dc:Bounds x="20" y="20" width="1040" height="115"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_INF05" bpmnElement="Start_INF05"><dc:Bounds x="80" y="59" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_KillChild" bpmnElement="Task_KillChild"><dc:Bounds x="160" y="37" width="210" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PubFail" bpmnElement="Task_PubFail"><dc:Bounds x="420" y="37" width="190" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_INF05" bpmnElement="End_INF05"><dc:Bounds x="660" y="59" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_RS05" bpmnElement="Pool_RS05" isHorizontal="true"><dc:Bounds x="20" y="160" width="1040" height="205"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_RS05" bpmnElement="Start_RS05"><dc:Bounds x="80" y="242" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_LockJob" bpmnElement="Task_LockJob"><dc:Bounds x="155" y="220" width="190" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_RetryAuto" bpmnElement="GW_RetryAuto" isMarkerVisible="true"><dc:Bounds x="385" y="235" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_NextAttempt" bpmnElement="Task_NextAttempt"><dc:Bounds x="485" y="175" width="210" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_MarkFailed" bpmnElement="Task_MarkFailed"><dc:Bounds x="485" y="275" width="195" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_ManualRetry" bpmnElement="GW_ManualRetry" isMarkerVisible="true"><dc:Bounds x="720" y="287" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_NewJob" bpmnElement="Task_NewJob"><dc:Bounds x="815" y="275" width="175" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_RS05" bpmnElement="End_RS05"><dc:Bounds x="1010" y="200" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_AS05" bpmnElement="Pool_AS05" isHorizontal="true"><dc:Bounds x="20" y="390" width="1040" height="105"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReleaseRes" bpmnElement="Task_ReleaseRes"><dc:Bounds x="485" y="405" width="220" height="75"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_5I1" bpmnElement="SF_5I1"><di:waypoint x="116" y="77"/><di:waypoint x="160" y="77"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5I2" bpmnElement="SF_5I2"><di:waypoint x="370" y="77"/><di:waypoint x="420" y="77"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5I3" bpmnElement="SF_5I3"><di:waypoint x="610" y="77"/><di:waypoint x="660" y="77"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R1" bpmnElement="SF_5R1"><di:waypoint x="116" y="260"/><di:waypoint x="155" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R2" bpmnElement="SF_5R2"><di:waypoint x="345" y="260"/><di:waypoint x="385" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R3" bpmnElement="SF_5R3"><di:waypoint x="410" y="235"/><di:waypoint x="410" y="212"/><di:waypoint x="485" y="212"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R4" bpmnElement="SF_5R4"><di:waypoint x="695" y="218"/><di:waypoint x="1010" y="218"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R5" bpmnElement="SF_5R5"><di:waypoint x="410" y="285"/><di:waypoint x="410" y="312"/><di:waypoint x="485" y="312"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R6" bpmnElement="SF_5R6"><di:waypoint x="680" y="312"/><di:waypoint x="720" y="312"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R7" bpmnElement="SF_5R7"><di:waypoint x="770" y="312"/><di:waypoint x="815" y="312"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R8" bpmnElement="SF_5R8"><di:waypoint x="745" y="287"/><di:waypoint x="745" y="230"/><di:waypoint x="1010" y="218"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_5R9" bpmnElement="SF_5R9"><di:waypoint x="990" y="312"/><di:waypoint x="1028" y="312"/><di:waypoint x="1028" y="236"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_FailEvent" bpmnElement="MF_FailEvent"><di:waypoint x="515" y="117"/><di:waypoint x="515" y="145"/><di:waypoint x="98" y="145"/><di:waypoint x="98" y="242"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_RetryCmd" bpmnElement="MF_RetryCmd"><di:waypoint x="590" y="175"/><di:waypoint x="590" y="135"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_TermFail" bpmnElement="MF_TermFail"><di:waypoint x="582" y="350"/><di:waypoint x="582" y="405"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

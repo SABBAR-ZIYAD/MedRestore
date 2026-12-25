@@ -1,0 +1,58 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;BPMN-05 — Gestion des Erreurs, Timeout 60s et Retries Automatique / Manuel&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="980" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_w" value="Inference Worker" style="swimlane;horizontal=0;startSize=115;fillColor=#F3FAF5;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="1170" height="120" as="geometry"/>
+    </mxCell>
+    <mxCell id="w_s" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FDECEC;strokeColor=#DC2626;strokeWidth=2;" vertex="1" parent="l_w">
+      <mxGeometry x="135" y="40" width="40" height="40" as="geometry"/>
+    </mxCell>
+    <mxCell id="w_kill" value="Terminer spawn (&gt;60s)&lt;br&gt;ou classifier JobFailure" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF0E5;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="l_w">
+      <mxGeometry x="220" y="32" width="180" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="w_pub" value="Publier inference.failed&lt;br&gt;+ basic_ack" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#DC2626;fontSize=11;" vertex="1" parent="l_w">
+      <mxGeometry x="445" y="32" width="175" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_r" value="Restoration Service" style="swimlane;horizontal=0;startSize=115;fillColor=#F6F9FF;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="175" width="1170" height="195" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_rec" value="RecoveryWorker (10s)&lt;br&gt;détecte &gt;60s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF0E5;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="135" y="45" width="150" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_lock" value="JobStateMachine.failed()&lt;br&gt;Verrou FOR UPDATE OF j" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="330" y="45" width="170" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_gw1" value="Retryable &amp;&lt;br&gt;attempt &lt; 3 ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#D97706;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="540" y="38" width="105" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_next" value="Créer attempt+1 &amp;&lt;br&gt;outbox (+5s / +15s)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F6EC;strokeColor=#16A34A;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="710" y="28" width="170" height="52" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_fail" value="Clôturer FAILED +&lt;br&gt;outbox restoration.failed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#DC2626;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="690" y="115" width="170" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="r_man" value="POST /{jobId}/retry&lt;br&gt;Nouveau job (retryOfJobId)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_r">
+      <mxGeometry x="950" y="115" width="180" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_a" value="Asset Service" style="swimlane;horizontal=0;startSize=115;fillColor=#F5F3FF;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="370" width="1170" height="110" as="geometry"/>
+    </mxCell>
+    <mxCell id="a_rel" value="Consommer restoration.failed&lt;br&gt;Libérer réservation &amp; TTL +24h" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="l_a">
+      <mxGeometry x="670" y="25" width="210" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="fw1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_w" source="w_s" target="w_kill"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fw2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_w" source="w_kill" target="w_pub"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fr1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_r" source="r_rec" target="r_lock"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fr2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_r" source="r_lock" target="r_gw1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fr3" value="Oui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontColor=#16A34A;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="l_r" source="r_gw1" target="r_next"><mxGeometry x="-0.2" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="675" y="54"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="fr4" value="Non" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontColor=#DC2626;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="l_r" source="r_gw1" target="r_fail"><mxGeometry x="-0.2" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="592" y="142"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="fr5" value="Si éligible" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" edge="1" parent="l_r" source="r_fail" target="r_man"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="m1" value="inference.failed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#DC2626;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_pub" target="r_lock"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="552" y="162"/><mxPoint x="435" y="162"/></Array></mxGeometry></mxCell>
+    <mxCell id="m2" value="restoration.requested" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#16A34A;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=0;entryX=0.82;entryY=1;" edge="1" parent="1" source="r_next" target="l_w"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="815" y="190"/><mxPoint x="980" y="190"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="m3" value="restoration.failed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#EA580C;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="r_fail" target="a_rel"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_BPMN01"
+                  targetNamespace="http://medrestore.ma/bpmn/01">
+  <bpmn:collaboration id="Collab_BPMN01">
+    <bpmn:participant id="Pool_Client" name="Navigateur / Frontend &amp; Nginx" processRef="Proc_Client01"/>
+    <bpmn:participant id="Pool_Gateway" name="API Gateway (WebFlux)" processRef="Proc_Gateway01"/>
+    <bpmn:participant id="Pool_Identity" name="Identity Service (identity_db)" processRef="Proc_Identity01"/>
+    <bpmn:messageFlow id="MF_AuthReq" name="POST /api/auth/login ou /refresh" sourceRef="Task_SendAuth" targetRef="Start_GW"/>
+    <bpmn:messageFlow id="MF_ForwardAuth" name="Forward + X-Service-Token" sourceRef="Task_GWRoute" targetRef="Start_ID"/>
+    <bpmn:messageFlow id="MF_ValidateReq" name="POST /internal/auth/session/validate" sourceRef="Task_GWValidate" targetRef="Task_IDValidate"/>
+    <bpmn:messageFlow id="MF_ValidateRes" name="SessionValidationResponse / 401" sourceRef="Task_IDValidate" targetRef="Task_GWValidate"/>
+    <bpmn:messageFlow id="MF_AuthRes" name="JWT RS256 + Cookies refresh/csrf" sourceRef="End_ID" targetRef="Task_StoreMem"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proc_Client01" isExecutable="false">
+    <bpmn:startEvent id="Start_Client" name="Action auth utilisateur"/>
+    <bpmn:task id="Task_SendAuth" name="Soumettre identifiants ou refresh CSRF"/>
+    <bpmn:task id="Task_StoreMem" name="Stocker JWT en mémoire vive"/>
+    <bpmn:endEvent id="End_Client" name="Session active ou révoquée"/>
+    <bpmn:sequenceFlow id="SF_C1" sourceRef="Start_Client" targetRef="Task_SendAuth"/>
+    <bpmn:sequenceFlow id="SF_C2" sourceRef="Task_SendAuth" targetRef="Task_StoreMem"/>
+    <bpmn:sequenceFlow id="SF_C3" sourceRef="Task_StoreMem" targetRef="End_Client"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_Gateway01" isExecutable="false">
+    <bpmn:startEvent id="Start_GW" name="Requête /api/** reçue"/>
+    <bpmn:exclusiveGateway id="GW_RouteType" name="Route publique auth ?"/>
+    <bpmn:task id="Task_VerifyJWT" name="Vérifier JWT RS256 localement"/>
+    <bpmn:task id="Task_GWValidate" name="Appeler validation session Identity"/>
+    <bpmn:exclusiveGateway id="GW_SessionOK" name="Session &amp; rôle valides ?"/>
+    <bpmn:task id="Task_GWRoute" name="Injecter X-Service-Token et router"/>
+    <bpmn:endEvent id="End_GW_Err" name="401 / 403 / 503"/>
+    <bpmn:endEvent id="End_GW_OK" name="Requête transmise"/>
+    <bpmn:sequenceFlow id="SF_G1" sourceRef="Start_GW" targetRef="GW_RouteType"/>
+    <bpmn:sequenceFlow id="SF_G2" name="Oui (register/login/refresh)" sourceRef="GW_RouteType" targetRef="Task_GWRoute"/>
+    <bpmn:sequenceFlow id="SF_G3" name="Non (protégée)" sourceRef="GW_RouteType" targetRef="Task_VerifyJWT"/>
+    <bpmn:sequenceFlow id="SF_G4" sourceRef="Task_VerifyJWT" targetRef="Task_GWValidate"/>
+    <bpmn:sequenceFlow id="SF_G5" sourceRef="Task_GWValidate" targetRef="GW_SessionOK"/>
+    <bpmn:sequenceFlow id="SF_G6" name="Oui" sourceRef="GW_SessionOK" targetRef="Task_GWRoute"/>
+    <bpmn:sequenceFlow id="SF_G7" name="Non" sourceRef="GW_SessionOK" targetRef="End_GW_Err"/>
+    <bpmn:sequenceFlow id="SF_G8" sourceRef="Task_GWRoute" targetRef="End_GW_OK"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_Identity01" isExecutable="false">
+    <bpmn:startEvent id="Start_ID" name="Appel auth / session"/>
+    <bpmn:exclusiveGateway id="GW_IDOp" name="Opération ?"/>
+    <bpmn:task id="Task_IDAuth" name="Vérifier Argon2id / Origin &amp; CSRF"/>
+    <bpmn:task id="Task_IDTokens" name="Créer session, hash SHA-256 &amp; JWT RS256"/>
+    <bpmn:task id="Task_IDValidate" name="Contrôler session active en identity_db"/>
+    <bpmn:task id="Task_IDRevoke" name="Révoquer session et purger cookies"/>
+    <bpmn:endEvent id="End_ID" name="Réponse émise"/>
+    <bpmn:sequenceFlow id="SF_I1" sourceRef="Start_ID" targetRef="GW_IDOp"/>
+    <bpmn:sequenceFlow id="SF_I2" name="Login / Refresh" sourceRef="GW_IDOp" targetRef="Task_IDAuth"/>
+    <bpmn:sequenceFlow id="SF_I3" sourceRef="Task_IDAuth" targetRef="Task_IDTokens"/>
+    <bpmn:sequenceFlow id="SF_I4" sourceRef="Task_IDTokens" targetRef="End_ID"/>
+    <bpmn:sequenceFlow id="SF_I5" name="Validate" sourceRef="GW_IDOp" targetRef="Task_IDValidate"/>
+    <bpmn:sequenceFlow id="SF_I6" sourceRef="Task_IDValidate" targetRef="End_ID"/>
+    <bpmn:sequenceFlow id="SF_I7" name="Logout" sourceRef="GW_IDOp" targetRef="Task_IDRevoke"/>
+    <bpmn:sequenceFlow id="SF_I8" sourceRef="Task_IDRevoke" targetRef="End_ID"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_BPMN01">
+    <bpmndi:BPMNPlane id="Plane_BPMN01" bpmnElement="Collab_BPMN01">
+      <bpmndi:BPMNShape id="Shape_Pool_Client" bpmnElement="Pool_Client" isHorizontal="true"><dc:Bounds x="20" y="20" width="980" height="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Client" bpmnElement="Start_Client"><dc:Bounds x="90" y="72" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_SendAuth" bpmnElement="Task_SendAuth"><dc:Bounds x="180" y="50" width="160" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_StoreMem" bpmnElement="Task_StoreMem"><dc:Bounds x="680" y="50" width="160" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Client" bpmnElement="End_Client"><dc:Bounds x="910" y="72" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_Gateway" bpmnElement="Pool_Gateway" isHorizontal="true"><dc:Bounds x="20" y="185" width="980" height="180"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_GW" bpmnElement="Start_GW"><dc:Bounds x="90" y="257" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_RouteType" bpmnElement="GW_RouteType" isMarkerVisible="true"><dc:Bounds x="175" y="250" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_VerifyJWT" bpmnElement="Task_VerifyJWT"><dc:Bounds x="275" y="235" width="140" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_GWValidate" bpmnElement="Task_GWValidate"><dc:Bounds x="455" y="235" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_SessionOK" bpmnElement="GW_SessionOK" isMarkerVisible="true"><dc:Bounds x="645" y="250" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_GWRoute" bpmnElement="Task_GWRoute"><dc:Bounds x="740" y="200" width="150" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_GW_OK" bpmnElement="End_GW_OK"><dc:Bounds x="930" y="217" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_GW_Err" bpmnElement="End_GW_Err"><dc:Bounds x="930" y="302" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_Identity" bpmnElement="Pool_Identity" isHorizontal="true"><dc:Bounds x="20" y="390" width="980" height="230"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_ID" bpmnElement="Start_ID"><dc:Bounds x="90" y="487" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_IDOp" bpmnElement="GW_IDOp" isMarkerVisible="true"><dc:Bounds x="175" y="480" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_IDAuth" bpmnElement="Task_IDAuth"><dc:Bounds x="280" y="405" width="160" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_IDTokens" bpmnElement="Task_IDTokens"><dc:Bounds x="500" y="405" width="170" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_IDValidate" bpmnElement="Task_IDValidate"><dc:Bounds x="455" y="490" width="180" height="60"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_IDRevoke" bpmnElement="Task_IDRevoke"><dc:Bounds x="280" y="555" width="170" height="55"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_ID" bpmnElement="End_ID"><dc:Bounds x="790" y="487" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_C1" bpmnElement="SF_C1"><di:waypoint x="126" y="90"/><di:waypoint x="180" y="90"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_C2" bpmnElement="SF_C2"><di:waypoint x="340" y="90"/><di:waypoint x="680" y="90"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_C3" bpmnElement="SF_C3"><di:waypoint x="840" y="90"/><di:waypoint x="910" y="90"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G1" bpmnElement="SF_G1"><di:waypoint x="126" y="275"/><di:waypoint x="175" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G2" bpmnElement="SF_G2"><di:waypoint x="200" y="250"/><di:waypoint x="200" y="210"/><di:waypoint x="740" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G3" bpmnElement="SF_G3"><di:waypoint x="225" y="275"/><di:waypoint x="275" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G4" bpmnElement="SF_G4"><di:waypoint x="415" y="275"/><di:waypoint x="455" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G5" bpmnElement="SF_G5"><di:waypoint x="605" y="275"/><di:waypoint x="645" y="275"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G6" bpmnElement="SF_G6"><di:waypoint x="670" y="250"/><di:waypoint x="670" y="235"/><di:waypoint x="740" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G7" bpmnElement="SF_G7"><di:waypoint x="670" y="300"/><di:waypoint x="670" y="320"/><di:waypoint x="930" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_G8" bpmnElement="SF_G8"><di:waypoint x="890" y="235"/><di:waypoint x="930" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I1" bpmnElement="SF_I1"><di:waypoint x="126" y="505"/><di:waypoint x="175" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I2" bpmnElement="SF_I2"><di:waypoint x="200" y="480"/><di:waypoint x="200" y="440"/><di:waypoint x="280" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I3" bpmnElement="SF_I3"><di:waypoint x="440" y="440"/><di:waypoint x="500" y="440"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I4" bpmnElement="SF_I4"><di:waypoint x="670" y="440"/><di:waypoint x="808" y="440"/><di:waypoint x="808" y="487"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I5" bpmnElement="SF_I5"><di:waypoint x="225" y="505"/><di:waypoint x="455" y="520"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I6" bpmnElement="SF_I6"><di:waypoint x="635" y="520"/><di:waypoint x="790" y="505"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I7" bpmnElement="SF_I7"><di:waypoint x="200" y="530"/><di:waypoint x="200" y="582"/><di:waypoint x="280" y="582"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_I8" bpmnElement="SF_I8"><di:waypoint x="450" y="582"/><di:waypoint x="808" y="582"/><di:waypoint x="808" y="523"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_AuthReq" bpmnElement="MF_AuthReq"><di:waypoint x="260" y="130"/><di:waypoint x="260" y="170"/><di:waypoint x="108" y="170"/><di:waypoint x="108" y="257"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_ForwardAuth" bpmnElement="MF_ForwardAuth"><di:waypoint x="815" y="270"/><di:waypoint x="815" y="375"/><di:waypoint x="108" y="375"/><di:waypoint x="108" y="487"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_ValidateReq" bpmnElement="MF_ValidateReq"><di:waypoint x="530" y="315"/><di:waypoint x="530" y="490"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_ValidateRes" bpmnElement="MF_ValidateRes"><di:waypoint x="560" y="490"/><di:waypoint x="560" y="315"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_AuthRes" bpmnElement="MF_AuthRes"><di:waypoint x="808" y="487"/><di:waypoint x="760" y="130"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

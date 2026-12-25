@@ -1,0 +1,68 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;BPMN-04 — Suivi de Statut, Autorisation Officielle et Restitution d'Image&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="960" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_fe" value="Frontend / Gateway" style="swimlane;horizontal=0;startSize=115;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="1060" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_s" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#E7F6EC;strokeColor=#16A34A;strokeWidth=2;" vertex="1" parent="l_fe">
+      <mxGeometry x="135" y="45" width="40" height="40" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_poll" value="Polling 2s&lt;br&gt;GET /api/restorations/{jobId}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_fe">
+      <mxGeometry x="210" y="37" width="175" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_gw" value="COMPLETED ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#D97706;fontSize=11;" vertex="1" parent="l_fe">
+      <mxGeometry x="425" y="30" width="100" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_fetch" value="Fetch Bearer /preview&lt;br&gt;ou /download" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_fe">
+      <mxGeometry x="570" y="37" width="160" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_disp" value="Comparer via Blob URL&lt;br&gt;ou télécharger PNG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F6EC;strokeColor=#16A34A;fontSize=11;" vertex="1" parent="l_fe">
+      <mxGeometry x="790" y="37" width="170" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="fe_e" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FDECEC;strokeColor=#DC2626;strokeWidth=3;" vertex="1" parent="l_fe">
+      <mxGeometry x="995" y="45" width="40" height="40" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_rs" value="Restoration Service" style="swimlane;horizontal=0;startSize=115;fillColor=#F6F9FF;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="185" width="1060" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="rs_get" value="JobRepository.get()&lt;br&gt;statut + flags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_rs">
+      <mxGeometry x="215" y="30" width="165" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="rs_auth" value="OfficialResultController&lt;br&gt;/result-authorization" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_rs">
+      <mxGeometry x="615" y="30" width="180" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="l_as" value="Asset &amp; SeaweedFS" style="swimlane;horizontal=0;startSize=115;fillColor=#F5F3FF;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="300" width="1060" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="as_own" value="Vérifier propriétaire &amp;&lt;br&gt;statut AVAILABLE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="l_as">
+      <mxGeometry x="280" y="37" width="165" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="as_gw" value="RESTORED ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#D97706;fontSize=11;" vertex="1" parent="l_as">
+      <mxGeometry x="485" y="30" width="95" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="as_req" value="Exiger autorisation&lt;br&gt;officielle (fail-closed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF0E5;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="l_as">
+      <mxGeometry x="620" y="37" width="165" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="as_str" value="Lire S3 &amp; streamer&lt;br&gt;(Cache-Control: no-store)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="l_as">
+      <mxGeometry x="830" y="37" width="175" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_fe" source="fe_s" target="fe_poll"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_fe" source="fe_poll" target="fe_gw"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="f3" value="Non" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="l_fe" source="fe_gw" target="fe_poll"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="475" y="18"/><mxPoint x="297" y="18"/></Array></mxGeometry></mxCell>
+    <mxCell id="f4" value="Oui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontColor=#16A34A;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" edge="1" parent="l_fe" source="fe_gw" target="fe_fetch"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_fe" source="fe_fetch" target="fe_disp"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_fe" source="fe_disp" target="fe_e"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fa1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_as" source="as_own" target="as_gw"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fa2" value="Oui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" edge="1" parent="l_as" source="as_gw" target="as_req"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fa3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="l_as" source="as_req" target="as_str"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="fa4" value="ORIGINAL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="l_as" source="as_gw" target="as_str"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="532" y="115"/><mxPoint x="917" y="115"/></Array></mxGeometry></mxCell>
+    <mxCell id="m1" value="REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fe_poll" target="rs_get"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="m2" value="/preview" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fe_fetch" target="as_own"><mxGeometry x="-0.05" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="670" y="170"/><mxPoint x="545" y="170"/><mxPoint x="545" y="316"/><mxPoint x="382" y="316"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="m3" value="REST interne" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="as_req" target="rs_auth"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="m4" value="PNG Stream" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;fontColor=#16A34A;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="as_str" target="fe_disp"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

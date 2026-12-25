@@ -1,0 +1,247 @@
+asyncapi: 3.0.0
+info:
+  title: MedRestore RabbitMQ Event Contracts
+  version: 1.0.0
+  description: >
+    Topologie RabbitMQ 4.3.8 (vhost medrestore, exchange topic medrestore.exchange,
+    files quorum avec x-delivery-limit=2 et DLX medrestore.dlx -> medrestore.dlq)
+    vérifiée dans definitions.json, worker.py, RestorationMessaging et AssetMessaging.
+servers:
+  rabbitmq:
+    host: rabbitmq:5672
+    pathname: /medrestore
+    protocol: amqp
+    description: Broker RabbitMQ interne (réseau messaging)
+channels:
+  inference.jobs:
+    address: inference.jobs
+    description: Commandes de restauration consommées par le worker Python (QoS=1)
+    messages:
+      restorationRequested:
+        $ref: '#/components/messages/RestorationRequested'
+  restoration.events:
+    address: restoration.events
+    description: Événements d'inférence et d'actifs consommés par Restoration Service
+    messages:
+      inferenceStarted:
+        $ref: '#/components/messages/InferenceStarted'
+      inferenceSucceeded:
+        $ref: '#/components/messages/InferenceSucceeded'
+      inferenceFailed:
+        $ref: '#/components/messages/InferenceFailed'
+      assetDeleted:
+        $ref: '#/components/messages/AssetDeleted'
+      assetExpired:
+        $ref: '#/components/messages/AssetExpired'
+  asset.events:
+    address: asset.events
+    description: Événements terminaux consommés par Asset Service pour libérer les réservations
+    messages:
+      restorationCompleted:
+        $ref: '#/components/messages/RestorationCompleted'
+      restorationFailed:
+        $ref: '#/components/messages/RestorationFailed'
+operations:
+  publishRestorationRequested:
+    action: send
+    channel:
+      $ref: '#/channels/inference.jobs'
+  consumeInferenceJobs:
+    action: receive
+    channel:
+      $ref: '#/channels/inference.jobs'
+  publishInferenceLifecycle:
+    action: send
+    channel:
+      $ref: '#/channels/restoration.events'
+  consumeRestorationEvents:
+    action: receive
+    channel:
+      $ref: '#/channels/restoration.events'
+  publishAssetLifecycle:
+    action: send
+    channel:
+      $ref: '#/channels/restoration.events'
+  publishTerminalEvents:
+    action: send
+    channel:
+      $ref: '#/channels/asset.events'
+  consumeTerminalEvents:
+    action: receive
+    channel:
+      $ref: '#/channels/asset.events'
+components:
+  schemas:
+    EnvelopeBase:
+      type: object
+      required: [eventId, schemaVersion, occurredAt, correlationId, payload]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        schemaVersion:
+          type: integer
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        correlationId:
+          type: string
+          format: uuid
+  messages:
+    RestorationRequested:
+      name: restoration.requested
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, sourceAssetId, model, modelVersion, attemptNumber]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  sourceAssetId:
+                    type: string
+                    format: uuid
+                  model:
+                    type: string
+                    enum: [DNCNN, LIGHT_UNET]
+                  modelVersion:
+                    type: string
+                    maxLength: 128
+                  attemptNumber:
+                    type: integer
+                    minimum: 1
+                    maximum: 3
+    InferenceStarted:
+      name: inference.started
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, attemptNumber]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  attemptNumber:
+                    type: integer
+    InferenceSucceeded:
+      name: inference.succeeded
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, attemptNumber, resultAssetId, inferenceDurationMs]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  attemptNumber:
+                    type: integer
+                  resultAssetId:
+                    type: string
+                    format: uuid
+                  inferenceDurationMs:
+                    type: integer
+                    minimum: 0
+    InferenceFailed:
+      name: inference.failed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, attemptNumber, errorCode, retryable]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  attemptNumber:
+                    type: integer
+                  errorCode:
+                    type: string
+                  retryable:
+                    type: boolean
+    RestorationCompleted:
+      name: restoration.completed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, sourceAssetId, resultAssetId, attemptNumber]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  sourceAssetId:
+                    type: string
+                    format: uuid
+                  resultAssetId:
+                    type: string
+                    format: uuid
+                  attemptNumber:
+                    type: integer
+    RestorationFailed:
+      name: restoration.failed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [jobId, sourceAssetId, attemptNumber, failureReason]
+                properties:
+                  jobId:
+                    type: string
+                    format: uuid
+                  sourceAssetId:
+                    type: string
+                    format: uuid
+                  attemptNumber:
+                    type: integer
+                  failureReason:
+                    type: string
+    AssetDeleted:
+      name: asset.deleted
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [assetId]
+                properties:
+                  assetId:
+                    type: string
+                    format: uuid
+    AssetExpired:
+      name: asset.expired
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EnvelopeBase'
+          - type: object
+            properties:
+              payload:
+                type: object
+                required: [assetId]
+                properties:
+                  assetId:
+                    type: string
+                    format: uuid
