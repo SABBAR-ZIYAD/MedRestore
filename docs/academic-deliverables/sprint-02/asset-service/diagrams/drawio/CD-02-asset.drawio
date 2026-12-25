@@ -1,0 +1,99 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Diagramme de Classes UML — Asset Service (CD-02)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="1100" height="32" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_ac" value="&lt;b&gt;AssetController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="320" height="175" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ac_f" value="- jwt: JwtOwner&#xa;- repo: AssetRepository&#xa;- storage: StorageClient&#xa;- official: OfficialResultAuthorization&#xa;- images: ImageProcessor" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ac">
+      <mxGeometry y="26" width="320" height="68" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ac_m" value="+ upload(auth, file, storageMode): ResponseEntity&#xa;+ get(auth, id) / list(auth, page, size)&#xa;+ download(auth, id) / preview(auth, id)&#xa;+ delete(auth, id): ResponseEntity&lt;Void&gt;" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ac">
+      <mxGeometry y="94" width="320" height="81" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_iac" value="&lt;b&gt;InternalAssetController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#ECFDF5;strokeColor=#059669;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="370" y="55" width="300" height="140" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_iac_f" value="- repo: AssetRepository&#xa;- storage: StorageClient&#xa;- tokens: restoration &amp; inference tokens" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_iac">
+      <mxGeometry y="26" width="300" height="48" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_iac_m" value="+ source(token, id, ownerId): ResponseEntity&#xa;+ reserve(token, id, body): ResponseEntity&#xa;+ release(token, id, jobId): ResponseEntity&#xa;+ content(token, id, jobId): ResponseEntity" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_iac">
+      <mxGeometry y="74" width="300" height="66" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_rc" value="&lt;b&gt;ResultController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#ECFDF5;strokeColor=#059669;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="700" y="55" width="280" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rc_f" value="- repo: AssetRepository&#xa;- storage: StorageClient&#xa;- images: ImageProcessor" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rc">
+      <mxGeometry y="26" width="280" height="46" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rc_m" value="+ result(token, file, sourceAssetId, jobId, attempt)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rc">
+      <mxGeometry y="72" width="280" height="43" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_sec" value="&lt;b&gt;GatewayTokenFilter &amp; JwtOwner&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF0E5;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1005" y="55" width="225" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_sec_m" value="+ doFilterInternal(req, res, chain)&#xa;+ owner(authorization): UUID&#xa;  (RS256 SHA256withRSA)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_sec">
+      <mxGeometry y="26" width="225" height="89" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_img" value="&lt;b&gt;ImageProcessor&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="275" width="250" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_img_m" value="+ original(MultipartFile): CleanImage&#xa;+ result(MultipartFile): CleanImage&#xa;«record» CleanImage(bytes, contentType, w, h)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_img">
+      <mxGeometry y="26" width="250" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_ora" value="&lt;b&gt;OfficialResultAuthorization&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="295" y="275" width="235" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ora_m" value="- client: HttpClient (2s / 10s)&#xa;+ require(jobId, resultId, ownerId): void&#xa;  (GET /internal/restorations/...)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ora">
+      <mxGeometry y="26" width="235" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_sc" value="&lt;b&gt;StorageClient (MinIO 8.5.17)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F5F3FF;strokeColor=#7C3AED;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="555" y="275" width="235" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_sc_m" value="- client: MinioClient / - bucket: String&#xa;+ put(key, stream, size, contentType)&#xa;+ get(key): InputStream&#xa;+ delete(key) / + absent(key): boolean" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_sc">
+      <mxGeometry y="26" width="235" height="89" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_del" value="&lt;b&gt;DeletionWorker&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF7ED;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="815" y="275" width="205" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_del_m" value="- repository: AssetRepository&#xa;- storage: StorageClient&#xa;+ process(): void (@Scheduled 30s)&#xa;+ expire(): void (@Scheduled 5m)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_del">
+      <mxGeometry y="26" width="205" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_am" value="&lt;b&gt;AssetMessaging&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF7ED;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="1040" y="275" width="195" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_am_m" value="- repository: AssetRepository&#xa;+ publish(): void (@Scheduled 5s)&#xa;+ consumeTerminal() (@Scheduled 5s)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_am">
+      <mxGeometry y="26" width="195" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_repo" value="&lt;b&gt;AssetRepository (JdbcTemplate)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F5F3FF;strokeColor=#7C3AED;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="250" y="435" width="730" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_repo_m" value="+ create(owner, mode, type, size, w, h, key, exp) / + find(id, owner) / + list(owner, page, size) / + key(id, owner)&#xa;+ source(id, owner) / + delete(id, owner, authResult) / + deleting() / + deleted(id) / + expireBatch()&#xa;+ reserve(id, job, owner): ReservationResult / + release(id, job) / + reservedKey(id, job) / + createResult(...) / + terminal(...)&#xa;«records» ReservationResult(body, created), PendingEvent(id, routingKey, payload)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;html=1;fontSize=10;" vertex="1" parent="c_repo">
+      <mxGeometry y="26" width="730" height="89" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_ac" target="c_img"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="100" y="250"/><mxPoint x="145" y="250"/></Array></mxGeometry></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.6;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_ac" target="c_ora"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="212" y="250"/><mxPoint x="412" y="250"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.85;exitY=1;entryX=0.15;entryY=0;" edge="1" parent="1" source="c_ac" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="282" y="244"/><mxPoint x="282" y="410"/><mxPoint x="360" y="410"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.35;exitY=1;entryX=0.45;entryY=0;" edge="1" parent="1" source="c_iac" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="475" y="244"/><mxPoint x="542" y="244"/><mxPoint x="542" y="405"/><mxPoint x="578" y="405"/></Array></mxGeometry></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.65;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="c_iac" target="c_sc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="565" y="250"/><mxPoint x="637" y="250"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.75;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="c_rc" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="910" y="238"/><mxPoint x="802" y="238"/><mxPoint x="802" y="412"/><mxPoint x="761" y="412"/></Array></mxGeometry></mxCell>
+    <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.35;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="c_rc" target="c_sc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="798" y="250"/><mxPoint x="719" y="250"/></Array></mxGeometry></mxCell>
+    <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="c_del" target="c_sc"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="866" y="405"/><mxPoint x="672" y="405"/></Array></mxGeometry></mxCell>
+    <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.85;entryY=0;" edge="1" parent="1" source="c_del" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="917" y="408"/><mxPoint x="870" y="408"/></Array></mxGeometry></mxCell>
+    <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.96;entryY=0;" edge="1" parent="1" source="c_am" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1137" y="415"/><mxPoint x="950" y="415"/></Array></mxGeometry></mxCell>
+  </root>
+</mxGraphModel>

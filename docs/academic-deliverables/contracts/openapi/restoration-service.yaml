@@ -1,0 +1,281 @@
+openapi: 3.1.0
+info:
+  title: MedRestore Restoration Service API
+  version: 1.0.0
+  description: >
+    Contrat REST reconstruit depuis ModelController, RestorationController
+    et OfficialResultController.
+servers:
+  - url: https://localhost
+    description: Nginx / API Gateway (/api/models, /api/restorations/**)
+  - url: http://restoration-service:8083
+    description: Réseau Docker interne (/internal/restorations/**)
+paths:
+  /api/models:
+    get:
+      summary: Lister les versions de modèles disponibles pour l'inférence
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Catalogue des modèles disponibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModelSummary'
+  /api/restorations:
+    post:
+      summary: Soumettre un job de restauration asynchrone
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreRequest'
+      responses:
+        '202':
+          description: Job accepté (PENDING) et outbox programmé
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '400':
+          description: Requête ou sélection modèle/mode invalide
+        '404':
+          description: Actif source ou version de modèle introuvable
+        '409':
+          description: Actif source verrouillé en suppression
+        '503':
+          description: Issue de soumission incertaine (DB après réservation)
+    get:
+      summary: Historique paginé des jobs de restauration de l'utilisateur
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Page de jobs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPage'
+  /api/restorations/{jobId}:
+    get:
+      summary: Lire l'état détaillé d'un job et de ses tentatives
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: État du job (Cache-Control no-store)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestorationJobDetail'
+        '404':
+          description: Job introuvable pour ce propriétaire
+  /api/restorations/{jobId}/retry:
+    post:
+      summary: Relancer manuellement un job terminal FAILED si source disponible
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Nouveau job créé avec retryOfJobId
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '404':
+          description: Job source introuvable
+        '409':
+          description: Job non éligible au retry manuel
+  /internal/restorations/{jobId}/result-authorization:
+    get:
+      summary: Autoriser l'accès officiel d'un résultat (fail-closed pour Asset Service)
+      security:
+        - serviceToken: []
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: resultId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: ownerId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Résultat officiel autorisé
+        '401':
+          description: X-Service-Token invalide
+        '403':
+          description: Résultat non officiel ou propriétaire invalide
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+  schemas:
+    RestoreRequest:
+      type: object
+      required: [sourceAssetId, mode]
+      properties:
+        sourceAssetId:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum: [AUTOMATIC, MANUAL]
+        model:
+          type: string
+          enum: [DNCNN, LIGHT_UNET]
+          nullable: true
+        modelVersionId:
+          type: string
+          format: uuid
+          nullable: true
+    ModelSummary:
+      type: object
+      required: [id, modelName, version, available, defaultModel]
+      properties:
+        id:
+          type: string
+          format: uuid
+        modelName:
+          type: string
+          enum: [DNCNN, LIGHT_UNET]
+        version:
+          type: string
+        available:
+          type: boolean
+        defaultModel:
+          type: boolean
+    JobAccepted:
+      type: object
+      required: [jobId, status]
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [PENDING]
+        retryOfJobId:
+          type: string
+          format: uuid
+          nullable: true
+    RestorationJobDetail:
+      type: object
+      required: [id, sourceAssetId, status, mode, attemptCount, sourceAvailable, resultAvailable, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceAssetId:
+          type: string
+          format: uuid
+        resultAssetId:
+          type: string
+          format: uuid
+          nullable: true
+        modelName:
+          type: string
+        modelVersion:
+          type: string
+        mode:
+          type: string
+          enum: [AUTOMATIC, MANUAL]
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, COMPLETED, FAILED]
+        attemptCount:
+          type: integer
+        sourceAvailable:
+          type: boolean
+        resultAvailable:
+          type: boolean
+        inferenceDurationMs:
+          type: integer
+          format: int64
+          nullable: true
+        failureReason:
+          type: string
+          nullable: true
+        retryOfJobId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    JobPage:
+      type: object
+      required: [items, page, size, totalElements]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RestorationJobDetail'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer

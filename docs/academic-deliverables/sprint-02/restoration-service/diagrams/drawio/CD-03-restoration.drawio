@@ -1,0 +1,84 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Diagramme de Classes UML — Restoration Service (CD-03)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="1140" height="32" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_rc" value="&lt;b&gt;RestorationController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="335" height="170" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rc_f" value="- jwt: JwtOwner&#xa;- asset: AssetClient&#xa;- jobs: JobRepository&#xa;«record» RestoreRequest(sourceAssetId, mode, model, modelVersionId)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rc">
+      <mxGeometry y="26" width="335" height="62" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rc_m" value="+ submit(auth, RestoreRequest): ResponseEntity&#xa;+ get(auth, jobId): ResponseEntity&#xa;+ list(auth, page, size): ResponseEntity&#xa;+ retry(auth, jobId): ResponseEntity" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rc">
+      <mxGeometry y="88" width="335" height="82" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_mc" value="&lt;b&gt;ModelController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="385" y="55" width="220" height="95" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_mc_m" value="- jwt: JwtOwner / - jobs: JobRepository&#xa;+ list(auth): ResponseEntity" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_mc">
+      <mxGeometry y="26" width="220" height="69" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_orc" value="&lt;b&gt;OfficialResultController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#ECFDF5;strokeColor=#059669;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="635" y="55" width="280" height="95" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_orc_m" value="- jobs: JobRepository / - expectedToken: String&#xa;+ authorize(token, jobId, resultId, ownerId)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_orc">
+      <mxGeometry y="26" width="280" height="69" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_sec" value="&lt;b&gt;GatewayTokenFilter &amp; JwtOwner&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF0E5;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="945" y="55" width="245" height="95" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_sec_m" value="+ doFilterInternal(req, res, chain)&#xa;+ owner(authorization): UUID (RS256)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_sec">
+      <mxGeometry y="26" width="245" height="69" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_ac" value="&lt;b&gt;AssetClient (HttpClient)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="275" width="250" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ac_m" value="+ source(assetId, ownerId): JsonNode&#xa;+ reserve(assetId, ownerId, jobId): JsonNode&#xa;+ release(assetId, jobId): void" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ac">
+      <mxGeometry y="26" width="250" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_jsm" value="&lt;b&gt;JobStateMachine&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF7ED;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="300" y="265" width="320" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_jsm_m" value="- jdbc: JdbcTemplate / - repository: JobRepository / - clock: Clock&#xa;+ started(job, number) / + succeeded(job, number, res, durMs)&#xa;+ failed(job, number, err, retryable)&#xa;+ timedOut(): List&lt;Timeout&gt; / + assetGone(assetId)&#xa;«records» Current(...), Timeout(job, attemptNumber)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_jsm">
+      <mxGeometry y="26" width="320" height="119" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_rw" value="&lt;b&gt;RecoveryWorker&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF7ED;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="650" y="275" width="245" height="95" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rw_m" value="- machine: JobStateMachine&#xa;+ recover(): void (@Scheduled 10s)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rw">
+      <mxGeometry y="26" width="245" height="69" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_rm" value="&lt;b&gt;RestorationMessaging&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF7ED;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="925" y="275" width="265" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rm_m" value="- jobs: JobRepository / - machine: JobStateMachine&#xa;+ publish(): void (@Scheduled 1s)&#xa;+ consume(): void (@Scheduled 1s)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_rm">
+      <mxGeometry y="26" width="265" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_repo" value="&lt;b&gt;JobRepository (JdbcTemplate)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F5F3FF;strokeColor=#7C3AED;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="210" y="450" width="780" height="125" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_repo_m" value="+ model(name) / + modelById(id) / + defaultModel() / + models()&#xa;+ create(id, owner, source, storageMode, mode, model, retryOf) / + retryCommand(...) / + terminalEvent(...)&#xa;+ get(id, owner) / + page(owner, page, size) / + official(job, owner, result) / + retrySource(id, owner)&#xa;+ pending(): List&lt;PendingEvent&gt; / + published(id)&#xa;«records» Model(id, name, version), PendingEvent(id, route, payload), Attempt(...), RetrySource(...)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=6;html=1;fontSize=10;" vertex="1" parent="c_repo">
+      <mxGeometry y="26" width="780" height="99" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_rc" target="c_ac"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="104" y="245"/><mxPoint x="145" y="245"/></Array></mxGeometry></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.75;exitY=1;entryX=0.15;entryY=0;" edge="1" parent="1" source="c_rc" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="271" y="245"/><mxPoint x="285" y="245"/><mxPoint x="285" y="425"/><mxPoint x="327" y="425"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="c_mc" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="495" y="232"/><mxPoint x="285" y="232"/><mxPoint x="285" y="425"/><mxPoint x="483" y="425"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.6;entryY=0;" edge="1" parent="1" source="c_orc" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="775" y="238"/><mxPoint x="635" y="238"/><mxPoint x="635" y="425"/><mxPoint x="678" y="425"/></Array></mxGeometry></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_jsm" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="460" y="425"/><mxPoint x="600" y="425"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;entryX=1;entryY=0.45;" edge="1" parent="1" source="c_rw" target="c_jsm"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.3;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_rm" target="c_jsm"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1004" y="245"/><mxPoint x="460" y="245"/></Array></mxGeometry></mxCell>
+    <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.88;entryY=0;" edge="1" parent="1" source="c_rm" target="c_repo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1057" y="425"/><mxPoint x="896" y="425"/></Array></mxGeometry></mxCell>
+  </root>
+</mxGraphModel>

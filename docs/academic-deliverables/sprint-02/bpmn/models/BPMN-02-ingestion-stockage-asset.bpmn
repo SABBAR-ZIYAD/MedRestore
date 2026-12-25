@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_BPMN02"
+                  targetNamespace="http://medrestore.ma/bpmn/02">
+  <bpmn:collaboration id="Collab_BPMN02">
+    <bpmn:participant id="Pool_Client02" name="Utilisateur &amp; Frontend / Gateway" processRef="Proc_Client02"/>
+    <bpmn:participant id="Pool_Asset02" name="Asset Service (asset_db)" processRef="Proc_Asset02"/>
+    <bpmn:participant id="Pool_S302" name="SeaweedFS S3 (medrestore-assets)" processRef="Proc_S302"/>
+    <bpmn:messageFlow id="MF_Upload" name="POST /api/assets (multipart + storageMode)" sourceRef="Task_SelectFile" targetRef="Start_Asset02"/>
+    <bpmn:messageFlow id="MF_PutS3" name="PutObject originals/{owner}/{id}" sourceRef="Task_PutS3" targetRef="Task_StoreObj"/>
+    <bpmn:messageFlow id="MF_CompS3" name="RemoveObject (compensation)" sourceRef="Task_CompS3" targetRef="Task_DelObj"/>
+    <bpmn:messageFlow id="MF_UploadResp" name="201 AssetResponse / 4xx" sourceRef="End_AssetOK" targetRef="Task_ShowAsset"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proc_Client02" isExecutable="false">
+    <bpmn:startEvent id="Start_Client02" name="Sélection image &amp; mode"/>
+    <bpmn:task id="Task_SelectFile" name="Pré-valider taille/type &amp; envoyer"/>
+    <bpmn:task id="Task_ShowAsset" name="Recevoir ID actif &amp; poursuivre"/>
+    <bpmn:endEvent id="End_Client02" name="Image disponible"/>
+    <bpmn:sequenceFlow id="SF_2C1" sourceRef="Start_Client02" targetRef="Task_SelectFile"/>
+    <bpmn:sequenceFlow id="SF_2C2" sourceRef="Task_SelectFile" targetRef="Task_ShowAsset"/>
+    <bpmn:sequenceFlow id="SF_2C3" sourceRef="Task_ShowAsset" targetRef="End_Client02"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_Asset02" isExecutable="false">
+    <bpmn:startEvent id="Start_Asset02" name="Requête upload reçue"/>
+    <bpmn:task id="Task_AuthJWT" name="Vérifier Token Gateway &amp; JWT"/>
+    <bpmn:task id="Task_ImgProc" name="ImageProcessor : MIME, ImageIO, EXIF 1-8, ré-encodage"/>
+    <bpmn:exclusiveGateway id="GW_ImgValid" name="Image conforme ?"/>
+    <bpmn:task id="Task_PutS3" name="Écrire objet privé dans SeaweedFS"/>
+    <bpmn:task id="Task_InsertDB" name="Insérer ligne assets en asset_db"/>
+    <bpmn:exclusiveGateway id="GW_DBOK" name="Commit DB réussi ?"/>
+    <bpmn:task id="Task_CompS3" name="Compenser : supprimer objet S3"/>
+    <bpmn:endEvent id="End_AssetOK" name="201 Created"/>
+    <bpmn:endEvent id="End_AssetErr" name="400 / 413 / 415 / 500"/>
+    <bpmn:sequenceFlow id="SF_2A1" sourceRef="Start_Asset02" targetRef="Task_AuthJWT"/>
+    <bpmn:sequenceFlow id="SF_2A2" sourceRef="Task_AuthJWT" targetRef="Task_ImgProc"/>
+    <bpmn:sequenceFlow id="SF_2A3" sourceRef="Task_ImgProc" targetRef="GW_ImgValid"/>
+    <bpmn:sequenceFlow id="SF_2A4" name="Non" sourceRef="GW_ImgValid" targetRef="End_AssetErr"/>
+    <bpmn:sequenceFlow id="SF_2A5" name="Oui" sourceRef="GW_ImgValid" targetRef="Task_PutS3"/>
+    <bpmn:sequenceFlow id="SF_2A6" sourceRef="Task_PutS3" targetRef="Task_InsertDB"/>
+    <bpmn:sequenceFlow id="SF_2A7" sourceRef="Task_InsertDB" targetRef="GW_DBOK"/>
+    <bpmn:sequenceFlow id="SF_2A8" name="Oui" sourceRef="GW_DBOK" targetRef="End_AssetOK"/>
+    <bpmn:sequenceFlow id="SF_2A9" name="Non" sourceRef="GW_DBOK" targetRef="Task_CompS3"/>
+    <bpmn:sequenceFlow id="SF_2A10" sourceRef="Task_CompS3" targetRef="End_AssetErr"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_S302" isExecutable="false">
+    <bpmn:task id="Task_StoreObj" name="Stocker binaire dans bucket privé"/>
+    <bpmn:task id="Task_DelObj" name="Supprimer objet orphelin"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_BPMN02">
+    <bpmndi:BPMNPlane id="Plane_BPMN02" bpmnElement="Collab_BPMN02">
+      <bpmndi:BPMNShape id="Shape_Pool_Client02" bpmnElement="Pool_Client02" isHorizontal="true"><dc:Bounds x="20" y="20" width="1060" height="120"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Client02" bpmnElement="Start_Client02"><dc:Bounds x="80" y="62" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_SelectFile" bpmnElement="Task_SelectFile"><dc:Bounds x="160" y="40" width="170" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ShowAsset" bpmnElement="Task_ShowAsset"><dc:Bounds x="780" y="40" width="170" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Client02" bpmnElement="End_Client02"><dc:Bounds x="1000" y="62" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_Asset02" bpmnElement="Pool_Asset02" isHorizontal="true"><dc:Bounds x="20" y="165" width="1060" height="210"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_Asset02" bpmnElement="Start_Asset02"><dc:Bounds x="80" y="242" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_AuthJWT" bpmnElement="Task_AuthJWT"><dc:Bounds x="150" y="220" width="140" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ImgProc" bpmnElement="Task_ImgProc"><dc:Bounds x="320" y="220" width="170" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_ImgValid" bpmnElement="GW_ImgValid" isMarkerVisible="true"><dc:Bounds x="520" y="235" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PutS3" bpmnElement="Task_PutS3"><dc:Bounds x="605" y="185" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_InsertDB" bpmnElement="Task_InsertDB"><dc:Bounds x="775" y="185" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_GW_DBOK" bpmnElement="GW_DBOK" isMarkerVisible="true"><dc:Bounds x="945" y="195" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CompS3" bpmnElement="Task_CompS3"><dc:Bounds x="775" y="285" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_AssetOK" bpmnElement="End_AssetOK"><dc:Bounds x="1020" y="202" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_AssetErr" bpmnElement="End_AssetErr"><dc:Bounds x="527" y="320" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_S302" bpmnElement="Pool_S302" isHorizontal="true"><dc:Bounds x="20" y="400" width="1060" height="120"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_StoreObj" bpmnElement="Task_StoreObj"><dc:Bounds x="605" y="420" width="160" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_DelObj" bpmnElement="Task_DelObj"><dc:Bounds x="795" y="420" width="160" height="80"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_2C1" bpmnElement="SF_2C1"><di:waypoint x="116" y="80"/><di:waypoint x="160" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2C2" bpmnElement="SF_2C2"><di:waypoint x="330" y="80"/><di:waypoint x="780" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2C3" bpmnElement="SF_2C3"><di:waypoint x="950" y="80"/><di:waypoint x="1000" y="80"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A1" bpmnElement="SF_2A1"><di:waypoint x="116" y="260"/><di:waypoint x="150" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A2" bpmnElement="SF_2A2"><di:waypoint x="290" y="260"/><di:waypoint x="320" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A3" bpmnElement="SF_2A3"><di:waypoint x="490" y="260"/><di:waypoint x="520" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A4" bpmnElement="SF_2A4"><di:waypoint x="545" y="285"/><di:waypoint x="545" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A5" bpmnElement="SF_2A5"><di:waypoint x="545" y="235"/><di:waypoint x="545" y="220"/><di:waypoint x="605" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A6" bpmnElement="SF_2A6"><di:waypoint x="745" y="220"/><di:waypoint x="775" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A7" bpmnElement="SF_2A7"><di:waypoint x="915" y="220"/><di:waypoint x="945" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A8" bpmnElement="SF_2A8"><di:waypoint x="995" y="220"/><di:waypoint x="1020" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A9" bpmnElement="SF_2A9"><di:waypoint x="970" y="245"/><di:waypoint x="970" y="320"/><di:waypoint x="915" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_2A10" bpmnElement="SF_2A10"><di:waypoint x="775" y="320"/><di:waypoint x="563" y="338"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Upload" bpmnElement="MF_Upload"><di:waypoint x="245" y="120"/><di:waypoint x="245" y="150"/><di:waypoint x="98" y="150"/><di:waypoint x="98" y="242"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_PutS3" bpmnElement="MF_PutS3"><di:waypoint x="675" y="255"/><di:waypoint x="675" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_CompS3" bpmnElement="MF_CompS3"><di:waypoint x="845" y="355"/><di:waypoint x="845" y="420"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_UploadResp" bpmnElement="MF_UploadResp"><di:waypoint x="1038" y="202"/><di:waypoint x="865" y="120"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

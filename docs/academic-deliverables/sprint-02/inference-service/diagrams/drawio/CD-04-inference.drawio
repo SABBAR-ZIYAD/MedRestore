@@ -1,0 +1,61 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Diagramme de Classes UML — Inference Service (Python) (CD-04)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="1100" height="32" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_wrk" value="&lt;b&gt;Worker (worker.py)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#ECFDF5;strokeColor=#059669;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="320" height="175" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_wrk_f" value="- manifest: ModelManifest / - asset: AssetClient&#xa;- parameters: pika.ConnectionParameters&#xa;- connection / channel / ready / cancelled: Event" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_wrk">
+      <mxGeometry y="26" width="320" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_wrk_m" value="+ run() / + on_delivery(ch, method, props, body)&#xa;+ execute(...) / + publish(key, cmd, payload, traceparent)&#xa;«module» validate_command(body), event_for(...), serve_health()" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_wrk">
+      <mxGeometry y="81" width="320" height="94" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_man" value="&lt;b&gt;ModelManifest (worker_models.py)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#ECFDF5;strokeColor=#059669;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="370" y="55" width="275" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_man_m" value="+ catalog: Catalog&#xa;+ entries: dict[(model, version), dict]&#xa;+ checkpoint(model, version): str | None&#xa;+ image_size(model, version): int | None" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_man">
+      <mxGeometry y="26" width="275" height="89" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_ac" value="&lt;b&gt;AssetClient &amp; JobFailure&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="675" y="55" width="270" height="135" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ac_m" value="- base_url: str / - token: str (X-Service-Token)&#xa;+ get_source(job, deadline): bytes&#xa;+ register_result(job, image, deadline): str&#xa;«exc» JobFailure(code: str, retryable: bool)&#xa;«func» process_image(...) / _compute(...)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ac">
+      <mxGeometry y="26" width="270" height="109" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_cat" value="&lt;b&gt;Catalog (catalog.py)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="275" width="275" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_cat_m" value="+ root: Path / + device: str&#xa;+ lock: threading.Lock / + image_sizes: dict&#xa;+ load: lru_cache(maxsize=1)&#xa;+ list(): list / + resolve(model_id): Path&#xa;«func» from_environment(): Catalog" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_cat">
+      <mxGeometry y="26" width="275" height="104" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_api" value="&lt;b&gt;FastAPI Standalone (main.py)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F1F5F9;strokeColor=#64748B;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="330" y="275" width="260" height="125" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_api_m" value="«hors Compose actif»&#xa;+ liveness() [/health/live]&#xa;+ readiness() [/health/ready]&#xa;+ list_models() [/models]&#xa;+ restore_image(model_id, image) [/restore]" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_api">
+      <mxGeometry y="26" width="260" height="99" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_nn" value="&lt;b&gt;PyTorch Models (medrestore/models)&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F5F3FF;strokeColor=#7C3AED;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="625" y="255" width="320" height="150" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_nn_m" value="+ DnCNN(nn.Module) [7 conv, 64 ch, residual]&#xa;+ DoubleConv(nn.Module) [2×Conv2d+BN+ReLU]&#xa;+ LightUNet(nn.Module) [enc/dec 32→64→128]&#xa;+ ResidualLightUNet(LightUNet)&#xa;«predict.py» load_checkpoint(), restore(), build_model()" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_nn">
+      <mxGeometry y="26" width="320" height="124" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" edge="1" parent="1" source="c_wrk" target="c_man"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="c_wrk" target="c_ac"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="180" y="242"/><mxPoint x="810" y="242"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.3;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_man" target="c_cat"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="452" y="220"/><mxPoint x="157" y="220"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c_api" target="c_cat"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="c_cat" target="c_nn"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="157" y="425"/><mxPoint x="785" y="425"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_man" target="c_nn"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="562" y="220"/><mxPoint x="785" y="220"/></Array></mxGeometry></mxCell>
+  </root>
+</mxGraphModel>

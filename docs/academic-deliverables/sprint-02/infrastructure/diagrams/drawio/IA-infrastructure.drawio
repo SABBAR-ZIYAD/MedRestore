@@ -1,0 +1,51 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Architecture Interne — Infrastructure (Nginx, API Gateway, Discovery, Config Server)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="960" height="32" as="geometry"/>
+    </mxCell>
+    <mxCell id="p_nx" value="Nginx Reverse Proxy &amp; UI (:443)" style="swimlane;startSize=26;fillColor=#F8FAFC;strokeColor=#64748B;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="235" height="270" as="geometry"/>
+    </mxCell>
+    <mxCell id="nx_stat" value="Pages statiques (6 HTML)&lt;br&gt;&amp; ES Modules (/js, /css)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="p_nx">
+      <mxGeometry x="20" y="42" width="195" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="nx_tls" value="Terminaison TLS 1.2/1.3&lt;br&gt;CSP + X-Frame-Options DENY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="p_nx">
+      <mxGeometry x="20" y="118" width="195" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="nx_px" value="proxy_pass /api/ → :8080&lt;br&gt;X-Request-Id · 11m max" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;fontSize=11;" vertex="1" parent="p_nx">
+      <mxGeometry x="20" y="194" width="195" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="p_gw" value="API Gateway — WebFlux (:8080)" style="swimlane;startSize=26;fillColor=#EFF6FF;strokeColor=#0284C7;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="295" y="55" width="440" height="270" as="geometry"/>
+    </mxCell>
+    <mxCell id="gw_flt" value="GatewayAccessFilter (GlobalFilter, order=-100)&lt;br&gt;&lt;small&gt;Allowlist 20 routes · Injecte X-Service-Token&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontSize=11;" vertex="1" parent="p_gw">
+      <mxGeometry x="20" y="42" width="400" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="gw_tok" value="TokenVerifier&lt;br&gt;&lt;small&gt;RS256 · iss/aud/exp&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="p_gw">
+      <mxGeometry x="20" y="118" width="185" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="gw_wc" value="WebClient (timeout 3s)&lt;br&gt;&lt;small&gt;POST /internal/auth/session/validate&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="p_gw">
+      <mxGeometry x="225" y="118" width="195" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="gw_rt" value="PublicRoutes (RouteLocator)&lt;br&gt;&lt;small&gt;lb://identity-service · lb://asset-service · lb://restoration-service&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;fontSize=11;" vertex="1" parent="p_gw">
+      <mxGeometry x="20" y="194" width="400" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="p_sup" value="Support Spring Cloud" style="swimlane;startSize=26;fillColor=#F8FAFC;strokeColor=#64748B;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="785" y="55" width="275" height="270" as="geometry"/>
+    </mxCell>
+    <mxCell id="sup_eu" value="&lt;b&gt;DiscoveryServerApplication&lt;/b&gt;&lt;br&gt;&lt;small&gt;@EnableEurekaServer (:8761)&lt;br&gt;Actuator health/readiness&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;fontSize=11;" vertex="1" parent="p_sup">
+      <mxGeometry x="20" y="48" width="235" height="82" as="geometry"/>
+    </mxCell>
+    <mxCell id="sup_cfg" value="&lt;b&gt;ConfigServerApplication&lt;/b&gt;&lt;br&gt;&lt;small&gt;@EnableConfigServer (:8888)&lt;br&gt;Profil native → ./config-repo/*.yml&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;fontSize=11;" vertex="1" parent="p_sup">
+      <mxGeometry x="20" y="160" width="235" height="85" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="nx_px" target="gw_flt"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="275" y="278"/><mxPoint x="275" y="124"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="p_gw" source="gw_flt" target="gw_tok"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="p_gw" source="gw_flt" target="gw_wc"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="p_gw" source="gw_flt" target="gw_rt"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" value="LoadBalancer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="gw_rt" target="sup_eu"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="266"/><mxPoint x="760" y="144"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e6" value="YAML import" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" edge="1" parent="1" source="gw_rt" target="sup_cfg"><mxGeometry x="0.0" y="12" relative="1" as="geometry"><Array as="points"><mxPoint x="772" y="290"/><mxPoint x="772" y="258"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+  </root>
+</mxGraphModel>

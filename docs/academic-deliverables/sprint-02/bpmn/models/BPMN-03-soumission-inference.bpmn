@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_BPMN03"
+                  targetNamespace="http://medrestore.ma/bpmn/03">
+  <bpmn:collaboration id="Collab_BPMN03">
+    <bpmn:participant id="Pool_RS03" name="Restoration Service (restoration_db)" processRef="Proc_RS03"/>
+    <bpmn:participant id="Pool_AS03" name="Asset Service (asset_db + S3)" processRef="Proc_AS03"/>
+    <bpmn:participant id="Pool_RMQ03" name="RabbitMQ (medrestore.exchange)" processRef="Proc_RMQ03"/>
+    <bpmn:participant id="Pool_INF03" name="Inference Worker (Python PyTorch)" processRef="Proc_INF03"/>
+    <bpmn:messageFlow id="MF_Reserve" name="GET / POST reservations" sourceRef="Task_Reserve" targetRef="Task_ASReserve"/>
+    <bpmn:messageFlow id="MF_PubReq" name="restoration.requested" sourceRef="Task_PubReq" targetRef="Task_RouteCmd"/>
+    <bpmn:messageFlow id="MF_ConsumeJob" name="inference.jobs (QoS=1)" sourceRef="Task_RouteCmd" targetRef="Start_INF03"/>
+    <bpmn:messageFlow id="MF_PubStart" name="inference.started" sourceRef="Task_PubStarted" targetRef="Task_HandleStart"/>
+    <bpmn:messageFlow id="MF_FetchSrc" name="GET /internal/assets/{id}/content" sourceRef="Task_FetchSrc" targetRef="Task_ASContent"/>
+    <bpmn:messageFlow id="MF_RegRes" name="POST /internal/assets/results" sourceRef="Task_RegRes" targetRef="Task_ASResult"/>
+    <bpmn:messageFlow id="MF_PubSucc" name="inference.succeeded" sourceRef="Task_PubSucc" targetRef="Task_CompleteJob"/>
+    <bpmn:messageFlow id="MF_PubComp" name="restoration.completed" sourceRef="Task_PubTerm" targetRef="Task_ASTerm"/>
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proc_RS03" isExecutable="false">
+    <bpmn:startEvent id="Start_RS03" name="POST /api/restorations"/>
+    <bpmn:task id="Task_Reserve" name="Vérifier modèle &amp; réserver source"/>
+    <bpmn:task id="Task_CommitJob" name="Commit job + attempt 1 + outbox (202)"/>
+    <bpmn:task id="Task_PubReq" name="Publier outbox (poll 1s)"/>
+    <bpmn:task id="Task_HandleStart" name="Passer PROCESSING (started_at)"/>
+    <bpmn:task id="Task_CompleteJob" name="Passer COMPLETED + outbox"/>
+    <bpmn:task id="Task_PubTerm" name="Publier restoration.completed"/>
+    <bpmn:endEvent id="End_RS03" name="Job COMPLETED"/>
+    <bpmn:sequenceFlow id="SF_3R1" sourceRef="Start_RS03" targetRef="Task_Reserve"/>
+    <bpmn:sequenceFlow id="SF_3R2" sourceRef="Task_Reserve" targetRef="Task_CommitJob"/>
+    <bpmn:sequenceFlow id="SF_3R3" sourceRef="Task_CommitJob" targetRef="Task_PubReq"/>
+    <bpmn:sequenceFlow id="SF_3R4" sourceRef="Task_PubReq" targetRef="Task_HandleStart"/>
+    <bpmn:sequenceFlow id="SF_3R5" sourceRef="Task_HandleStart" targetRef="Task_CompleteJob"/>
+    <bpmn:sequenceFlow id="SF_3R6" sourceRef="Task_CompleteJob" targetRef="Task_PubTerm"/>
+    <bpmn:sequenceFlow id="SF_3R7" sourceRef="Task_PubTerm" targetRef="End_RS03"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_AS03" isExecutable="false">
+    <bpmn:task id="Task_ASReserve" name="Verrouiller source &amp; créer réservation"/>
+    <bpmn:task id="Task_ASContent" name="Fournir binaire source réservé"/>
+    <bpmn:task id="Task_ASResult" name="Valider PNG grayscale &amp; sauver S3"/>
+    <bpmn:task id="Task_ASTerm" name="Libérer réservation &amp; étendre TTL +24h"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_RMQ03" isExecutable="false">
+    <bpmn:task id="Task_RouteCmd" name="Routage medrestore.exchange → queues quorum"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_INF03" isExecutable="false">
+    <bpmn:startEvent id="Start_INF03" name="Message reçu"/>
+    <bpmn:task id="Task_PubStarted" name="Valider &amp; publier inference.started"/>
+    <bpmn:task id="Task_FetchSrc" name="Télécharger source (httpx ≤30s)"/>
+    <bpmn:task id="Task_RunTorch" name="Spawn PyTorch CPU (deadline 60s)"/>
+    <bpmn:task id="Task_RegRes" name="Enregistrer résultat PNG"/>
+    <bpmn:task id="Task_PubSucc" name="Publier inference.succeeded &amp; ACK"/>
+    <bpmn:endEvent id="End_INF03" name="Tentative traitée"/>
+    <bpmn:sequenceFlow id="SF_3I1" sourceRef="Start_INF03" targetRef="Task_PubStarted"/>
+    <bpmn:sequenceFlow id="SF_3I2" sourceRef="Task_PubStarted" targetRef="Task_FetchSrc"/>
+    <bpmn:sequenceFlow id="SF_3I3" sourceRef="Task_FetchSrc" targetRef="Task_RunTorch"/>
+    <bpmn:sequenceFlow id="SF_3I4" sourceRef="Task_RunTorch" targetRef="Task_RegRes"/>
+    <bpmn:sequenceFlow id="SF_3I5" sourceRef="Task_RegRes" targetRef="Task_PubSucc"/>
+    <bpmn:sequenceFlow id="SF_3I6" sourceRef="Task_PubSucc" targetRef="End_INF03"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_BPMN03">
+    <bpmndi:BPMNPlane id="Plane_BPMN03" bpmnElement="Collab_BPMN03">
+      <bpmndi:BPMNShape id="Shape_Pool_RS03" bpmnElement="Pool_RS03" isHorizontal="true"><dc:Bounds x="20" y="20" width="1180" height="130"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_RS03" bpmnElement="Start_RS03"><dc:Bounds x="80" y="67" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Reserve" bpmnElement="Task_Reserve"><dc:Bounds x="145" y="45" width="135" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CommitJob" bpmnElement="Task_CommitJob"><dc:Bounds x="305" y="45" width="145" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PubReq" bpmnElement="Task_PubReq"><dc:Bounds x="475" y="45" width="135" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_HandleStart" bpmnElement="Task_HandleStart"><dc:Bounds x="640" y="45" width="140" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CompleteJob" bpmnElement="Task_CompleteJob"><dc:Bounds x="810" y="45" width="145" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PubTerm" bpmnElement="Task_PubTerm"><dc:Bounds x="985" y="45" width="140" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_RS03" bpmnElement="End_RS03"><dc:Bounds x="1145" y="67" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_AS03" bpmnElement="Pool_AS03" isHorizontal="true"><dc:Bounds x="20" y="170" width="1180" height="115"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ASReserve" bpmnElement="Task_ASReserve"><dc:Bounds x="145" y="190" width="150" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ASContent" bpmnElement="Task_ASContent"><dc:Bounds x="440" y="190" width="150" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ASResult" bpmnElement="Task_ASResult"><dc:Bounds x="740" y="190" width="155" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ASTerm" bpmnElement="Task_ASTerm"><dc:Bounds x="980" y="190" width="160" height="75"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_RMQ03" bpmnElement="Pool_RMQ03" isHorizontal="true"><dc:Bounds x="20" y="305" width="1180" height="90"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RouteCmd" bpmnElement="Task_RouteCmd"><dc:Bounds x="430" y="320" width="260" height="60"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Shape_Pool_INF03" bpmnElement="Pool_INF03" isHorizontal="true"><dc:Bounds x="20" y="415" width="1180" height="125"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start_INF03" bpmnElement="Start_INF03"><dc:Bounds x="80" y="459" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PubStarted" bpmnElement="Task_PubStarted"><dc:Bounds x="150" y="437" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_FetchSrc" bpmnElement="Task_FetchSrc"><dc:Bounds x="330" y="437" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RunTorch" bpmnElement="Task_RunTorch"><dc:Bounds x="510" y="437" width="160" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_RegRes" bpmnElement="Task_RegRes"><dc:Bounds x="700" y="437" width="155" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PubSucc" bpmnElement="Task_PubSucc"><dc:Bounds x="885" y="437" width="165" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_INF03" bpmnElement="End_INF03"><dc:Bounds x="1085" y="459" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_SF_3R1" bpmnElement="SF_3R1"><di:waypoint x="116" y="85"/><di:waypoint x="145" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R2" bpmnElement="SF_3R2"><di:waypoint x="280" y="85"/><di:waypoint x="305" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R3" bpmnElement="SF_3R3"><di:waypoint x="450" y="85"/><di:waypoint x="475" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R4" bpmnElement="SF_3R4"><di:waypoint x="610" y="85"/><di:waypoint x="640" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R5" bpmnElement="SF_3R5"><di:waypoint x="780" y="85"/><di:waypoint x="810" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R6" bpmnElement="SF_3R6"><di:waypoint x="955" y="85"/><di:waypoint x="985" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3R7" bpmnElement="SF_3R7"><di:waypoint x="1125" y="85"/><di:waypoint x="1145" y="85"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I1" bpmnElement="SF_3I1"><di:waypoint x="116" y="477"/><di:waypoint x="150" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I2" bpmnElement="SF_3I2"><di:waypoint x="300" y="477"/><di:waypoint x="330" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I3" bpmnElement="SF_3I3"><di:waypoint x="480" y="477"/><di:waypoint x="510" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I4" bpmnElement="SF_3I4"><di:waypoint x="670" y="477"/><di:waypoint x="700" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I5" bpmnElement="SF_3I5"><di:waypoint x="855" y="477"/><di:waypoint x="885" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_SF_3I6" bpmnElement="SF_3I6"><di:waypoint x="1050" y="477"/><di:waypoint x="1085" y="477"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_Reserve" bpmnElement="MF_Reserve"><di:waypoint x="212" y="125"/><di:waypoint x="212" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_PubReq" bpmnElement="MF_PubReq"><di:waypoint x="542" y="125"/><di:waypoint x="542" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_ConsumeJob" bpmnElement="MF_ConsumeJob"><di:waypoint x="430" y="350"/><di:waypoint x="98" y="350"/><di:waypoint x="98" y="459"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_PubStart" bpmnElement="MF_PubStart"><di:waypoint x="225" y="437"/><di:waypoint x="225" y="400"/><di:waypoint x="710" y="400"/><di:waypoint x="710" y="125"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_FetchSrc" bpmnElement="MF_FetchSrc"><di:waypoint x="405" y="437"/><di:waypoint x="405" y="227"/><di:waypoint x="440" y="227"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_RegRes" bpmnElement="MF_RegRes"><di:waypoint x="777" y="437"/><di:waypoint x="777" y="265"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_PubSucc" bpmnElement="MF_PubSucc"><di:waypoint x="967" y="437"/><di:waypoint x="967" y="140"/><di:waypoint x="882" y="140"/><di:waypoint x="882" y="125"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MF_PubComp" bpmnElement="MF_PubComp"><di:waypoint x="1055" y="125"/><di:waypoint x="1055" y="190"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

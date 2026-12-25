@@ -1,0 +1,74 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;MedRestore — Architecture d'Infrastructure, Conteneurs Docker Compose et Réseaux Isolés (T1.7, T1.10)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="10" width="1020" height="35" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="net_edge" value="Réseau edge (exposition loopback 127.0.0.1:8443)" style="swimlane;startSize=26;fillColor=#F8FAFC;strokeColor=#94A3B8;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="55" width="1040" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_nginx" value="&lt;b&gt;nginx&lt;/b&gt; (medrestore/frontend:0.1.0)&lt;br&gt;&lt;small&gt;127.0.0.1:8443 → 443 · TLS cert/key :ro&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;fontSize=12;" vertex="1" parent="net_edge">
+      <mxGeometry x="40" y="38" width="320" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_gw" value="&lt;b&gt;gateway&lt;/b&gt; (medrestore/api-gateway:0.1.0)&lt;br&gt;&lt;small&gt;:8080 · WebFlux · pont edge ↔ service&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;fontSize=12;" vertex="1" parent="net_edge">
+      <mxGeometry x="550" y="38" width="380" height="50" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="net_service" value="Réseau service (internal: true — aucune exposition hôte par défaut)" style="swimlane;startSize=26;fillColor=#EFF6FF;strokeColor=#93C5FD;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="200" width="1040" height="190" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_disc" value="&lt;b&gt;discovery-server&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8761 Eureka (demo: 127.0.0.1:8761)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="net_service">
+      <mxGeometry x="20" y="42" width="190" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_cfg" value="&lt;b&gt;config-server&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8888 native · ./config-repo :ro&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontSize=11;" vertex="1" parent="net_service">
+      <mxGeometry x="20" y="115" width="190" height="55" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_id" value="&lt;b&gt;identity-service&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8081 · jwt-private + public.pem&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="net_service">
+      <mxGeometry x="240" y="65" width="180" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_as" value="&lt;b&gt;asset-service&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8082 · jwt-public.pem&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="net_service">
+      <mxGeometry x="450" y="65" width="175" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rs" value="&lt;b&gt;restoration-service&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8083 · jwt-public.pem&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="net_service">
+      <mxGeometry x="655" y="65" width="180" height="75" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_inf" value="&lt;b&gt;inference-service&lt;/b&gt;&lt;br&gt;&lt;small&gt;:8000 /health (compose.inference)&lt;br&gt;/models :ro · manifest.json :ro&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;dashed=1;fontSize=11;" vertex="1" parent="net_service">
+      <mxGeometry x="860" y="60" width="160" height="82" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="net_db" value="Réseau database (internal: true)" style="swimlane;startSize=26;fillColor=#F5F3FF;strokeColor=#C4B5FD;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="435" width="330" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_pg" value="&lt;b&gt;postgres:17.12&lt;/b&gt; (:5432)&lt;br&gt;&lt;small&gt;identity_db (identity_user)&lt;br&gt;asset_db (asset_user)&lt;br&gt;restoration_db (restoration_user)&lt;br&gt;Volume: postgres-data&lt;/small&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="net_db">
+      <mxGeometry x="35" y="40" width="260" height="108" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="net_sto" value="Réseau storage (internal: true)" style="swimlane;startSize=26;fillColor=#F5F3FF;strokeColor=#C4B5FD;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="385" y="435" width="320" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_s3" value="&lt;b&gt;seaweedfs:4.57&lt;/b&gt; (:8333 S3)&lt;br&gt;&lt;small&gt;Bucket privé: medrestore-assets&lt;br&gt;Config: ./secrets/seaweedfs-s3.json :ro&lt;br&gt;Volume: seaweedfs-data&lt;/small&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="net_sto">
+      <mxGeometry x="35" y="40" width="250" height="108" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="net_msg" value="Réseau messaging (internal: true)" style="swimlane;startSize=26;fillColor=#FFF7ED;strokeColor=#FDBA74;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="730" y="435" width="340" height="165" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rmq" value="&lt;b&gt;rabbitmq:4.3.8-management&lt;/b&gt; (:5672)&lt;br&gt;&lt;small&gt;vhost: medrestore · definitions.json :ro&lt;br&gt;Comptes: asset_user, restoration_user,&lt;br&gt;inference_user · Volume: rabbitmq-data&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="net_msg">
+      <mxGeometry x="25" y="44" width="290" height="98" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" value="HTTP :8080" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=11;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" edge="1" parent="net_edge" source="c_nginx" target="c_gw"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" value="service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0284C7;strokeWidth=1.5;fontSize=11;exitX=0.2;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_gw" target="c_id"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0284C7;strokeWidth=1.5;exitX=0.4;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="1" source="c_gw" target="c_as"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0284C7;strokeWidth=1.5;exitX=0.65;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;" edge="1" parent="1" source="c_gw" target="c_rs"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=11;exitX=0.5;exitY=1;entryX=0.25;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_id" target="c_pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e6" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=11;exitX=0.25;exitY=1;entryX=0.55;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_as" target="c_pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=11;exitX=0.3;exitY=1;entryX=0.85;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_rs" target="c_pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e8" value="S3 :8333" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=11;exitX=0.6;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_as" target="c_s3"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e9" value="AMQP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#EA580C;strokeWidth=1.5;fontSize=11;exitX=0.85;exitY=1;entryX=0.2;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_as" target="c_rmq"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e10" value="AMQP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#EA580C;strokeWidth=1.5;fontSize=11;exitX=0.7;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_rs" target="c_rmq"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e11" value="AMQP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#EA580C;strokeWidth=1.5;fontSize=11;exitX=0.5;exitY=1;entryX=0.8;entryY=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="c_inf" target="c_rmq"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,133 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Diagramme de Classes UML — Identity Service (CD-01)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      
+    <mxGeometry x="20" y="10" width="940" height="32" as="geometry" /></mxCell>
+
+    <mxCell id="c_authc" value="&lt;b&gt;AuthController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="270" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_authc_f" value="- registration: RegistrationService&#xa;- login: LoginService&#xa;- refreshTokens: RefreshTokenService&#xa;- trustedOrigin: String" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;html=1;fontSize=10;" vertex="1" parent="c_authc">
+      <mxGeometry y="26" width="270" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_authc_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#CBD5E1;" vertex="1" parent="c_authc">
+      <mxGeometry y="84" width="270" height="4" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_authc_m" value="+ register(RegistrationRequest): ResponseEntity&#xa;+ login(LoginRequest, HttpServletResponse): ResponseEntity&#xa;+ refresh(String, String, String, String, resp): ResponseEntity&#xa;+ logout(String, String, String, String, resp): ResponseEntity" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;html=1;fontSize=10;" vertex="1" parent="c_authc">
+      <mxGeometry y="88" width="270" height="57" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_profc" value="&lt;b&gt;ProfileController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="320" y="55" width="295" height="120" as="geometry" /></mxCell>
+    <mxCell id="c_profc_f" value="- verifier: JwtVerifier&#xa;- users: UserRepository" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_profc">
+      
+    <mxGeometry y="26" width="295" height="34" as="geometry" /></mxCell>
+    <mxCell id="c_profc_sep" value="" style="line;strokeWidth=1;fillColor=none;strokeColor=#CBD5E1;" vertex="1" parent="c_profc">
+      
+    <mxGeometry y="60" width="295" height="4" as="geometry" /></mxCell>
+    <mxCell id="c_profc_m" value="+ get(String auth): ResponseEntity&#xa;+ update(String auth, ProfileUpdateRequest)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_profc">
+      
+    <mxGeometry y="64" width="295" height="56" as="geometry" /></mxCell>
+
+    <mxCell id="c_intc" value="&lt;b&gt;InternalAuthController&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#EEF4FF;strokeColor=#2563EB;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="635" y="55" width="245" height="95" as="geometry" /></mxCell>
+    <mxCell id="c_intc_f" value="- sessions: SessionValidationService" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_intc">
+      <mxGeometry y="26" width="245" height="24" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_intc_sep" value="" style="line;strokeWidth=1;fillColor=none;strokeColor=#CBD5E1;" vertex="1" parent="c_intc">
+      <mxGeometry y="50" width="245" height="4" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_intc_m" value="+ validate(auth, serviceToken): ResponseEntity" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_intc">
+      <mxGeometry y="54" width="245" height="41" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_prob" value="&lt;b&gt;ProblemDetailsHandler&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FEF2F2;strokeColor=#DC2626;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="910" y="55" width="240" height="105" as="geometry" /></mxCell>
+    <mxCell id="c_prob_m" value="+ status(ResponseStatusException): ResponseEntity&#xa;+ validation(MethodArgumentNotValid): ResponseEntity&#xa;+ badRequest(Exception): ResponseEntity&#xa;«uses» ProblemDetails / FieldError" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_prob">
+      <mxGeometry y="26" width="240" height="79" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_reg" value="&lt;b&gt;RegistrationService&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="245" width="225" height="95" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_reg_f" value="- users: UserRepository&#xa;- passwordEncoder: Argon2PasswordEncoder" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_reg">
+      <mxGeometry y="26" width="225" height="34" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_reg_m" value="+ register(RegistrationRequest): UserRecord" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_reg">
+      <mxGeometry y="60" width="225" height="35" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_log" value="&lt;b&gt;LoginService&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="270" y="245" width="265" height="105" as="geometry" /></mxCell>
+    <mxCell id="c_log_f" value="- users: UserRepository&#xa;- jwtSigner: JwtSigner&#xa;- refreshTokens: RefreshTokenService" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_log">
+      
+    <mxGeometry y="26" width="265" height="45" as="geometry" /></mxCell>
+    <mxCell id="c_log_m" value="+ login(LoginRequest): AuthResult" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_log">
+      
+    <mxGeometry y="71" width="265" height="34" as="geometry" /></mxCell>
+
+    <mxCell id="c_ref" value="&lt;b&gt;RefreshTokenService&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="560" y="245" width="250" height="120" as="geometry" /></mxCell>
+    <mxCell id="c_ref_f" value="- users: UserRepository&#xa;- jwtSigner: JwtSigner&#xa;- csrfSecret: byte[]" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ref">
+      <mxGeometry y="26" width="250" height="45" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_ref_m" value="+ issue(UserCredentials): AuthResult&#xa;+ refresh(refresh, csrfCookie, header): AuthResult&#xa;+ logout(bearer, csrfCookie, header): void" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_ref">
+      <mxGeometry y="71" width="250" height="49" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_val" value="&lt;b&gt;SessionValidationService&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F8FAFC;strokeColor=#475569;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="835" y="245" width="250" height="110" as="geometry" /></mxCell>
+    <mxCell id="c_val_f" value="- users: UserRepository&#xa;- gatewayToken: String&#xa;- verifier: JwtVerifier" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_val">
+      <mxGeometry y="26" width="250" height="45" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_val_m" value="+ validate(auth, serviceToken): SessionValidationResponse" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_val">
+      <mxGeometry y="71" width="250" height="39" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_jwt" value="&lt;b&gt;JwtSigner &amp; JwtVerifier&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#FFF0E5;strokeColor=#EA580C;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="840" y="420" width="250" height="110" as="geometry" /></mxCell>
+    <mxCell id="c_jwt_f" value="- privateKey: PrivateKey (RSA)&#xa;- publicKey: PublicKey (RSA)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_jwt">
+      <mxGeometry y="26" width="250" height="35" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_jwt_m" value="+ sign(userId, sid, roles, iat, exp): String&#xa;+ verify(authorization): JwtVerifier.Claims" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_jwt">
+      <mxGeometry y="61" width="250" height="49" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_repo" value="&lt;b&gt;UserRepository&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F5F3FF;strokeColor=#7C3AED;html=1;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="20" y="415" width="380" height="145" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_repo_f" value="- jdbc: JdbcTemplate" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_repo">
+      <mxGeometry y="26" width="380" height="22" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_repo_m" value="+ createUser(email, fullName, passwordHash): UserRecord&#xa;+ findCredentials(email): UserCredentials&#xa;+ createSession(userId, expiresAt): UUID&#xa;+ storeRefreshToken(sessionId, hash, exp) / rotateRefreshToken(...)&#xa;+ findRefreshSession(hash) / findActiveSession(sid) / revokeSession(sid)&#xa;+ findProfile(userId): Map / updateFullName(userId, fullName)" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_repo">
+      <mxGeometry y="48" width="380" height="97" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="c_dto" value="&lt;b&gt;«records» Modèles &amp; DTOs Java&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=4;fillColor=#F1F5F9;strokeColor=#64748B;html=1;fontSize=11;" vertex="1" parent="1">
+      
+    <mxGeometry x="480" y="415" width="320" height="145" as="geometry" /></mxCell>
+    <mxCell id="c_dto_f" value="UserRecord(id, email, fullName, status, roles, createdAt)&#xa;TokenResponse(accessToken, tokenType, expiresIn)&#xa;AuthResult(token, refreshToken, csrfToken)&#xa;SessionValidationResponse(userId, sessionId, roles, expiresAt)&#xa;RegistrationRequest / LoginRequest / ProfileUpdateRequest&#xa;UserCredentials / RefreshSession / ProblemDetails" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=4;html=1;fontSize=10;" vertex="1" parent="c_dto">
+      <mxGeometry y="26" width="320" height="119" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_authc" target="c_reg"><mxGeometry x="-0.2" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="87" y="220"/><mxPoint x="132" y="220"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e2" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.6;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_authc" target="c_log"><mxGeometry x="0.2" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="182" y="220"/><mxPoint x="402" y="220"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e3" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.9;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="c_authc" target="c_ref"><mxGeometry x="0.2" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="263" y="212"/><mxPoint x="647" y="212"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e4" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_intc" target="c_val"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="757" y="220"/><mxPoint x="960" y="220"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e5" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="c_reg" target="c_repo"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="132" y="385"/><mxPoint x="144" y="385"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e6" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="c_log" target="c_repo"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="402" y="385"/><mxPoint x="312" y="385"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e7" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.25;exitY=1;entryX=0.9;entryY=0;" edge="1" parent="1" source="c_ref" target="c_repo"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="622" y="395"/><mxPoint x="396" y="395"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e8" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.75;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="c_ref" target="c_jwt"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="747" y="395"/><mxPoint x="890" y="395"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e9" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;exitX=0.5;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="c_val" target="c_jwt"><mxGeometry x="0.0" y="-10" relative="1" as="geometry"><Array as="points"><mxPoint x="960" y="385"/><mxPoint x="990" y="385"/></Array><mxPoint as="offset"/></mxGeometry></mxCell>
+    <mxCell id="e10" value="«returns»" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;endArrow=open;fontSize=10;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c_repo" target="c_dto"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

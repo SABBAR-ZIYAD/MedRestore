@@ -1,0 +1,56 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;Architecture Interne — Restoration Service (IA-03)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="20" y="10" width="840" height="32" as="geometry" />
+    </mxCell>
+    <mxCell id="c_web" value="Couche Web / Contrôleurs REST &amp; Sécurité" style="swimlane;startSize=26;fillColor=#EEF4FF;strokeColor=#2563EB;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="55" width="840" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cw1" value="&lt;b&gt;RestorationController&lt;/b&gt;&lt;br&gt;&lt;small&gt;/api/restorations (submit, get, list, retry)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="c_web">
+      <mxGeometry x="20" y="36" width="235" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cw2" value="&lt;b&gt;ModelController&lt;/b&gt;&lt;br&gt;&lt;small&gt;GET /api/models&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="c_web">
+      <mxGeometry x="275" y="36" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cw3" value="&lt;b&gt;OfficialResultController&lt;/b&gt;&lt;br&gt;&lt;small&gt;/internal/restorations/{jobId}/result-auth&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;" vertex="1" parent="c_web">
+      <mxGeometry x="445" y="36" width="225" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cw4" value="&lt;b&gt;GatewayTokenFilter&lt;/b&gt;&lt;br&gt;&lt;small&gt;X-Service-Token + JwtOwner&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF0E5;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="c_web">
+      <mxGeometry x="685" y="36" width="140" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_svc" value="Orchestration, Machine à États &amp; Workers Planifiés" style="swimlane;startSize=26;fillColor=#F8FAFC;strokeColor=#64748B;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="185" width="840" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs1" value="&lt;b&gt;AssetClient&lt;/b&gt;&lt;br&gt;&lt;small&gt;HTTP interne source / reserve / release&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="c_svc">
+      <mxGeometry x="20" y="36" width="215" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs2" value="&lt;b&gt;JobStateMachine&lt;/b&gt;&lt;br&gt;&lt;small&gt;Fencing tentatives, backoff 5s/15s, terminal&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="c_svc">
+      <mxGeometry x="255" y="36" width="235" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs3" value="&lt;b&gt;RecoveryWorker&lt;/b&gt;&lt;br&gt;&lt;small&gt;Délai 60s · @Scheduled (10s)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="c_svc">
+      <mxGeometry x="510" y="36" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cs4" value="&lt;b&gt;RestorationMessaging&lt;/b&gt;&lt;br&gt;&lt;small&gt;Outbox &amp; Events AMQP (1s)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;fontSize=11;" vertex="1" parent="c_svc">
+      <mxGeometry x="675" y="36" width="150" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="c_rep" value="Couche Persistance JDBC &amp; Intégration Externe" style="swimlane;startSize=26;fillColor=#F5F3FF;strokeColor=#7C3AED;fontStyle=1;fontSize=12;html=1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="315" width="840" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="cr1" value="&lt;b&gt;JobRepository (JdbcTemplate)&lt;/b&gt;&lt;br&gt;&lt;small&gt;restoration_db (model_versions, restoration_jobs, processing_attempts, outbox_messages) · Flyway V1–V2&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontSize=11;" vertex="1" parent="c_rep">
+      <mxGeometry x="20" y="36" width="560" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="cr2" value="&lt;b&gt;RabbitMQ Client 5.x + Asset HTTP&lt;/b&gt;&lt;br&gt;&lt;small&gt;medrestore.exchange · restoration.events&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;fontSize=11;" vertex="1" parent="c_rep">
+      <mxGeometry x="600" y="36" width="225" height="54" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.35;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cw1" target="cs1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="122" y="170"/><mxPoint x="147" y="170"/></Array></mxGeometry></mxCell>
+    <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.7;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="cw1" target="cr1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="204" y="170"/><mxPoint x="265" y="170"/><mxPoint x="265" y="302"/><mxPoint x="152" y="302"/></Array></mxGeometry></mxCell>
+    <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.45;entryY=0;" edge="1" parent="1" source="cw2" target="cr1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="370" y="170"/><mxPoint x="520" y="170"/><mxPoint x="520" y="302"/><mxPoint x="292" y="302"/></Array></mxGeometry></mxCell>
+    <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="cw3" target="cr1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="577" y="170"/><mxPoint x="690" y="170"/><mxPoint x="690" y="306"/><mxPoint x="460" y="306"/></Array></mxGeometry></mxCell>
+    <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="c_svc" source="cs3" target="cs2"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.6;entryY=0;" edge="1" parent="1" source="cs2" target="cr1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="392" y="300"/><mxPoint x="376" y="300"/></Array></mxGeometry></mxCell>
+    <mxCell id="e7" data-x="1" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="cs4" target="cs2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="770" y="202"/><mxPoint x="392" y="202"/></Array></mxGeometry></mxCell>
+    <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cs4" target="cr2"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>

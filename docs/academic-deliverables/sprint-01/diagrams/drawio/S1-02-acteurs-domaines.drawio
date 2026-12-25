@@ -1,0 +1,47 @@
+<mxGraphModel adaptiveColors="auto" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="&lt;b&gt;MedRestore — Acteurs, Domaines Métiers et Décomposition (T1.2–T1.5)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=17;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="15" width="960" height="35" as="geometry"/>
+    </mxCell>
+    <mxCell id="grp_actors" value="Acteurs du système" style="swimlane;startSize=28;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;fontColor=#334155;html=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="65" width="230" height="470" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_anon" value="&lt;b&gt;Visiteur (Anonyme)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Inscription, Connexion, Refresh&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#64748B;fontSize=12;" vertex="1" parent="grp_actors">
+      <mxGeometry x="20" y="50" width="190" height="65" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_user" value="&lt;b&gt;Utilisateur (ROLE_USER)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Profil, Images, Restaurations,&lt;br&gt;Prévisualisation &amp; Téléchargement&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E7F6EC;strokeColor=#10B981;fontSize=12;" vertex="1" parent="grp_actors">
+      <mxGeometry x="20" y="190" width="190" height="80" as="geometry"/>
+    </mxCell>
+    <mxCell id="act_admin" value="&lt;b&gt;Administrateur (ROLE_ADMIN)&lt;/b&gt;&lt;br&gt;&lt;small&gt;Gouvernance comptes prévue&lt;br&gt;(sans accès aux images)&lt;br&gt;[Contrôleur non implémenté]&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;dashed=1;fontSize=11;" vertex="1" parent="grp_actors">
+      <mxGeometry x="20" y="340" width="190" height="90" as="geometry"/>
+    </mxCell>
+    <mxCell id="grp_domains" value="Domaines Métiers &amp; Microservices Propriétaires" style="swimlane;startSize=28;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontStyle=1;fontSize=12;fontColor=#334155;html=1;" vertex="1" parent="1">
+      <mxGeometry x="340" y="65" width="960" height="470" as="geometry"/>
+    </mxCell>
+    <mxCell id="dom_id" value="&lt;b&gt;Domaine Identité &amp; Accès&lt;/b&gt;&lt;br&gt;&lt;small&gt;&lt;b&gt;Identity Service (:8081)&lt;/b&gt;&lt;br&gt;Comptes, Argon2id, JWT RS256, Sessions 7j, CSRF HMAC&lt;br&gt;Données : identity_db (5 tables)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="grp_domains">
+      <mxGeometry x="30" y="45" width="330" height="100" as="geometry"/>
+    </mxCell>
+    <mxCell id="dom_as" value="&lt;b&gt;Domaine Actifs Visuels&lt;/b&gt;&lt;br&gt;&lt;small&gt;&lt;b&gt;Asset Service (:8082)&lt;/b&gt;&lt;br&gt;Validation PNG/JPEG, EXIF, SeaweedFS S3 privé,&lt;br&gt;Réservations, Expiration 24h, Outbox asset.*&lt;br&gt;Données : asset_db (3 tables) + S3&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="grp_domains">
+      <mxGeometry x="30" y="175" width="330" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="dom_rs" value="&lt;b&gt;Domaine Orchestration Restauration&lt;/b&gt;&lt;br&gt;&lt;small&gt;&lt;b&gt;Restoration Service (:8083)&lt;/b&gt;&lt;br&gt;Catalogue modèles, Machine à états, 3 tentatives (5s/15s),&lt;br&gt;Timeout 60s, Retry manuel, Autorisation officielle&lt;br&gt;Données : restoration_db (4 tables)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="grp_domains">
+      <mxGeometry x="30" y="305" width="330" height="105" as="geometry"/>
+    </mxCell>
+    <mxCell id="dom_inf" value="&lt;b&gt;Domaine Calcul &amp; Inférence IA&lt;/b&gt;&lt;br&gt;&lt;small&gt;&lt;b&gt;Inference Service (Python :8000)&lt;/b&gt;&lt;br&gt;Manifeste SHA-256, DnCNN / LightUNet (PyTorch CPU),&lt;br&gt;Sous-processus spawn isolé, Statut stateless (0 DB)&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;" vertex="1" parent="grp_domains">
+      <mxGeometry x="580" y="210" width="340" height="115" as="geometry"/>
+    </mxCell>
+    <mxCell id="dom_inf_bar" value="&lt;b&gt;Domaine Infrastructure Transverse&lt;/b&gt; : Nginx Edge (:443) · API Gateway (:8080) · Eureka (:8761) · Config Server (:8888) · RabbitMQ (:5672)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontSize=12;" vertex="1" parent="grp_domains">
+      <mxGeometry x="30" y="422" width="890" height="38" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" value="Auth" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.35;labelBackgroundColor=default;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;" edge="1" parent="1" source="act_anon" target="dom_id"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" value="Profil &amp; Session" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.2;entryX=0;entryY=0.68;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="act_user" target="dom_id"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" value="Images" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="act_user" target="dom_as"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" value="Jobs &amp; Modèles" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.8;entryX=0;entryY=0.35;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="act_user" target="dom_rs"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" value="Admin (planifié)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#EF4444;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.90;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="1" source="act_admin" target="dom_id"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="285" y="450"/><mxPoint x="285" y="200"/></Array></mxGeometry></mxCell>
+    <mxCell id="e6" value="AMQP restoration / inference" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#EA580C;strokeWidth=1.5;fontSize=11;exitX=1;exitY=0.5;entryX=0.5;entryY=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="grp_domains" source="dom_rs" target="dom_inf"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" value="Content &amp; Results" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#059669;strokeWidth=1.5;fontSize=11;exitX=0;exitY=0.45;entryX=1;entryY=0.55;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="grp_domains" source="dom_inf" target="dom_as"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e8" value="Réservation &amp; Auth" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" parent="grp_domains" source="dom_rs" target="dom_as"><mxGeometry relative="1" as="geometry"/></mxCell>
+  </root>
+</mxGraphModel>
