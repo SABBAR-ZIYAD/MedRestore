@@ -1,9 +1,9 @@
 # Local secrets and certificate setup — P02.02
 
-This is preparation for a disposable local backend lab. Keep all actual values on the developer machine. The repository's `.env.example` lists required names with empty values; the current Java scaffolds do not consume these values yet. Compose and service-specific injection will be wired in later tasks.
+This is preparation for a disposable local backend lab. Keep all actual values on the developer machine. The repository's `.env.example` contains public example values for a disposable lab. Compose injects the required values into the services. These examples are not suitable for production.
 
-1. Copy `.env.example` to `.env` and fill it locally. `.env` is Git-ignored. Use distinct high-entropy values for the database, broker, S3 and scoped service credentials. Use a separate high-entropy `CSRF_SIGNING_SECRET`. Do not paste values into chat, logs, or commits.
-2. Create a local `secrets/` directory. It is Git-ignored. Restrict access to your account and the processes that need the files. Set `JWT_PRIVATE_KEY_PATH`, `JWT_PUBLIC_KEY_PATH`, `TLS_CERT_PATH`, and `TLS_KEY_PATH` in `.env` to actual file paths. The preflight resolves relative paths against `.env`'s directory.
+1. Copy `.env.example` to `.env` (`cp .env.example .env` on Linux). `.env` is Git-ignored. The supplied values are public and are only suitable for a disposable local lab; use distinct high-entropy credentials and a separate high-entropy `CSRF_SIGNING_SECRET` elsewhere. Do not paste values into chat, logs, or commits.
+2. Create a local `secrets/` directory. It is Git-ignored. Restrict access to your account and the processes that need the files. The example paths point to the files created below; adjust them if needed. The preflight resolves relative paths against `.env`'s directory.
 3. With an installed OpenSSL 3 CLI, create an RS256 signing key pair locally:
 
    ```powershell
@@ -11,7 +11,7 @@ This is preparation for a disposable local backend lab. Keep all actual values o
    openssl pkey -in secrets/jwt-private.pem -pubout -out secrets/jwt-public.pem
    ```
 
-   Identity alone will receive the private key; Gateway and validating services will receive the public key. The code that enforces this boundary is a later task. [OpenSSL key-generation reference](https://docs.openssl.org/master/man1/openssl-genpkey/).
+   Identity alone will receive the private key; Gateway and validating services will receive the public key. [OpenSSL key-generation reference](https://docs.openssl.org/master/man1/openssl-genpkey/).
 4. For a local HTTPS lab, create a local CA and a localhost certificate with SANs for the names used:
 
    ```powershell
@@ -35,4 +35,4 @@ The approved local browser origin is exact scheme/host/port, normally `https://l
 | Scoped service token | Only approved caller and receiving service for its scope |
 | TLS private key/certificate | TLS edge only |
 
-Before service startup, verify each service rejects missing mandatory credentials and that no private service route or management port is publicly exposed. Those runtime checks are not yet possible with the scaffold-only applications.
+Before service startup, verify each service rejects missing mandatory credentials and that no private service route or management port is publicly exposed. Record actual runtime checks separately from configuration validation.

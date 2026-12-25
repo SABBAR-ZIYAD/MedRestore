@@ -310,3 +310,25 @@ Next proposed task (not started):
 - **Selection:** fixed learning rate, 100 epochs, PneumoniaMNIST; DnCNN seed 2 and LightUNet seed 1 have the lowest validation loss among their architecture's three seeds in that study. This is a dataset-specific starting configuration, not a universal winner.
 - **Evidence:** manifest verified against both local checkpoints and their hashes; CPU-only inference image built; base plus inference Compose configuration validated. Registry SQL tested against disposable PostgreSQL 16 for idempotence and refusal of conflicting available versions. In a disposable lab, synthetic image upload and restoration completed with both automatic DnCNN and manual LightUNet; each official result downloaded as 224×224 grayscale PNG. The lab used the real Asset, Restoration, model worker, RabbitMQ 3.13 and SeaweedFS with temporary storage. Gateway and Identity were bypassed with a lab-signed token.
 - **Limits:** no user deployment or production database registration was performed; local secrets and infrastructure must be configured. RabbitMQ 4.3 delivery-limit behavior, full authentication/Gateway flow and long-running reliability remain unverified.
+
+## 2026-12-24 — P02.02 disposable local example values
+
+- **Scope:** Populate the existing environment example with public disposable lab values and document the remaining setup.
+- **Checks:** `docker compose --env-file .env.example config --quiet` exited 0; `git diff --check` exited 0.
+- **Limits:** Compose interpolation does not validate key files, initialize RabbitMQ or SeaweedFS, or establish service readiness. The example credentials are public and unsuitable outside disposable local labs. PowerShell preflight was not run because `pwsh` was unavailable.
+
+## P02.07 — Preserve the published port on the login redirect
+
+- **Change:** The Nginx root redirect returns `Location: /login` so the browser retains the original HTTPS host and port.
+- **Evidence:** Compose validation, the Nginx-only image build, and `nginx -t` exited 0. Both `https://localhost:8443/` and `https://127.0.0.1:8443/` returned 302 with the relative location and 200 after following it with the local CA. Only the Nginx container was replaced.
+
+## P02.07 — Local demo dashboards
+
+- **Change:** The optional `compose.demo.yaml` publishes Eureka, RabbitMQ Management, and the SeaweedFS filer, master and volume UIs on loopback. Its bridge permits host port publishing because the existing service networks are internal. The dashboard containers retain their original networks.
+- **Evidence:** Both Compose configurations validated. The existing images and volumes started with the override. Docker reported all five added bindings on `127.0.0.1`, and every dashboard URL returned HTTP 200 with HTML. The base configuration still publishes only Nginx on 8443.
+- **Limit:** The RabbitMQ login page responded before the local admin account was initialized. Use only synthetic files with the demo filer UI.
+
+## P02.04 — Initialize the local RabbitMQ dashboard account
+
+- **Change:** Created the existing Compose-configured administrator in the running local broker and granted access to the `medrestore` vhost.
+- **Evidence:** Authenticated requests to `/api/whoami` and `/api/queues/medrestore` succeeded. Four queues were visible. RabbitMQ was not restarted, and application accounts were outside this step.
