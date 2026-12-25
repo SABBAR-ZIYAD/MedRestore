@@ -27,9 +27,15 @@ public class JobRepository {
     public JobRepository(JdbcTemplate jdbc, ObjectMapper json) { this.jdbc=jdbc; this.json=json; }
 
     public Model model(String name) {
-        return jdbc.query("SELECT id,model_name,version FROM model_versions WHERE model_name=? AND available=true",
-                (r,n)->new Model(r.getObject(1,UUID.class),r.getString(2),r.getString(3)),name)
-                .stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT,"Verified model unavailable"));
+        var matches = jdbc.query("SELECT id,model_name,version FROM model_versions WHERE model_name=? AND available=true",
+                (r,n)->new Model(r.getObject(1,UUID.class),r.getString(2),r.getString(3)),name);
+        if (matches.size() != 1) throw new ResponseStatusException(HttpStatus.CONFLICT,"Select an exact available model version");
+        return matches.get(0);
+    }
+    public Model modelById(UUID id) {
+        return jdbc.query("SELECT id,model_name,version FROM model_versions WHERE id=? AND available=true",
+                (r,n)->new Model(r.getObject(1,UUID.class),r.getString(2),r.getString(3)),id)
+                .stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.CONFLICT,"Verified model version unavailable"));
     }
     public Model defaultModel() {
         return jdbc.query("SELECT id,model_name,version FROM model_versions WHERE model_name='DNCNN' AND available=true AND default_model=true",
@@ -38,7 +44,7 @@ public class JobRepository {
     }
 
     public List<Map<String,Object>> models() {
-        return jdbc.query("SELECT id,model_name,version,default_model FROM model_versions WHERE available=true ORDER BY model_name",
+        return jdbc.query("SELECT id,model_name,version,default_model FROM model_versions WHERE available=true ORDER BY model_name,version",
                 (r,n)->Map.<String,Object>of("id",r.getObject(1,UUID.class),"name",r.getString(2),
                         "version",r.getString(3),"defaultModel",r.getBoolean(4)));
     }
