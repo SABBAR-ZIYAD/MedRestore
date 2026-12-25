@@ -40,6 +40,23 @@ docker compose up -d --build
 
 On first startup, initialize scoped RabbitMQ users with `scripts/Initialize-RabbitMq.ps1` and the private S3 bucket with `scripts/Initialize-SeaweedBucket.ps1`, then confirm service health with `docker compose ps`. Open `https://localhost:8443/login`. Java images build their JARs inside Docker. The private model checkpoint is not included in this repository. The [inference service](services/inference-service/README.md) contains the model and worker code, but actual restoration requires a compatible checkpoint and a matching model catalogue; no result is simulated when these are absent.
 
+For a classroom demo with synthetic images, an optional Compose override exposes the Eureka, RabbitMQ and SeaweedFS dashboards on the host loopback interface after the base images have been built:
+
+```powershell
+docker compose -f compose.yaml -f compose.demo.yaml up -d --no-build
+```
+
+| Dashboard | Local address |
+| --- | --- |
+| MedRestore | `https://localhost:8443/` |
+| Eureka registry | `http://127.0.0.1:8761/` |
+| RabbitMQ Management | `http://127.0.0.1:15672/` |
+| SeaweedFS filer | `http://127.0.0.1:8888/buckets/` |
+| SeaweedFS master | `http://127.0.0.1:9333/` |
+| SeaweedFS volume | `http://127.0.0.1:18080/ui/index.html` |
+
+These dashboards are optional and do not start inference. For a real restoration, configure the ignored local model paths and add `-f compose.inference.yaml` to the Compose command. RabbitMQ Management requires the local admin account to be initialized. The SeaweedFS filer can change stored files; use synthetic data only. To close the additional dashboard ports, recreate those three containers with the base configuration: `docker compose up -d --no-build --no-deps discovery-server rabbitmq seaweedfs`.
+
 The project is an educational prototype. It is not a clinical device or a claim of medical diagnostic performance. The current verification record distinguishes isolated backend and inference tests from a full live browser-to-model test.
 
 ## Jenkins continuous integration
