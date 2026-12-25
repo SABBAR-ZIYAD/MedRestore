@@ -32,7 +32,7 @@ The services keep their own data boundaries; the browser has no direct access to
 
 ## Running the application
 
-Install Docker with Compose. Copy `.env.example` to an ignored `.env`, set disposable local credentials and paths, and create local JWT and HTTPS keys as described in [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). Generate the ignored SeaweedFS S3 configuration with `scripts/Initialize-SeaweedConfig.ps1` before the first startup. The published configuration starts the frontend and Java services with their infrastructure:
+Install Docker with Compose. Run `cp .env.example .env` to copy the public example credentials into an ignored local file. These values are for disposable labs only; replace them for any other use. Create local JWT and HTTPS keys as described in [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). Generate the ignored SeaweedFS S3 configuration with `scripts/Initialize-SeaweedConfig.ps1` before the first startup. The published configuration starts the frontend and Java services with their infrastructure:
 
 ```powershell
 docker compose up -d --build

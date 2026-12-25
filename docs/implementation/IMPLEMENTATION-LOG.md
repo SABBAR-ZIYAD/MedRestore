@@ -310,3 +310,9 @@ Next proposed task (not started):
 - **Selection:** fixed learning rate, 100 epochs, PneumoniaMNIST; DnCNN seed 2 and LightUNet seed 1 have the lowest validation loss among their architecture's three seeds in that study. This is a dataset-specific starting configuration, not a universal winner.
 - **Evidence:** manifest verified against both local checkpoints and their hashes; CPU-only inference image built; base plus inference Compose configuration validated. Registry SQL tested against disposable PostgreSQL 16 for idempotence and refusal of conflicting available versions. In a disposable lab, synthetic image upload and restoration completed with both automatic DnCNN and manual LightUNet; each official result downloaded as 224×224 grayscale PNG. The lab used the real Asset, Restoration, model worker, RabbitMQ 3.13 and SeaweedFS with temporary storage. Gateway and Identity were bypassed with a lab-signed token.
 - **Limits:** no user deployment or production database registration was performed; local secrets and infrastructure must be configured. RabbitMQ 4.3 delivery-limit behavior, full authentication/Gateway flow and long-running reliability remain unverified.
+
+## 2026-12-24 — P02.02 disposable local example values
+
+- **Scope:** Populate the existing environment example with public disposable lab values and document the remaining setup.
+- **Checks:** `docker compose --env-file .env.example config --quiet` exited 0; `git diff --check` exited 0.
+- **Limits:** Compose interpolation does not validate key files, initialize RabbitMQ or SeaweedFS, or establish service readiness. The example credentials are public and unsuitable outside disposable local labs. PowerShell preflight was not run because `pwsh` was unavailable.
