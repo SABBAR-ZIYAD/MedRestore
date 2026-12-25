@@ -66,7 +66,7 @@ python -m pytest inference_service/tests -q
 
 ## Model selection
 
-The Restoration service uses DnCNN as the automatic default. In manual mode, users can choose an available DnCNN or LightUNet model. The deployment must register an available DnCNN version as the default and register any manually selectable versions in Restoration; the same model names and version strings must be present in the worker manifest. No production model versions are registered by this repository automatically. DnCNN is a convenient default, not a claim that it wins every benchmark.
+The Restoration service uses one configured DnCNN version as the automatic default. In manual mode, users can choose an exact available DnCNN or LightUNet checkpoint version. The deployment must register the default and every selectable version in Restoration; the same model names and version strings must be present in the worker manifest. No production model versions are registered by this repository automatically. DnCNN is a convenient default, not a claim that it wins every benchmark.
 
 ## RabbitMQ worker
 
@@ -110,8 +110,8 @@ The published Compose application starts the Java services and browser without t
 
 ```powershell
 python services/inference-service/scripts/register_models.py --model-root $env:MEDRESTORE_MODEL_ROOT --manifest $env:MEDRESTORE_MODEL_MANIFEST --check
-python services/inference-service/scripts/register_models.py --model-root $env:MEDRESTORE_MODEL_ROOT --manifest $env:MEDRESTORE_MODEL_MANIFEST
+python services/inference-service/scripts/register_models.py --model-root $env:MEDRESTORE_MODEL_ROOT --manifest $env:MEDRESTORE_MODEL_MANIFEST --default-version your-dncnn-default-version
 docker compose -f compose.yaml -f compose.inference.yaml up -d --build inference-service
 ```
 
-Automatic requests use the registered default DnCNN version; manual requests may use registered DnCNN or LightUNet versions. Without valid checkpoints, no real inference result is available.
+The registration script validates every private checkpoint and registers every manifest entry. Use `--default-version` to choose the DnCNN version for automatic requests. If a different default is already registered, review and change the registry explicitly before rerunning registration. Manual requests use exact version IDs returned by `/api/models`. Source image size need not equal the checkpoint training size; the worker resizes it and produces a square image at that size. Without valid checkpoints, no real inference result is available.
