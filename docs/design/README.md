@@ -26,14 +26,11 @@ Sprint 1 has been updated to architecture revision 1.1 by P00.02. Sprint 2 textu
 
 ## References
 
-- [Original Sprint 1 v1.0](archive/sprint-01-v1.0/SPRINT-01-ARCHITECTURE.md) — unchanged snapshot.
 - [P00.02 report](../verification/P00.02-REPORT.md) — task and deliverable index.
 
 - [Assignment](assignment/Taches%20Projet%20MS.pdf)
-- [Archive guide](archive/README.md) — advanced design and original uploads.
 - [Source inventory](../verification/SOURCE-INVENTORY.tsv) — exact source-to-working-path map with SHA-256.
 
-- [Original simplified Sprint 2 snapshot](archive/sprint-02-simplified-v1.0/SPRINT-02-DESIGN.md) — preserved byte-for-byte, non-authoritative.
 - [P00.03 report](../verification/P00.03-REPORT.md).
 
 [Active BPMN process catalogue](sprint-02/BPMN-CATALOGUE.md).

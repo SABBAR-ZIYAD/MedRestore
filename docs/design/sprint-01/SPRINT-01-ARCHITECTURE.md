@@ -4,7 +4,7 @@
 **Scope:** local academic project, Docker Compose, synthetic or anonymized 2D medical images  
 **Status:** T1.1–T1.14 validated at design level; V10 remains conditional on technical verification. P00.02 updates architecture documentation only. No backend implementation or deployment is claimed.
 
-> **Source and precedence:** The [approved implementation baseline](../../decisions/IMPLEMENTATION-BASELINE.md) and explicit V01–V12 decisions govern this revision. The original Sprint 1 requirements (40 FR, 26 NFR, 13 BR) and AD identifiers remain unchanged. The [original Sprint 1 snapshot](../archive/sprint-01-v1.0/SPRINT-01-ARCHITECTURE.md) is retained for provenance, not for implementation. Active Sprint 2 and its diagrams still require P00.03–P00.09 reconciliation. Version candidates, actual checkpoint details, precise edge-case policies and runtime behavior remain unverified; see the [open-issue register](../../decisions/OPEN-ISSUES.md).
+> **Source and precedence:** The [approved implementation baseline](../../decisions/IMPLEMENTATION-BASELINE.md) and explicit V01–V12 decisions govern this revision. The original Sprint 1 requirements (40 FR, 26 NFR, 13 BR) and AD identifiers remain unchanged. Active Sprint 2 and its diagrams still require P00.03–P00.09 reconciliation. Version candidates, actual checkpoint details, precise edge-case policies and runtime behavior remain unverified; see the [open-issue register](../../decisions/OPEN-ISSUES.md).
 
 ## Navigation
 

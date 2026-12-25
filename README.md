@@ -148,8 +148,7 @@ The frontend has JavaScript syntax and API unit tests, plus an earlier synthetic
 
 | Document | Description |
 | --- | --- |
-| [MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md) | Current implementation order and scope |
-| [Backend handoff](docs/implementation/BACKEND-HANDOFF.md) | Active backend scope and decisions |
+| [Academic deliverables](docs/academic-deliverables/README.md) | Sprint reports, diagrams and catalogues |
 | [Contracts](docs/contracts/README.md) | REST, events and schemas |
 | [Runtime evidence](docs/verification/runtime/) | Recorded checks and limits |
 | [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) | Local credentials, keys and certificates |

@@ -1,5 +1,0 @@
-# BP-05 — Failure handling and retry
-
-Proposed for validation. Three automatic attempts per job, delays 5 and 15 seconds. Retryable transient failures only. Restoration owns state; stale attempt events ignored. Broker redelivery is not a new business attempt. Outbox persists commands and terminal events; publish with confirms. A processing lease expires after a proposed 60 seconds, starting on worker claim, not queue entry. Pending undispatched jobs do not consume attempts. Manual retry of an eligible failed job creates a new job with the same pinned model version and fresh attempt budget, after ownership and source validation. Preserve old job history. Idempotent result registration keyed by job and attempt; only current attempt can become visible, stale artifacts cleaned up. Worker acknowledges after confirmed outcome. DLQ for malformed or exhausted delivery failures; reconcile affected jobs. Asset reservation retained across automatic retries and released on terminal state. Detailed reservation and fencing protocol remains open.
-
-![BPMN](../diagrams/bpmn/BPMN-05-retry.svg)

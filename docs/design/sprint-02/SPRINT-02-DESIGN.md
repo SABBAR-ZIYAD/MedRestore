@@ -1,6 +1,6 @@
 # Sprint 2 — Simplified MVP design
 
-**Revision 1.1 — P00.03 | Approved design decisions, not implemented.** V01–V12 approved; V10 conditional. Sprint 1 v1.1 is the requirements baseline; [implementation baseline](../../decisions/IMPLEMENTATION-BASELINE.md) governs technical decisions. [Scope rationalization](SCOPE-RATIONALIZATION.md) defines accepted MVP limitations. Original simplified design is preserved in [archive](../archive/sprint-02-simplified-v1.0/SPRINT-02-DESIGN.md).
+**Revision 1.1 — P00.03 | Approved design decisions, not implemented.** V01–V12 approved; V10 conditional. Sprint 1 v1.1 is the requirements baseline; [implementation baseline](../../decisions/IMPLEMENTATION-BASELINE.md) governs technical decisions. [Scope rationalization](SCOPE-RATIONALIZATION.md) defines accepted MVP limitations.
 
 ## Design invariants
 

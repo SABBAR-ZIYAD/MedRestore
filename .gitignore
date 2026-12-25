@@ -72,3 +72,5 @@ ci/.env
 /AGENTS.md
 /CODEX-FIRST-PROMPT.md
 /START-HERE.md
+/docs/implementation/
+/docs/design/archive/

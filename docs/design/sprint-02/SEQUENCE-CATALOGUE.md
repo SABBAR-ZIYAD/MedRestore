@@ -39,7 +39,7 @@ Authoritative references: [implementation baseline](../../decisions/IMPLEMENTATI
 | SD-retention | SD-10 |
 | SD-admin | SD-11 |
 
-All original flowcharts and DOT sources are preserved under [pre-sequence snapshot](../archive/p00.05-before-sequences/SNAPSHOT-README.md). [Local validation and remaining native-render gate](../../verification/P00.06-REPORT.md).
+[Local validation and remaining native-render gate](../../verification/P00.06-REPORT.md).
 
 
 ## P00.08 — Edge-case reconciliation

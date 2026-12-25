@@ -1,5 +1,0 @@
-digraph G {
-graph [bgcolor="white", fontname="DejaVu Sans", fontsize=17, labelloc=t, pad=.25, nodesep=.32, ranksep=.5]; node [shape=box,style="rounded,filled",fillcolor="#f8fafc",color="#64748b",fontname="DejaVu Sans",fontsize=11,margin=".15,.09"]; edge [fontname="DejaVu Sans",fontsize=10,color="#475569",arrowsize=.7];
-rankdir=TB; label="T1.12 | Local observability profile";
-java [label="Gateway + Java services\nActuator / Micrometer / OTel",fillcolor="#ecfdf5"]; python [label="Python worker\nMetrics / OTel",fillcolor="#eff6ff"]; mq [label="RabbitMQ metrics (optional)",fillcolor="#fffbeb"]; subgraph cluster_obs {label="Optional Compose profile: observability"; color="#94a3b8"; prom [label="Prometheus\nMetrics"]; graf [label="Grafana\nDashboard"]; jaeger [label="Jaeger\nTraces"]; prom->graf [dir=back,label="query"]; } logs [label="Docker Compose logs\nStructured logs + correlation IDs"]; prom->{java python mq} [label="scrape",style=dotted]; {java python}->jaeger [label="OTLP spans"]; {java python}->logs [style=dotted];
-}

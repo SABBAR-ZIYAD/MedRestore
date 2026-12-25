@@ -25,4 +25,4 @@ dot -Tsvg sources/13-global-architecture.dot -o diagrams/13-global-architecture.
 
 All diagrams are static architecture/design views, not evidence of a running application. No source code, model checkpoints, Docker images or credentials are included. The existing ML repository remains separate until implementation.
 
-Original revision: [archived Sprint 1 v1.0](../archive/sprint-01-v1.0/SPRINT-01-ARCHITECTURE.md). See [P00.02 report](../../verification/P00.02-REPORT.md) for the task and deliverable index.
+See [P00.02 report](../../verification/P00.02-REPORT.md) for the task and deliverable index.
