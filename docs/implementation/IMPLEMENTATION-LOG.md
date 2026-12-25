@@ -332,3 +332,11 @@ Next proposed task (not started):
 
 - **Change:** Created the existing Compose-configured administrator in the running local broker and granted access to the `medrestore` vhost.
 - **Evidence:** Authenticated requests to `/api/whoami` and `/api/queues/medrestore` succeeded. Four queues were visible. RabbitMQ was not restarted, and application accounts were outside this step.
+
+## P02.06 — Discovery image startup pilot
+
+- **Scope:** Discovery only. The image extracts the Spring Boot JAR and generates a Java 21 Class Data Sharing archive with networking disabled. Training and runtime use the same pinned JRE.
+- **Build:** `docker build --progress=plain -f infrastructure/discovery-server/Dockerfile -t medrestore/discovery-server:cds-pilot .` exited 0. The Maven package layer came from BuildKit's cache.
+- **Runtime:** Three interleaved starts each of the existing image, the extracted JAR without the application archive, and the CDS image. Each run used a disposable container with networking disabled. All nine returned `UP` from `/actuator/health/readiness` and a valid response from `/eureka/apps`. JVM logging confirmed the application archive opened in all three CDS runs. A separate smoke run passed using the default image entrypoint and environment.
+- **Medians:** Existing image, 11.10 s to readiness and 38.20 CPU-seconds. Extracted JAR, 7.99 s and 27.42 CPU-seconds. CDS, 5.98 s and 21.13 CPU-seconds. CPU was sampled from the container's cgroup at readiness. Docker image size increased from 598.8 MB to 684.7 MB.
+- **Limits:** Single-service results on the local host. No evidence for full-stack startup, idle CPU, or other Java services. No gate or requirement status changed.

@@ -15,9 +15,18 @@ COPY infrastructure/config-server/src infrastructure/config-server/src
 COPY gateway/src gateway/src
 RUN mvn -B -ntp package -Dmaven.test.skip=true
 
-FROM eclipse-temurin:21.0.13.1_2-jre-ubi9-minimal@sha256:8ab387409bc527261162095ad1693b463c69380684645da5119d39ee32a36e94
+FROM eclipse-temurin:21.0.13.1_2-jre-ubi9-minimal@sha256:8ab387409bc527261162095ad1693b463c69380684645da5119d39ee32a36e94 AS runtime
+
+FROM runtime AS cds
 WORKDIR /app
-COPY --from=build /workspace/infrastructure/discovery-server/target/discovery-server-0.1.0-SNAPSHOT.jar app.jar
+COPY --from=build /workspace/infrastructure/discovery-server/target/discovery-server-0.1.0-SNAPSHOT.jar /tmp/app.jar
+RUN --network=none java -Djarmode=tools -jar /tmp/app.jar extract --destination /app
+RUN --network=none java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar app.jar \
+    && test -s app.jsa
+
+FROM runtime
+WORKDIR /app
+COPY --from=cds /app/ /app/
 USER 1001
 EXPOSE 8761
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-jar", "app.jar"]
