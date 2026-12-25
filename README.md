@@ -1,130 +1,199 @@
 # MedRestore SAI-2
 
-### Secure image restoration through a Java microservice backend and a Python inference worker
+*Restore images through a secure microservice workflow*
 
 **EMSI Marrakech · Groupe 1**
 
-MedRestore is an academic image restoration prototype. Its browser interface uses six static HTML pages, native CSS and vanilla JavaScript modules. The backend uses Java 21 and Spring Boot services, with private image storage, asynchronous job messaging and a Python/PyTorch inference worker.
+## Overview
 
-> **Academic evaluation only.** This repository is public so authorized teaching staff can inspect and grade the MedRestore school project. Public visibility does not authorize exploitation or reuse outside that evaluation, subject to GitHub's applicable terms, legal exceptions, third-party rights, and permissions granted for earlier releases. Original project materials in this publication are offered under the [MedRestore Academic Evaluation License](LICENSE); see [copyright](COPYRIGHT.md) and [recorded contributors](AUTHORS.md). This is not an open-source release.
+MedRestore is an academic image restoration prototype. Users can create an account, upload and manage images, submit restoration jobs, and inspect or download authorized results when a compatible model checkpoint is available.
 
-## Table of contents
+The browser interface uses six static HTML pages, native CSS and vanilla JavaScript modules. Java 21/Spring Boot services coordinate private image storage and asynchronous jobs with a Python/PyTorch inference worker.
 
-- [Project overview](#project-overview)
-- [Key capabilities](#key-capabilities)
-- [Technology](#technology)
-- [Architecture](#architecture)
-- [Restoration request flow](#restoration-request-flow)
-- [API and event contracts](#api-and-event-contracts)
-- [Screenshots and demo](#screenshots-and-demo)
-- [Run locally](#run-locally)
-- [Verification and limitations](#verification-and-limitations)
-- [Jenkins continuous integration](#jenkins-continuous-integration)
-- [Project documentation](#project-documentation)
-- [Project and license](#project-and-license)
+This is an educational prototype. It is not a clinical device and makes no medical diagnostic or effectiveness claims.
 
-## Project overview
+## Why MedRestore SAI-2?
 
-MedRestore demonstrates how independently deployed services can cooperate around an image-processing job. Users can create an account, upload and manage images, submit restoration jobs, and inspect or download authorized results when a compatible model checkpoint is available.
+### Secure image handling
 
-This is an educational prototype, not a clinical device and not a claim of medical diagnostic performance.
+Asset validates uploads, enforces ownership, and stores source and result images in private SeaweedFS storage. The browser does not access object storage directly.
 
-## Key capabilities
+### Asynchronous restoration
 
-- Account registration, login, session refresh and profile management.
-- Image upload with validation and private object storage owned by Asset.
-- Asynchronous restoration jobs with status, attempts and retry handling.
-- Protected image preview and download with ownership and official-result checks.
-- A framework-free browser UI built with HTML, CSS and vanilla JavaScript.
+Restoration records jobs and commands through a transactional outbox. RabbitMQ carries work to the Python inference worker and returns its outcomes.
 
-## Technology
+### Account and session controls
 
-| Area | Project technology |
-| --- | --- |
-| Browser interface | Six static HTML pages, native CSS and vanilla JavaScript modules |
-| Edge and routing | Nginx HTTPS edge and Spring Cloud Gateway |
-| Business backend | Java 21 and Spring Boot: Identity, Asset and Restoration |
-| Inference | Python and PyTorch worker; compatible checkpoint supplied separately |
-| Databases | PostgreSQL 17 with separate Identity, Asset and Restoration databases |
-| Messaging | RabbitMQ for restoration commands and service events |
-| Object storage | Private SeaweedFS S3 API, accessed only by Asset |
-| Service infrastructure | Eureka Discovery and native Spring Config Server |
-| Local orchestration | Docker Compose |
-| Continuous integration | Jenkins Pipeline |
+Identity manages accounts, roles, sessions and refresh tokens. The Gateway checks signed access tokens and active sessions on protected requests.
 
-## Architecture
+### Traceable job state
+
+Restoration tracks model selection, job status, attempts and retries. A result is available only after the job accepts it as the official result.
+
+### Honest model requirements
+
+Private model checkpoints are not included in the repository. Actual inference requires a compatible checkpoint and matching model catalogue; the application does not simulate a result when they are absent.
+
+### Framework-free interface
+
+The browser app uses HTML, CSS and vanilla JavaScript. `medrestore-classic.html` is a visual reference, not a frontend framework or application dependency.
+
+## Technologies
+
+![Java 21](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Vanilla_JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
+![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)
+
+## Software architecture
 
 ![MedRestore architecture](docs/media/MedRestore-Architecture.png)
 
-The browser reaches the application through Nginx and the Gateway. Java business services own separate databases. Asset owns private S3 access. Restoration coordinates jobs and communicates asynchronously with the Python worker through RabbitMQ. The current browser uses HTML, CSS and vanilla JavaScript; `medrestore-classic.html` is a visual reference.
-
-| Component | Responsibility |
+| Component | Role |
 | --- | --- |
-| Frontend and Nginx | Serve the static browser UI and forward same-origin `/api` requests. |
-| API Gateway | Expose approved public routes, verify signed access tokens, and check active sessions with Identity. The current MVP Gateway preserves `/api`. |
-| Identity Service | Manage accounts, passwords, sessions, refresh tokens and roles. |
-| Asset Service | Validate uploads, enforce ownership, and store source and result images privately. |
-| Restoration Service | Manage model selection, jobs, attempts, retries and final result state. |
-| Inference worker | Consume jobs, load a separately supplied checkpoint, process an image, and publish an outcome event. |
-| Discovery and Config Servers | Provide Eureka registration and native Spring configuration. |
-| PostgreSQL | Host three separate logical databases, with credentials scoped to their owning services. |
-| RabbitMQ | Carry restoration commands and inference and asset events. |
-| SeaweedFS | Provide a private S3-compatible image store owned by Asset. |
+| `nginx` and browser UI | Serve six static HTML pages and proxy same-origin requests. The UI uses native CSS and vanilla JavaScript. |
+| `gateway` | Route approved public requests, verify signed access tokens and check active sessions. The current MVP preserves `/api`. |
+| `identity-service` | Accounts, passwords, sessions, refresh tokens and roles. |
+| `asset-service` | Upload validation, ownership, image lifecycle and exclusive private S3 access. |
+| `restoration-service` | Model selection, jobs, attempts, retries and official result state. |
+| Python inference worker | Consume jobs, load a separately supplied checkpoint, process images and publish outcomes. |
+| Discovery and Config Servers | Eureka service registration and native Spring configuration. |
+| PostgreSQL 17 | Three separate logical databases for Identity, Asset and Restoration, with service-scoped credentials. |
+| RabbitMQ | Restoration commands and inference/asset events. |
+| SeaweedFS | Private S3-compatible image object storage, accessed only by Asset. |
 
-## Restoration request flow
+The browser cannot directly access PostgreSQL, RabbitMQ, SeaweedFS or private worker routes. See the [sequence diagrams](docs/design/sprint-02/SEQUENCE-CATALOGUE.md) for request and event scenarios.
 
-1. A user signs in through Identity. The Gateway checks the signed token and active session on protected requests.
-2. Asset accepts a source image, stores its metadata in its own database and its bytes in SeaweedFS.
-3. Restoration verifies access to the source, creates a job, and records a command in a transactional outbox.
-4. RabbitMQ delivers that command to the Python worker. With an available checkpoint, the worker obtains the source from Asset, runs inference, registers the result with Asset, and publishes a success or failure event.
-5. Restoration updates the job state. The browser polls the job and the owner can preview or download the result.
+## Table of contents
 
-The browser has no direct access to PostgreSQL, RabbitMQ, SeaweedFS or private worker routes.
+- [Overview](#overview)
+- [Why MedRestore SAI-2?](#why-medrestore-sai-2)
+- [Technologies](#technologies)
+- [Software architecture](#software-architecture)
+- [API documentation](#api-documentation)
+- [Screenshots and demo](#screenshots-and-demo)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Verification and limitations](#verification-and-limitations)
+- [Jenkins continuous integration](#jenkins-continuous-integration)
+- [Documents](#documents)
+- [Contact](#contact)
+- [License and project rights](#license-and-project-rights)
 
-## API and event contracts
+---
 
-Browser requests use the Gateway's public `/api` routes. The repository includes machine-readable OpenAPI contracts for Identity, Asset, Restoration and Inference, plus an AsyncAPI contract for RabbitMQ messages.
+## API documentation
+
+Browser requests go through the Gateway at `https://localhost:8443` in the local setup. The current MVP Gateway preserves the `/api` prefix. The repository contains OpenAPI contracts for Identity, Asset, Restoration and Inference, plus an AsyncAPI contract for RabbitMQ messages.
+
+| Area | Example operations |
+| --- | --- |
+| Identity | Register/login, refresh/logout, own profile and admin account operations |
+| Asset | Upload/list images, preview/download, delete and private worker/reservation operations |
+| Restoration | Submit jobs, list models, check job status and retry eligible failures |
+| Events | Restoration requests, inference outcomes, terminal job events and asset lifecycle events |
 
 - [Contract index](docs/contracts/README.md)
-- [OpenAPI contracts](docs/contracts/openapi/README.md)
-- [AsyncAPI events](docs/contracts/asyncapi/README.md)
-- [Data and event catalogues](docs/design/sprint-02/catalogues/)
+- [OpenAPI files and operation counts](docs/contracts/openapi/README.md)
+- [AsyncAPI event catalogue](docs/contracts/asyncapi/README.md)
+- [Detailed REST, event and data catalogues](docs/design/sprint-02/catalogues/)
 
-The contracts and their local checks do not by themselves establish complete runtime or external specification conformance; see the verification records below.
+Local contract checks do not by themselves establish complete runtime or external specification conformance. See [verification records](docs/verification/runtime/).
 
-## Screenshots and demo
+### Screenshots
 
-Screenshots and a walkthrough will be added here when captured from the project UI.
+Screenshots will be added after capture from the project UI.
 
-| Preview | Status |
-| --- | --- |
-| Login and registration | Screenshot placeholder — pending capture (`docs/media/screenshots/login.png`) |
-| Workspace and image upload | Screenshot placeholder — pending capture (`docs/media/screenshots/workspace.png`) |
-| Restoration status and result | Screenshot placeholder — pending capture (`docs/media/screenshots/restoration-result.png`) |
+#### Login and registration
 
-**Demo video:** Placeholder — link or video file pending.
+_Screenshot placeholder — `docs/media/screenshots/login.png`_
 
-## Run locally
+#### Workspace and image upload
 
-### Prerequisites and local configuration
+_Screenshot placeholder — `docs/media/screenshots/workspace.png`_
 
-Install Docker with Compose. Copy `.env.example` to an ignored `.env`, set disposable local credentials and paths, and create local JWT and HTTPS keys as described in [local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md). Generate the ignored SeaweedFS S3 configuration with `scripts/Initialize-SeaweedConfig.ps1` before first startup.
+#### Restoration status and result
 
-### Start the application
+_Screenshot placeholder — `docs/media/screenshots/restoration-result.png`_
 
-The published configuration starts the frontend and Java services with their infrastructure:
+### Demo video
+
+_Video placeholder — add a project walkthrough link or file after recording._
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Docker with Compose
+- Git to get the code
+- A web browser
+- Local JWT and HTTPS keys, plus disposable lab credentials
+
+Application services and their runtime dependencies are containerized. The frontend is static HTML/CSS/JavaScript and has no frontend package-manager build step.
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/SABBAR-ZIYAD/MedRestore.git
+   cd MedRestore
+   ```
+
+2. Copy `.env.example` to an ignored local `.env`. Set disposable local values and paths, then create local JWT and HTTPS keys using the [local secrets setup guide](docs/runbooks/LOCAL-SECRETS-SETUP.md). Generate the ignored SeaweedFS configuration before first startup:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ./scripts/Initialize-SeaweedConfig.ps1
+   ```
+
+3. Build and start the application:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+4. On first startup, initialize scoped RabbitMQ users and the private S3 bucket, then check service health:
+
+   ```powershell
+   ./scripts/Initialize-RabbitMq.ps1
+   ./scripts/Initialize-SeaweedBucket.ps1
+   docker compose ps
+   ```
+
+5. Open `https://localhost:8443/login`.
+
+The private model checkpoint is not included. Actual restoration requires a compatible checkpoint and matching model catalogue; no result is simulated when these are absent. See the [inference service guide](services/inference-service/README.md).
+
+## Usage
+
+### Open the application
+
+Open `https://localhost:8443/login` and use the account and image workflows available in the browser UI.
+
+### Check containers
 
 ```powershell
-docker compose up -d --build
+docker compose ps
 ```
 
-On first startup, initialize scoped RabbitMQ users with `scripts/Initialize-RabbitMq.ps1` and the private S3 bucket with `scripts/Initialize-SeaweedBucket.ps1`. Confirm service health with `docker compose ps`, then open `https://localhost:8443/login`.
+### View service logs
 
-Java images build their JARs inside Docker. The private model checkpoint is not included in this repository. The [inference service](services/inference-service/README.md) contains the worker code, but actual restoration requires a compatible checkpoint and matching model catalogue. No result is simulated when these are absent.
+```powershell
+docker compose logs -f gateway identity-service asset-service restoration-service
+```
 
 ### Optional local dashboards
 
-For a classroom demo with synthetic images, an optional Compose override exposes the Eureka, RabbitMQ and SeaweedFS dashboards on host loopback after the base images have been built:
+For a classroom demo with synthetic images, expose the Eureka, RabbitMQ and SeaweedFS dashboards on host loopback:
 
 ```powershell
 docker compose -f compose.yaml -f compose.demo.yaml up -d --no-build
@@ -139,7 +208,7 @@ docker compose -f compose.yaml -f compose.demo.yaml up -d --no-build
 | SeaweedFS master | `http://127.0.0.1:9333/` |
 | SeaweedFS volume | `http://127.0.0.1:18080/ui/index.html` |
 
-These dashboards are optional and do not start inference. For a real restoration, configure ignored local model paths and add `-f compose.inference.yaml` to the Compose command. RabbitMQ Management requires the local admin account to be initialized. The SeaweedFS filer can change stored files; use synthetic data only. To close the additional dashboard ports, recreate those three containers with the base configuration:
+These dashboards are optional and do not start inference. To enable the inference Compose service, configure ignored local model paths and add `-f compose.inference.yaml`. RabbitMQ Management requires the local admin account to be initialized. Use synthetic data only; the SeaweedFS filer can change stored files. To close the dashboard ports, recreate those three containers with the base configuration:
 
 ```powershell
 docker compose up -d --no-build --no-deps discovery-server rabbitmq seaweedfs
@@ -149,31 +218,42 @@ docker compose up -d --no-build --no-deps discovery-server rabbitmq seaweedfs
 
 The repository records isolated backend and inference tests, frontend JavaScript syntax/API checks and synthetic Gateway/API smoke coverage. There is no automated browser interaction suite, and a full live browser-to-real-checkpoint restoration has not been established. Jenkins checks do not deploy the application or require private model weights.
 
-The private model checkpoint and verified model catalogue remain external requirements for actual inference. Do not treat generated test checkpoints or mocks as real model evidence. This project makes no clinical effectiveness claims.
+The private checkpoint and verified model catalogue remain external requirements for actual inference. Generated test checkpoints and mocks are not evidence of real model behavior. MedRestore makes no clinical effectiveness claims.
 
-See [runtime verification records](docs/verification/runtime/), [frontend verification](frontend/VERIFICATION.md), and the [frontend guide](frontend/README.md) for details and limits.
+See [runtime verification records](docs/verification/runtime/), [frontend verification](frontend/VERIFICATION.md) and the [frontend guide](frontend/README.md).
 
 ## Jenkins continuous integration
 
 The root [Jenkinsfile](Jenkinsfile) checks that private checkpoint and secret files are not tracked, validates contracts, runs the six-module Java test build and Python inference tests with generated test checkpoints, checks browser JavaScript syntax and API behavior, validates Compose and builds public container images. It does not deploy or require private model weights.
 
-Follow the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to run the separate `ci/` Compose stack with Docker Desktop or Linux. Jenkins creates the Pipeline from SCM job automatically. The administrator account comes from an ignored local `ci/.env`. The pipeline polls GitHub every two minutes and runs when it detects a new revision; rapid pushes between polls may be grouped. It reports Maven JUnit results without private checkpoints. Jenkins must remain running for polling to detect changes.
+Follow the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to run the separate `ci/` Compose stack with Docker Desktop or Linux. Jenkins creates the Pipeline from SCM job automatically. Its administrator account comes from an ignored local `ci/.env`. The pipeline polls GitHub every two minutes; rapid pushes between polls may be grouped. It reports Maven JUnit results without private checkpoints. Jenkins must remain running for polling to detect changes.
 
-The frontend has JavaScript syntax and API unit tests, plus an earlier synthetic Gateway/API smoke test. There is no automated browser interaction suite. The pipeline does not claim end-to-end frontend or real-model coverage until those tests and a disposable Compose lab are added.
+The frontend has JavaScript syntax and API unit tests, plus an earlier synthetic Gateway/API smoke test. There is no automated browser interaction suite. The pipeline does not claim end-to-end frontend or real-model coverage.
 
-## Project documentation
+## Documents
 
-- [MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md) — current implementation order and scope.
-- [Backend handoff](docs/implementation/BACKEND-HANDOFF.md) — active project scope and decisions.
-- [Contracts](docs/contracts/README.md) — REST, events and schemas.
-- [Runtime evidence](docs/verification/runtime/) — recorded checks and limits.
-- [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) — local credentials and keys.
-- [Jenkins setup](docs/runbooks/JENKINS-LOCAL.md) — portable CI instructions.
-- [Frontend guide](frontend/README.md) and [frontend verification](frontend/VERIFICATION.md).
-- [Design and diagrams](docs/design/README.md).
+| Document | Description |
+| --- | --- |
+| [MVP execution plan](docs/implementation/MVP-EXECUTION-PLAN.md) | Current implementation order and scope |
+| [Backend handoff](docs/implementation/BACKEND-HANDOFF.md) | Active backend scope and decisions |
+| [Contracts](docs/contracts/README.md) | REST, events and schemas |
+| [Runtime evidence](docs/verification/runtime/) | Recorded checks and limits |
+| [Local secrets setup](docs/runbooks/LOCAL-SECRETS-SETUP.md) | Local credentials, keys and certificates |
+| [Jenkins setup](docs/runbooks/JENKINS-LOCAL.md) | Portable CI instructions |
+| [Frontend guide](frontend/README.md) | UI routes and frontend behavior |
+| [Frontend verification](frontend/VERIFICATION.md) | Frontend checks and limitations |
+| [Design index](docs/design/README.md) | Design documents and diagrams |
 
-## Project and license
+## Contact
+
+For a project question or issue, open a [GitHub issue](https://github.com/SABBAR-ZIYAD/MedRestore/issues). Team member names and supervisor details were not available in the repository information used for this README.
+
+## License and project rights
 
 **MedRestore SAI-2 · EMSI Marrakech · Groupe 1**
 
-Developed by the MedRestore project team in a school context. The current terms for original project materials are in the [MedRestore Academic Evaluation License](LICENSE). Earlier versions published under MIT retain the permissions already granted for those versions. Third-party assets and dependencies retain their own licenses; see [frontend notices](frontend/THIRD-PARTY-NOTICES.md). The team should verify contributor and school rights before publication of these revised terms.
+The repository is public for academic evaluation and grading. Original student-authored materials are subject to the project’s recorded rights and any permissions granted for earlier releases. Third-party assets and dependencies retain their own licenses; see [frontend notices](frontend/THIRD-PARTY-NOTICES.md). Public visibility alone does not authorize reuse. Confirm current project and school rights before redistributing materials.
+
+---
+
+**MedRestore SAI-2** — Secure image restoration through a Java microservice backend and a Python inference worker.
