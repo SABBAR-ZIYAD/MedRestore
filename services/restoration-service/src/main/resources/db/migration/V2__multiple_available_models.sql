@@ -1,0 +1,1 @@
+DROP INDEX model_available_name_unique;

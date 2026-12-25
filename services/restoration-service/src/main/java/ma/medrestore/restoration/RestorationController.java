@@ -14,7 +14,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/restorations")
 public class RestorationController {
-    public record RestoreRequest(UUID sourceAssetId,String mode,String model) {}
+    public record RestoreRequest(UUID sourceAssetId,String mode,String model,UUID modelVersionId) {}
     private final JwtOwner jwt;
     private final AssetClient asset;
     private final JobRepository jobs;
@@ -29,11 +29,14 @@ public class RestorationController {
         if(request==null||request.sourceAssetId()==null||request.mode()==null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing request fields");
         String name;
-        if("AUTOMATIC".equals(request.mode())&&request.model()==null)name="DNCNN";
-        else if("MANUAL".equals(request.mode())&&("DNCNN".equals(request.model())||"LIGHT_UNET".equals(request.model())))
+        if("AUTOMATIC".equals(request.mode())&&request.model()==null&&request.modelVersionId()==null)name="DNCNN";
+        else if("MANUAL".equals(request.mode())&&request.modelVersionId()!=null&&request.model()==null)
+            name=null;
+        else if("MANUAL".equals(request.mode())&&request.modelVersionId()==null&&("DNCNN".equals(request.model())||"LIGHT_UNET".equals(request.model())))
             name=request.model();
         else throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid mode or model");
-        var model="AUTOMATIC".equals(request.mode())?jobs.defaultModel():jobs.model(name);
+        var model="AUTOMATIC".equals(request.mode())?jobs.defaultModel()
+                :request.modelVersionId()!=null?jobs.modelById(request.modelVersionId()):jobs.model(name);
         var source=asset.source(request.sourceAssetId(),owner);
         String storageMode=source.path("storageMode").asText();
         if(!"ORIGINAL".equals(source.path("type").asText())||!

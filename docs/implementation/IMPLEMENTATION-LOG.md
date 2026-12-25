@@ -318,3 +318,8 @@ Next proposed task (not started):
 - **Runtime:** Three interleaved starts each of the existing image, the extracted JAR without the application archive, and the CDS image. Each run used a disposable container with networking disabled. All nine returned `UP` from `/actuator/health/readiness` and a valid response from `/eureka/apps`. JVM logging confirmed the application archive opened in all three CDS runs. A separate smoke run passed using the default image entrypoint and environment.
 - **Medians:** Existing image, 11.10 s to readiness and 38.20 CPU-seconds. Extracted JAR, 7.99 s and 27.42 CPU-seconds. CDS, 5.98 s and 21.13 CPU-seconds. CPU was sampled from the container's cgroup at readiness. Docker image size increased from 598.8 MB to 684.7 MB.
 - **Limits:** Single-service results on the local host. No evidence for full-stack startup, idle CPU, or other Java services. No gate or requirement status changed.
+## 2026-12-24 — P02.02 disposable local example values
+
+- **Scope:** Populate the existing environment example with public disposable lab values and document the remaining setup.
+- **Checks:** `docker compose --env-file .env.example config --quiet` exited 0; `git diff --check` exited 0.
+- **Limits:** Compose interpolation does not validate key files, initialize RabbitMQ or SeaweedFS, or establish service readiness. The example credentials are public and unsuitable outside disposable local labs. PowerShell preflight was not run because `pwsh` was unavailable.

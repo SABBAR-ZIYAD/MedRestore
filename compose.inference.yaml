@@ -18,7 +18,11 @@ services:
     volumes:
       - ${MEDRESTORE_MODEL_ROOT:?Set MEDRESTORE_MODEL_ROOT to your extracted weights}:/models:ro
       - ${MEDRESTORE_MODEL_MANIFEST:?Set MEDRESTORE_MODEL_MANIFEST to your manifest file}:/config/manifest.json:ro
-    depends_on: [rabbitmq, asset-service]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      asset-service:
+        condition: service_healthy
     networks: [service, messaging]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]

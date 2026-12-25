@@ -93,7 +93,13 @@ services:
     volumes:
       - ${JWT_PRIVATE_KEY_PATH:?JWT_PRIVATE_KEY_PATH is required}:/run/secrets/jwt-private.pem:ro
       - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
-    depends_on: [discovery-server, config-server]
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
     networks: [service, database]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health/readiness"]
@@ -122,7 +128,17 @@ services:
       S3_BUCKET: medrestore-assets
     volumes:
       - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
-    depends_on: [discovery-server, config-server]
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
     networks: [service, database, messaging, storage]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health/readiness"]
@@ -147,7 +163,15 @@ services:
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
     volumes:
       - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
-    depends_on: [discovery-server, config-server]
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     networks: [service, database, messaging]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health/readiness"]
@@ -168,7 +192,17 @@ services:
       JWT_PUBLIC_KEY_PATH: /run/secrets/jwt-public.pem
     volumes:
       - ${JWT_PUBLIC_KEY_PATH:?JWT_PUBLIC_KEY_PATH is required}:/run/secrets/jwt-public.pem:ro
-    depends_on: [discovery-server, config-server]
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      identity-service:
+        condition: service_healthy
+      asset-service:
+        condition: service_healthy
+      restoration-service:
+        condition: service_healthy
     networks: [edge, service]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health/readiness"]
@@ -184,7 +218,9 @@ services:
     volumes:
       - ${TLS_CERT_PATH:-./secrets/tls.crt}:/etc/nginx/tls/tls.crt:ro
       - ${TLS_KEY_PATH:-./secrets/tls.key}:/etc/nginx/tls/tls.key:ro
-    depends_on: [gateway]
+    depends_on:
+      gateway:
+        condition: service_healthy
     networks: [edge]
     restart: unless-stopped
 
