@@ -124,7 +124,13 @@ Local contract checks do not by themselves establish complete runtime or externa
 
 ### Demo video
 
-_Video placeholder — add a project walkthrough link or file after recording._
+<p align="center">
+  <a href="screenshots/Video.mp4">
+    <img src="screenshots/RestorationShowCase.png" alt="Watch the MedRestore demo video" width="800">
+  </a>
+</p>
+
+<p align="center"><strong><a href="screenshots/Video.mp4">▶ Watch the MedRestore demo (MP4)</a></strong></p>
 
 ---
 
