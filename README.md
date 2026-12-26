@@ -351,7 +351,11 @@ These are design contracts; refer to the [contract index](docs/contracts/README.
   </tr>
 </table>
 
-[**Watch the MedRestore demo video (MP4)**](screenshots/Video.mp4)
+<p align="center">
+  <img src="screenshots/VideoPreview.gif" alt="Silent looping preview of the MedRestore demo" width="800">
+</p>
+
+[**Watch the full MedRestore demo with sound (MP4)**](screenshots/Video.mp4)
 
 ## Testing and results
 
