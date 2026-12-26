@@ -203,9 +203,7 @@ Full specifications: [OpenAPI REST contracts](docs/contracts/openapi/README.md) 
 
 ### Demo Video
 
-![MedRestore demo preview](screenshots/VideoPreview.webp)
-
-[Watch the full demo video (MP4)](screenshots/Video.mp4)
+https://github.com/user-attachments/assets/b112fc5b-85e7-4b1a-b794-f850d268ef32
 
 ## Testing & Results
 
