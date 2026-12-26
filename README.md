@@ -12,7 +12,25 @@ The browser interface uses six static HTML pages, native CSS and vanilla JavaScr
 
 This is an educational prototype. It is not a clinical device and makes no medical diagnostic or effectiveness claims.
 
-## Why MedRestore SAI-2?
+## Table of contents
+
+- [Overview](#overview)
+- [Software architecture](#software-architecture)
+- [Features](#features)
+- [Technical stack](#technical-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Docker configuration](#docker-configuration)
+- [API documentation](#api-documentation)
+- [Screenshots and demo](#screenshots-and-demo)
+- [Verification and limitations](#verification-and-limitations)
+- [Jenkins continuous integration](#jenkins-continuous-integration)
+- [Contributing](#contributing)
+- [Documents](#documents)
+- [Contact](#contact)
+- [License and project rights](#license-and-project-rights)
+
+## Features
 
 ### Secure image handling
 
@@ -38,7 +56,7 @@ Private model checkpoints are not included in the repository. Actual inference r
 
 The browser app uses HTML, CSS and vanilla JavaScript. `medrestore-classic.html` is a visual reference, not a frontend framework or application dependency.
 
-## Technologies
+## Technical stack
 
 ![Java 21](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
@@ -70,21 +88,57 @@ The browser app uses HTML, CSS and vanilla JavaScript. `medrestore-classic.html`
 
 The browser cannot directly access PostgreSQL, RabbitMQ, SeaweedFS or private worker routes. See the [sequence diagrams](docs/design/sprint-02/SEQUENCE-CATALOGUE.md) for request and event scenarios.
 
-## Table of contents
-
-- [Overview](#overview)
-- [Why MedRestore SAI-2?](#why-medrestore-sai-2)
-- [Technologies](#technologies)
-- [Software architecture](#software-architecture)
-- [API documentation](#api-documentation)
-- [Screenshots and demo](#screenshots-and-demo)
-- [Verification and limitations](#verification-and-limitations)
-- [Jenkins continuous integration](#jenkins-continuous-integration)
-- [Documents](#documents)
-- [Contact](#contact)
-- [License and project rights](#license-and-project-rights)
-
 ---
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| [`frontend/`](frontend/README.md) | Six browser pages, CSS, JavaScript, Nginx image, and UI checks. |
+| `gateway/` | Public API routing and session checks. |
+| `services/identity-service/` | Accounts, authentication, and sessions. |
+| `services/asset-service/` | Image lifecycle and private object storage access. |
+| `services/restoration-service/` | Job state, model catalogue, and event processing. |
+| [`services/inference-service/`](services/inference-service/README.md) | Inference REST interface, worker, and model loading. |
+| `infrastructure/` and `config-repo/` | Supporting services and their configuration. |
+| [`docs/`](docs/README.md) | Architecture, contracts, runbooks, and verification records. |
+| `Jenkinsfile` and `ci/` | CI pipeline and local Jenkins stack. |
+
+## Getting started
+
+### Prerequisites
+
+- Docker with Compose for the application stack.
+- PowerShell for the repository's local initialization scripts.
+- OpenSSL 3 for local signing keys and an HTTPS certificate.
+- Approved model checkpoints and a matching manifest if you want to run real inference.
+
+### Local setup
+
+1. Clone this repository and enter its root directory. Copy `.env.example` to `.env` with `cp .env.example .env` on Linux or `Copy-Item .env.example .env` in PowerShell. The example values are for a disposable local lab; change them for any other environment.
+2. Follow the [local secrets and certificate guide](docs/runbooks/LOCAL-SECRETS-SETUP.md) to create the ignored `secrets/` files and run the configuration preflight.
+3. From PowerShell at the repository root, generate the SeaweedFS configuration and start the infrastructure. Initialize the broker users and bucket before starting the application services:
+
+   ```powershell
+   ./scripts/Initialize-SeaweedConfig.ps1
+   docker compose -p medrestore-lab up -d --wait postgres rabbitmq seaweedfs
+   ./scripts/Initialize-RabbitMq.ps1
+   ./scripts/Initialize-SeaweedBucket.ps1
+   docker compose -p medrestore-lab up -d --build
+   docker compose -p medrestore-lab ps
+   ```
+
+4. Open `https://localhost:8443/login` after the services are healthy. Trust only the local CA you generated for this lab.
+
+The core stack serves the browser and Java services. For actual restoration, provide approved checkpoint files outside Git, create the private manifest, register matching versions, and start the optional worker as explained in the [inference guide](services/inference-service/README.md). A stack without models can show the UI and account flows but cannot produce a real restored image.
+
+To stop the stack, run `docker compose -p medrestore-lab down`.
+
+## Docker configuration
+
+[`compose.yaml`](compose.yaml) defines the core stack. [`compose.inference.yaml`](compose.inference.yaml) adds the inference worker with read-only mounts for private weights and its manifest. [`compose.demo.yaml`](compose.demo.yaml) exposes selected dashboards on loopback for local demonstrations. The service directories and `frontend/` contain their Dockerfiles.
+
+Local credentials and file paths come from the ignored `.env`; `.env.example` contains disposable example values. Keep checkpoint files, manifests, private keys, and real credentials outside version control.
 
 ## API documentation
 
@@ -103,6 +157,8 @@ Browser requests go through the Gateway at `https://localhost:8443` in the local
 - [Detailed REST, event and data catalogues](docs/design/sprint-02/catalogues/)
 
 Local contract checks do not by themselves establish complete runtime or external specification conformance. See [verification records](docs/verification/runtime/).
+
+## Screenshots and demo
 
 ### Screenshots
 
@@ -148,6 +204,10 @@ Follow the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to run
 
 The frontend has JavaScript syntax and API unit tests, plus an earlier synthetic Gateway/API smoke test. There is no automated browser interaction suite. The pipeline does not claim end-to-end frontend or real-model coverage.
 
+## Contributing
+
+Open an issue to discuss a change, then work on a branch from `main` and submit a pull request. Include relevant checks and update contracts or runbooks when behavior changes. Do not commit credentials, private model checkpoints, or patient images.
+
 ## Documents
 
 | Document | Description |
@@ -163,7 +223,11 @@ The frontend has JavaScript syntax and API unit tests, plus an earlier synthetic
 
 ## Contact
 
-For a project question or issue, open a [GitHub issue](https://github.com/SABBAR-ZIYAD/MedRestore/issues). Team member names and supervisor details were not available in the repository information used for this README.
+For a project question or issue, contact the team at an EMSI address or open a [GitHub issue](https://github.com/SABBAR-ZIYAD/MedRestore/issues):
+
+- [Yassine Amjad](mailto:yassine.amjad@emsi-edu.ma) — `yassine.amjad@emsi-edu.ma`
+- [Ziyad Sabbar](mailto:ziyad.sabbar@emsi-edu.ma) — `ziyad.sabbar@emsi-edu.ma`
+- [Mohammed Lachir](mailto:mohammed.lachir@emsi-edu.ma) — `mohammed.lachir@emsi-edu.ma`
 
 ## License and project rights
 
