@@ -125,12 +125,10 @@ Local contract checks do not by themselves establish complete runtime or externa
 ### Demo video
 
 <p align="center">
-  <a href="screenshots/Video.mp4">
-    <img src="screenshots/RestorationShowCase.png" alt="Watch the MedRestore demo video" width="800">
-  </a>
+  <img src="screenshots/VideoPreview.gif" alt="Silent looping preview of the MedRestore demo" width="800">
 </p>
 
-<p align="center"><strong><a href="screenshots/Video.mp4">▶ Watch the MedRestore demo (MP4)</a></strong></p>
+<p align="center"><strong><a href="screenshots/Video.mp4">Watch the full demo with sound (MP4)</a></strong></p>
 
 ---
 
