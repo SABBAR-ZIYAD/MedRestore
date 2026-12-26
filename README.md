@@ -41,6 +41,7 @@
 - [Continuous integration](#continuous-integration)
 - [Known limitations](#known-limitations)
 - [Documentation](#documentation)
+- [Contributing](#contributing)
 - [Team and contact](#team-and-contact)
 - [License and project rights](#license-and-project-rights)
 
@@ -352,7 +353,7 @@ These are design contracts; refer to the [contract index](docs/contracts/README.
 </table>
 
 <p align="center">
-  <img src="screenshots/VideoPreview.gif" alt="Silent looping preview of the MedRestore demo" width="800">
+  <img src="screenshots/VideoPreview.webp" alt="Silent looping preview of the MedRestore demo" width="800">
 </p>
 
 [**Watch the full MedRestore demo with sound (MP4)**](screenshots/Video.mp4)
@@ -447,15 +448,19 @@ Use the [portable Jenkins setup guide](docs/runbooks/JENKINS-LOCAL.md) to start 
 | [Frontend verification](frontend/VERIFICATION.md) | Frontend tests and scope |
 | [Jenkins setup](docs/runbooks/JENKINS-LOCAL.md) | Local continuous integration |
 
+## Contributing
+
+Open an issue to discuss changes, create a dedicated branch from `main`, and submit a reviewed pull request. Include relevant checks and update contracts or runbooks if behavior changes. Never commit credentials, private checkpoints or patient images.
+
 ## Team and contact
 
 **EMSI Marrakech — Group 1**
 
-- Mohammed Lachir
-- Yassine Amjad
-- Ziyad Sabbar
+- [Mohammed Lachir](mailto:mohammed.lachir@emsi-edu.ma)
+- [Yassine Amjad](mailto:yassine.amjad@emsi-edu.ma)
+- [Ziyad Sabbar](mailto:ziyad.sabbar@emsi-edu.ma)
 
-Joint academic project in microservices and deep learning. For questions, issues or suggested improvements, use the [GitHub issue tracker](https://github.com/SABBAR-ZIYAD/MedRestore/issues). Contributions should use a dedicated branch and reviewed pull request; keep credentials and private model artifacts out of Git.
+Joint academic project in microservices and deep learning. For questions, contact the team using their EMSI email addresses above or open a [GitHub issue](https://github.com/SABBAR-ZIYAD/MedRestore/issues).
 
 ## License and project rights
 
