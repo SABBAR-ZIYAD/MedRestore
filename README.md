@@ -180,11 +180,7 @@ Local contract checks do not by themselves establish complete runtime or externa
 
 ### Demo video
 
-<p align="center">
-  <img src="screenshots/VideoPreview.webp" alt="Silent looping preview of the MedRestore demo" width="800">
-</p>
-
-<p align="center"><strong><a href="screenshots/Video.mp4">Watch the full demo with sound (MP4)</a></strong></p>
+https://github.com/user-attachments/assets/b112fc5b-85e7-4b1a-b794-f850d268ef32
 
 ---
 
